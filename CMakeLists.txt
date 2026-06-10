@@ -66,7 +66,6 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
     find_program(_WINEVDM_VSWHERE
         NAMES vswhere
         PATHS
-            "$ENV{ProgramFiles(x86)}/Microsoft Visual Studio/Installer"
             "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
         NO_DEFAULT_PATH)
 
