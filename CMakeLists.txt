@@ -9,14 +9,14 @@ cmake_minimum_required(VERSION 3.10.2)
 # not active in the current shell), use one of the approaches below.
 #
 # --- Recommended: launch from a Visual Studio Developer Command Prompt -------
-#   In VS 2022 this is under:
-#     Start → Visual Studio 2022 → x86 Native Tools Command Prompt for VS 2022
+#   In VS 2026 this is under:
+#     Start → Visual Studio 2026 → x86 Native Tools Command Prompt for VS 2026
 #   Then run CMake normally:
-#     cmake -G "Visual Studio 17 2022" -A Win32 -S . -B build
+#     cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
 #
 # --- From a plain PowerShell window ------------------------------------------
 #   Option A – specify the compiler path explicitly:
-#     cmake -DCMAKE_C_COMPILER="C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.xx.xxxxx/bin/Hostx64/x86/cl.exe" ^
+#     cmake -DCMAKE_C_COMPILER="C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.xx.xxxxx/bin/Hostx64/x86/cl.exe" ^
 #           -DCMAKE_CXX_COMPILER="..." -G "NMake Makefiles" -S . -B build
 #
 #   Option B – import the VS environment in PowerShell first, then run cmake:
@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.10.2)
 #     $vsInstall = & $vsWhere -latest -property installationPath
 #     Import-Module "$vsInstall\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
 #     Enter-VsDevShell -VsInstallPath $vsInstall -SkipAutomaticLocation -Arch x86
-#     cmake -G "Visual Studio 17 2022" -A Win32 -S . -B build
+#     cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
 #
 #   Option C – set WINEVDM_CL_EXECUTABLE in the cache (see option below).
 #
@@ -66,6 +66,7 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
     find_program(_WINEVDM_VSWHERE
         NAMES vswhere
         PATHS
+            "C:/Program Files (x86)/Microsoft Visual Studio/Installer"
             "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
         NO_DEFAULT_PATH)
 
@@ -538,6 +539,14 @@ add_subdirectory(winnls)
 add_subdirectory(winoldap)
 add_subdirectory(winsock)
 add_subdirectory(winspool)
+add_subdirectory(setupx)
+add_subdirectory(stress)
+add_subdirectory(twain)
+add_subdirectory(w32sys)
+add_subdirectory(win32s16)
+add_subdirectory(windebug)
+add_subdirectory(wineps16)
+add_subdirectory(wintab)
 add_subdirectory(wpp)
 add_subdirectory(otvdm)
 if (ENABLE_GVM)
