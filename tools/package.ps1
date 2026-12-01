@@ -11,7 +11,7 @@ function Make-Dll([string]$spec, [string]$name, [string]$dst)
   cmd.exe /c $objcopy -O binary -j .data "$dst.o" $dst
   rm "$dst.o"
 }
-mkdir $dst -ErrorAction SilentlyContinue > $null
+New-Item -ItemType Directory -Force -Path $dst > $null
 copy (Join-Path $src "otvdm.exe") $dst
 copy (Join-Path $src "otvdmw.exe") $dst
 copy (Join-Path $src "winhlp32.exe") $dst
@@ -23,23 +23,22 @@ copy (Join-Path $root "install.lnk") $dst
 copy (Join-Path $root "installw.inf") $dst
 copy (Join-Path $root "install (no console).lnk") $dst
 copy (Join-Path $root "uninstall.reg") $dst
-mkdir $dll -ErrorAction SilentlyContinue > $null
+New-Item -ItemType Directory -Force -Path $dll > $null
 copy (Join-Path $src "*16") $dll
-copy (Join-Path $src "haxmvm.dll") $dll -ErrorAction SilentlyContinue > $null
-copy (Join-Path $src "gvm.dll") $dll -ErrorAction SilentlyContinue > $null
-copy (Join-Path $src "whpxvm.dll") $dll -ErrorAction SilentlyContinue > $null
+foreach ($vmDll in @("haxmvm.dll", "gvm.dll", "whpxvm.dll")) {
+  $vmPath = Join-Path $src $vmDll
+  if (Test-Path $vmPath) { copy $vmPath $dll }
+}
 copy (Join-Path $src "vm86.dll") $dll
 copy (Join-Path $src "wow32.dll") $dll
 copy (Join-Path $src "libwine.dll") $dst
-mkdir (Join-Path $dst "WINDOWS") -ErrorAction SilentlyContinue > $null
-ni (Join-Path $dst "WINDOWS/WIN.INI") -ErrorAction SilentlyContinue > $null
-ni (Join-Path $dst "WINDOWS/SYSTEM.INI") -ErrorAction SilentlyContinue > $null
-if (Test-Path (Join-Path $root "NOTEPAD.EXE")) {
-  copy (Join-Path $root "NOTEPAD.EXE") (Join-Path $dst "WINDOWS/NOTEPAD.EXE") -ErrorAction SilentlyContinue
-}
-mkdir (Join-Path $dst "dummydll") -ErrorAction SilentlyContinue > $null
-mkdir (Join-Path $dst "dummydll/SYSTEM") -ErrorAction SilentlyContinue > $null
-mkdir (Join-Path $dst "dummydll/SYSTEM32") -ErrorAction SilentlyContinue > $null
+New-Item -ItemType Directory -Force -Path (Join-Path $dst "WINDOWS") > $null
+if (!(Test-Path (Join-Path $dst "WINDOWS/WIN.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/WIN.INI") > $null }
+if (!(Test-Path (Join-Path $dst "WINDOWS/SYSTEM.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/SYSTEM.INI") > $null }
+copy (Join-Path $root "NOTEPAD.EXE") (Join-Path $dst "WINDOWS/NOTEPAD.EXE")
+New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll") > $null
+New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll/SYSTEM") > $null
+New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll/SYSTEM32") > $null
 Make-Dll (Join-Path $root "ctl3d/ctl3d.dll16.spec") "CTL3D" (Join-Path $dst "dummydll/SYSTEM/CTL3D.DLL")
 Make-Dll (Join-Path $root "ctl3dv2/ctl3dv2.dll16.spec") "CTL3DV2" (Join-Path $dst "dummydll/SYSTEM/CTL3DV2.DLL")
 Make-Dll (Join-Path $root "avifile/avifile.dll16.spec") "AVIFILE" (Join-Path $dst "dummydll/SYSTEM/AVIFILE.DLL")
@@ -88,9 +87,9 @@ Make-Dll (Join-Path $root "winoldap/winoldap.mod16.spec") "WINOLDAP" (Join-Path 
 Make-Dll (Join-Path $root "winsock/winsock.dll16.spec") "WINSOCK" (Join-Path $dst "dummydll/SYSTEM/WINSOCK.DLL")
 Make-Dll (Join-Path $root "winspool/winspool.drv16.spec") "WINSPOOL" (Join-Path $dst "dummydll/SYSTEM/WINSPOOL.DRV")
 Make-Dll (Join-Path $root "wintab/wintab.dll16.spec") "WINTAB" (Join-Path $dst "dummydll/SYSTEM/WINTAB.DLL")
-copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM/KRNL286.EXE") -ErrorAction SilentlyContinue
-copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM/VGA.DRV") -ErrorAction SilentlyContinue
-copy (Join-Path $root "dummydll/vgaoem.fon") (Join-Path $dst "dummydll/SYSTEM/VGAOEM.FON") -ErrorAction SilentlyContinue
-copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM32/WOWEXEC.EXE") -ErrorAction SilentlyContinue
-Copy-Item -Filter * -Path (Join-Path $dst "dummydll/*") -Recurse -Destination (Join-Path $dst "WINDOWS/") -ErrorAction SilentlyContinue
-ni (Join-Path $dst "WINDOWS/SYSTEM/MIDIMAP.CFG") -ErrorAction SilentlyContinue > $null
+copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM/KRNL286.EXE")
+copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM/VGA.DRV")
+copy (Join-Path $root "dummydll/vgaoem.fon") (Join-Path $dst "dummydll/SYSTEM/VGAOEM.FON")
+copy (Join-Path $root "dummydll/dummydll.dll") (Join-Path $dst "dummydll/SYSTEM32/WOWEXEC.EXE")
+Copy-Item -Filter * -Path (Join-Path $dst "dummydll/*") -Recurse -Force -Destination (Join-Path $dst "WINDOWS/")
+if (!(Test-Path (Join-Path $dst "WINDOWS/SYSTEM/MIDIMAP.CFG"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/SYSTEM/MIDIMAP.CFG") > $null }
