@@ -556,3 +556,21 @@ add_subdirectory(ntvdm)
 if (ENABLE_WHPXVM AND HAVE_WINHVPLATFORM_H AND HAVE_WHPX_TYPES)
   add_subdirectory(whpxvm)
 endif()
+
+if (WIN32)
+  set(_WINEVDM_AS_EXE "${ASM_TOOL_DIR}as.exe")
+  set(_WINEVDM_OBJCOPY_EXE "${ASM_TOOL_DIR}objcopy.exe")
+  add_custom_target(portable_layout ALL
+    COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_SOURCE_DIR}/tools/package.ps1"
+      -root "${CMAKE_SOURCE_DIR}"
+      -src "$<TARGET_FILE_DIR:otvdm>"
+      -dst "${CMAKE_BINARY_DIR}/portable-$<CONFIG>"
+      -objcopy "${_WINEVDM_OBJCOPY_EXE}"
+      -as "${_WINEVDM_AS_EXE}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/WINDOWS" "$<TARGET_FILE_DIR:otvdm>/WINDOWS"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/dummydll" "$<TARGET_FILE_DIR:otvdm>/dummydll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/otvdm.ini" "$<TARGET_FILE_DIR:otvdm>/otvdm.ini"
+    DEPENDS otvdm otvdmw winhlp32 convspec libwine vm86 wow32 krnl386 user gdi shell setupx stress twain w32sys win32s16 windebug wineps16 wintab
+    COMMENT "Creating portable otvdm layout and populating WINDOWS/ and dummydll/ in output directory"
+  )
+endif()
