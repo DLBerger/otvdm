@@ -34,6 +34,9 @@ copy (Join-Path $src "libwine.dll") $dst
 mkdir (Join-Path $dst "WINDOWS") -ErrorAction SilentlyContinue > $null
 ni (Join-Path $dst "WINDOWS/WIN.INI") -ErrorAction SilentlyContinue > $null
 ni (Join-Path $dst "WINDOWS/SYSTEM.INI") -ErrorAction SilentlyContinue > $null
+if (Test-Path (Join-Path $root "NOTEPAD.EXE")) {
+  copy (Join-Path $root "NOTEPAD.EXE") (Join-Path $dst "WINDOWS/NOTEPAD.EXE") -ErrorAction SilentlyContinue
+}
 mkdir (Join-Path $dst "dummydll") -ErrorAction SilentlyContinue > $null
 mkdir (Join-Path $dst "dummydll/SYSTEM") -ErrorAction SilentlyContinue > $null
 mkdir (Join-Path $dst "dummydll/SYSTEM32") -ErrorAction SilentlyContinue > $null
