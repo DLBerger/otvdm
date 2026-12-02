@@ -565,7 +565,7 @@ DWORD WINAPI GetFileVersionInfo16( LPCSTR lpszFileName, DWORD handle,
         if (findfile( lpszFileName, path, MAX_PATH ))
             ret = GetFileResource16( lpszFileName, VS_FILE_INFO, VS_VERSION_INFO, NULL, cbBuf, lpvData );
     }
-    return ret;
+    return ret ? 1 : 0;
 }
 
 /*************************************************************************
