@@ -1,0 +1,7 @@
+file(GLOB SOURCE *.c *.cpp *.rc)
+add_library(twain SHARED ${SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/twain.def twain.dll16.obj)
+include_directories(../wine)
+add_definitions(-D_X86_ -D__WINESRC__ -D__i386__ -DHAVE_STRNCASECMP -DHAVE__STRNICMP -D_WINTERNL_ -DNtCurrentTeb=NtCurrentTeb__ -DDECLSPEC_HIDDEN= -DDECLSPEC_EXPORT=__declspec\(dllexport\) -Dstrncasecmp=_strnicmp)
+spec_build(twain.dll16 twain)
+target_link_libraries(twain libwine winecrt0 krnl386)
+set_target_properties(twain PROPERTIES SUFFIX ".dll16")
