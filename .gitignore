@@ -13,6 +13,7 @@
 w[Dd]ebug/
 x64/
 build/
+build-relwithdebinfo/
 bld/
 [Bb]in/
 [Oo]bj/
