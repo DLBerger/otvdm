@@ -1,0 +1,7 @@
+file(GLOB SOURCE *.c *.cpp *.rc)
+add_library(wintab SHARED ${SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/wintab.def wintab.dll16.obj)
+include_directories(../wine)
+add_definitions(-D_X86_ -D__WINESRC__ -D__i386__ -DHAVE_STRNCASECMP -DHAVE__STRNICMP -D_WINTERNL_ -DNtCurrentTeb=NtCurrentTeb__ -DDECLSPEC_HIDDEN= -Dstrncasecmp=_strnicmp)
+spec_build(wintab.dll16 wintab)
+target_link_libraries(wintab libwine winecrt0 krnl386)
+set_target_properties(wintab PROPERTIES SUFFIX ".dll16")

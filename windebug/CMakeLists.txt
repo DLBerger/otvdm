@@ -1,0 +1,7 @@
+file(GLOB SOURCE *.c *.cpp *.rc)
+add_library(windebug SHARED ${SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/windebug.def windebug.dll16.obj)
+include_directories(../wine)
+add_definitions(-D_X86_ -D__WINESRC__ -D__i386__ -DHAVE_STRNCASECMP -DHAVE__STRNICMP -D_WINTERNL_ -DNtCurrentTeb=NtCurrentTeb__ -DDECLSPEC_HIDDEN= -Dstrncasecmp=_strnicmp)
+spec_build(windebug.dll16 windebug)
+target_link_libraries(windebug libwine winecrt0 krnl386)
+set_target_properties(windebug PROPERTIES SUFFIX ".dll16")
