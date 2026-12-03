@@ -769,12 +769,52 @@ HWND16 WINAPI CreateWindow16( LPCSTR className, LPCSTR windowName,
 }
 
 
+INT WINAPI krnl386_get_window_mode(void);
+
 /**************************************************************************
  *              ShowWindow   (USER.42)
  */
 BOOL16 WINAPI ShowWindow16( HWND16 hwnd, INT16 cmd )
 {
     DWORD count;
+    HWND hwnd32 = WIN_Handle32(hwnd);
+    int mode = krnl386_get_window_mode();
+
+    if (mode != -1 && cmd != SW_HIDE && hwnd32 &&
+        !(GetWindowLongA(hwnd32, GWL_STYLE) & WS_CHILD) &&
+        !GetWindow(hwnd32, GW_OWNER) &&
+        !GetPropA(hwnd32, "otvdm_winmode_applied"))
+    {
+        char cls[32] = "";
+        GetClassNameA(hwnd32, cls, sizeof(cls));
+        if (strcmp(cls, "#32770") != 0)
+        {
+            SetPropA(hwnd32, "otvdm_winmode_applied", (HANDLE)1);
+            if (mode == -3)
+            {
+                MONITORINFO mi = { sizeof(mi) };
+                HMONITOR hmon = MonitorFromWindow(hwnd32, MONITOR_DEFAULTTONEAREST);
+                LONG style = GetWindowLongA(hwnd32, GWL_STYLE);
+                SetWindowLongA(hwnd32, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU));
+                if (GetMonitorInfoA(hmon, &mi))
+                {
+                    ReleaseThunkLock(&count);
+                    SetWindowPos(hwnd32, HWND_TOP,
+                        mi.rcMonitor.left, mi.rcMonitor.top,
+                        mi.rcMonitor.right - mi.rcMonitor.left,
+                        mi.rcMonitor.bottom - mi.rcMonitor.top,
+                        SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+                    RestoreThunkLock(count);
+                    return TRUE;
+                }
+                cmd = SW_SHOWMAXIMIZED;
+            }
+            else
+            {
+                cmd = (INT16)mode;
+            }
+        }
+    }
 
     ReleaseThunkLock(&count);
 #ifdef ATTACH_THREAD_INPUT
@@ -782,7 +822,7 @@ BOOL16 WINAPI ShowWindow16( HWND16 hwnd, INT16 cmd )
     //Attach
     AttachThreadInput(GetCurrentThreadId(), foregroundID, TRUE);
 #endif
-    BOOL ret = ShowWindow( WIN_Handle32(hwnd), cmd );
+    BOOL ret = ShowWindow( hwnd32, cmd );
 #ifdef ATTACH_THREAD_INPUT
     //Dettach
     AttachThreadInput(GetCurrentThreadId(), foregroundID, FALSE);
