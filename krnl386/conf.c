@@ -57,6 +57,8 @@ static OTVDM_OPTION_DEF option_defs[] = {
     { OTVDM_OPT_WINDOW_MODE,              OTVDM_ENV_WINDOW_MODE,              NULL,                       OPT_WINDOW_MODE, 0,       0,       FALSE, FALSE, "" },
     { OTVDM_OPT_MAP_LOW_WORD_USER_HANDLE, OTVDM_ENV_MAP_LOW_WORD_USER_HANDLE, NULL,                       OPT_BOOL,        0,       1,       FALSE, FALSE, "" },
     { OTVDM_OPT_WINE_DEBUG,               OTVDM_ENV_WINE_DEBUG,               OTVDM_COMPAT_ENV_WINE_DEBUG, OPT_STRING,     0,       0,       FALSE, FALSE, "" },
+    { OTVDM_OPT_ISO,                      OTVDM_ENV_ISO,                      NULL,                       OPT_STRING,      0,       0,       FALSE, FALSE, "" },
+    { OTVDM_OPT_UNMOUNT_ISO,              OTVDM_ENV_UNMOUNT_ISO,              NULL,                       OPT_BOOL,        0,       1,       FALSE, FALSE, "" },
 };
 
 static BOOL init = FALSE;
@@ -64,6 +66,8 @@ static CRITICAL_SECTION critical_section;
 static CHAR otvdm_ini_path[MAX_PATH];
 static CHAR app_ini_path[MAX_PATH];
 static CHAR explicit_ini_path[MAX_PATH];
+static CHAR cli_iso_entries[OTVDM_MAX_ISOS][MAX_PATH];
+static int cli_iso_count = 0;
 
 DWORD WINAPI krnl386_get_config_string(LPCSTR appname, LPCSTR keyname, LPCSTR def, LPSTR ret, DWORD size);
 DWORD WINAPI krnl386_get_config_int(LPCSTR appname, LPCSTR keyname, INT def);
@@ -268,6 +272,143 @@ static void set_app_ini_from_target(const char *target)
         app_ini_path[0] = '\0';
 }
 
+static BOOL parse_iso_spec(const char *raw, const char *source, char *iso_path, DWORD iso_path_size, char *drive_letter, char *errbuf, DWORD errbuf_size)
+{
+    char file_part[MAX_PATH];
+    const char *comma;
+
+    if (iso_path && iso_path_size > 0) iso_path[0] = '\0';
+    if (drive_letter) *drive_letter = '\0';
+    if (!raw || !raw[0])
+        return TRUE;
+
+    comma = strrchr(raw, ',');
+    if (comma)
+    {
+        size_t file_len = (size_t)(comma - raw);
+        const char *drv = comma + 1;
+        while (*drv == ' ' || *drv == '\t')
+            drv++;
+        if (!drv[0])
+        {
+            if (errbuf) snprintf(errbuf, errbuf_size, "Empty drive letter after ',' in ISO option '%s'.", raw);
+            return FALSE;
+        }
+        if (!isalpha((unsigned char)drv[0]) ||
+            !(drv[1] == '\0' || (drv[1] == ':' && (drv[2] == '\0' || (drv[2] == '\\' && drv[3] == '\0')))))
+        {
+            if (errbuf) snprintf(errbuf, errbuf_size, "Invalid drive letter '%s' in ISO option (expected e.g. E or E:).", drv);
+            return FALSE;
+        }
+        if (drive_letter)
+            *drive_letter = (char)toupper((unsigned char)drv[0]);
+        if (file_len == 0 || file_len >= sizeof(file_part))
+        {
+            if (errbuf) snprintf(errbuf, errbuf_size, "Invalid ISO file path in '%s'.", raw);
+            return FALSE;
+        }
+        memcpy(file_part, raw, file_len);
+        file_part[file_len] = '\0';
+    }
+    else
+    {
+        snprintf(file_part, sizeof(file_part), "%s", raw);
+    }
+
+    if (!file_part[0])
+    {
+        if (errbuf) snprintf(errbuf, errbuf_size, "ISO option requires a file path.");
+        return FALSE;
+    }
+
+    if (PathIsRelativeA(file_part) && source &&
+        (!strcmp(source, explicit_ini_path) || !strcmp(source, app_ini_path) || !strcmp(source, otvdm_ini_path)))
+    {
+        char base_dir[MAX_PATH];
+        snprintf(base_dir, sizeof(base_dir), "%s", source);
+        PathRemoveFileSpecA(base_dir);
+        PathCombineA(iso_path, base_dir, file_part);
+    }
+    else
+    {
+        GetFullPathNameA(file_part, iso_path_size, iso_path, NULL);
+    }
+
+    if (!file_exists_regular(iso_path))
+    {
+        if (errbuf) snprintf(errbuf, errbuf_size, "ISO file not found: '%s'.", iso_path);
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+static int collect_iso_specs(char out_specs[OTVDM_MAX_ISOS][MAX_PATH], const char *sources[OTVDM_MAX_ISOS], char *errbuf, DWORD errbuf_size)
+{
+    int count = 0;
+    if (cli_iso_count > 0)
+    {
+        for (int i = 0; i < cli_iso_count; i++)
+        {
+            const char *p = cli_iso_entries[i];
+            while (*p)
+            {
+                const char *semi = strchr(p, ';');
+                size_t len = semi ? (size_t)(semi - p) : strlen(p);
+                while (len > 0 && (*p == ' ' || *p == '\t')) { p++; len--; }
+                while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t')) len--;
+                if (len > 0)
+                {
+                    if (count >= OTVDM_MAX_ISOS)
+                    {
+                        if (errbuf) snprintf(errbuf, errbuf_size, "Too many ISOs specified (maximum is %d).", OTVDM_MAX_ISOS);
+                        return -1;
+                    }
+                    if (len >= MAX_PATH) len = MAX_PATH - 1;
+                    memcpy(out_specs[count], p, len);
+                    out_specs[count][len] = '\0';
+                    if (sources) sources[count] = "command line";
+                    count++;
+                }
+                if (!semi) break;
+                p = semi + 1;
+            }
+        }
+        return count;
+    }
+
+    const OTVDM_OPTION_DEF *opt = find_option(OTVDM_OPT_ISO);
+    char raw[MAX_PATH * 4];
+    const char *source = NULL;
+    if (!opt || !resolve_option_value(opt, raw, sizeof(raw), &source) || !raw[0])
+        return 0;
+
+    const char *p = raw;
+    while (*p)
+    {
+        const char *semi = strchr(p, ';');
+        size_t len = semi ? (size_t)(semi - p) : strlen(p);
+        while (len > 0 && (*p == ' ' || *p == '\t')) { p++; len--; }
+        while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t')) len--;
+        if (len > 0)
+        {
+            if (count >= OTVDM_MAX_ISOS)
+            {
+                if (errbuf) snprintf(errbuf, errbuf_size, "Too many ISOs specified (maximum is %d).", OTVDM_MAX_ISOS);
+                return -1;
+            }
+            if (len >= MAX_PATH) len = MAX_PATH - 1;
+            memcpy(out_specs[count], p, len);
+            out_specs[count][len] = '\0';
+            if (sources) sources[count] = source;
+            count++;
+        }
+        if (!semi) break;
+        p = semi + 1;
+    }
+    return count;
+}
+
 static BOOL validate_all_options(char *errbuf, DWORD errbuf_size)
 {
     BOOL antialias_set = FALSE;
@@ -355,6 +496,33 @@ static BOOL validate_all_options(char *errbuf, DWORD errbuf_size)
         return FALSE;
     }
 
+    {
+        char specs[OTVDM_MAX_ISOS][MAX_PATH];
+        const char *sources[OTVDM_MAX_ISOS];
+        BOOL used_drives[26] = { FALSE };
+        int count = collect_iso_specs(specs, sources, errbuf, errbuf_size);
+        if (count < 0)
+            return FALSE;
+        for (int i = 0; i < count; i++)
+        {
+            char iso_path[MAX_PATH];
+            char drv = '\0';
+            if (!parse_iso_spec(specs[i], sources[i], iso_path, sizeof(iso_path), &drv, errbuf, errbuf_size))
+                return FALSE;
+            if (drv >= 'A' && drv <= 'Z')
+            {
+                if (used_drives[drv - 'A'])
+                {
+                    snprintf(errbuf, errbuf_size,
+                        "Conflicting ISO options: drive letter %c: is assigned to more than one ISO.",
+                        drv);
+                    return FALSE;
+                }
+                used_drives[drv - 'A'] = TRUE;
+            }
+        }
+    }
+
     return TRUE;
 }
 
@@ -372,6 +540,7 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
 
     explicit_ini_path[0] = '\0';
     app_ini_path[0] = '\0';
+    cli_iso_count = 0;
     for (size_t i = 0; i < _countof(option_defs); i++)
     {
         option_defs[i].cli_set = FALSE;
@@ -495,6 +664,18 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
                         opt->cli_set = TRUE;
                         opt->cli_negated = !bval;
                         snprintf(opt->cli_value, sizeof(opt->cli_value), "%s", norm);
+                    }
+                    else if (!_stricmp(opt->name, OTVDM_OPT_ISO))
+                    {
+                        if (cli_iso_count >= OTVDM_MAX_ISOS)
+                        {
+                            snprintf(errbuf, errbuf_size, "Too many -ISO options specified (maximum is %d).", OTVDM_MAX_ISOS);
+                            return FALSE;
+                        }
+                        snprintf(cli_iso_entries[cli_iso_count++], MAX_PATH, "%s", val);
+                        opt->cli_set = TRUE;
+                        opt->cli_negated = FALSE;
+                        snprintf(opt->cli_value, sizeof(opt->cli_value), "%s", val);
                     }
                     else
                     {
@@ -664,6 +845,33 @@ DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, 
 
     LeaveCriticalSection(&critical_section);
     return (DWORD)strlen(ret);
+}
+
+INT WINAPI krnl386_get_iso_count(void)
+{
+    char specs[OTVDM_MAX_ISOS][MAX_PATH];
+    int count;
+    ensure_init();
+    EnterCriticalSection(&critical_section);
+    count = collect_iso_specs(specs, NULL, NULL, 0);
+    LeaveCriticalSection(&critical_section);
+    return (count > 0) ? count : 0;
+}
+
+BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter)
+{
+    char specs[OTVDM_MAX_ISOS][MAX_PATH];
+    const char *sources[OTVDM_MAX_ISOS];
+    int count;
+    BOOL ok = FALSE;
+
+    ensure_init();
+    EnterCriticalSection(&critical_section);
+    count = collect_iso_specs(specs, sources, NULL, 0);
+    if (index >= 0 && index < count)
+        ok = parse_iso_spec(specs[index], sources[index], iso_path, iso_path_size, drive_letter, NULL, 0);
+    LeaveCriticalSection(&critical_section);
+    return ok && iso_path && iso_path[0] != '\0';
 }
 
 DWORD WINAPI krnl386_get_config_int(LPCSTR appname, LPCSTR keyname, INT def)

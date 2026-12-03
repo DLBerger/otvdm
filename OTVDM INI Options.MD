@@ -148,6 +148,12 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - **CLI:** `-ini=<file>` | **Env:** `OTVDM_INI`
 - Specifies an explicit `.ini` configuration file to use with higher priority than both the program-directory `otvdm.ini` and the global `otvdm.ini`. The specified file must exist.
 
+### `ISO`
+- **Type:** `<file>[,<drive>]` (repeatable on CLI, or `;`-separated list, up to 25 ISOs) | **Default:** *(none)*
+- **CLI:** `-ISO=<file>[,<drive>]` | **Env:** `OTVDM_ISO`
+- Mounts up to 25 standard `.iso` images via Windows' Virtual Disk API (`virtdisk.dll`) before resolving and launching the target 16-bit executable (also searching the mounted ISO roots if the target filename is not found in `.` or `%PATH%`).
+- If `,<drive>` (e.g. `E` or `E:`) is specified, OTVDM mounts that ISO on that exact drive letter and **fails with an explanation** if the drive letter is already in use, duplicated across ISOs, or cannot be assigned. Relative ISO paths inside an `.ini` file are resolved relative to that `.ini` file's directory.
+
 ### `MapLowWordUserHandle`
 - **Type:** Boolean (`0`/`1`) | **Default:** `0`
 - **CLI:** `-MapLowWordUserHandle`, `-noMapLowWordUserHandle` | **Env:** `OTVDM_MAPLOWWORDUSERHANDLE`
@@ -170,6 +176,11 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - **Type:** Boolean (`0`/`1`) | **Default:** `1`
 - **CLI:** `-SeparateWOWVDM`, `-noSeparateWOWVDM` | **Env:** `OTVDM_SEPARATEWOWVDM`
 - Runs each 16-bit application in its own separate VDM process (`1`) rather than sharing a single WOW VDM server (`0`).
+
+### `UnmountISO`
+- **Type:** Boolean (`0`/`1`) | **Default:** `1`
+- **CLI:** `-UnmountISO`, `-noUnmountISO` | **Env:** `OTVDM_UNMOUNTISO`
+- When `1` (the default), an ISO mounted by OTVDM via `ISO` is automatically detached when the 16-bit process exits. When `0`, it remains mounted after exit. (ISOs that were already mounted before OTVDM started are never unmounted.)
 
 ### `VDMDOSVER`
 - **Type:** Version (`major.minor`) | **Default:** *(empty, reports `8.0`)*

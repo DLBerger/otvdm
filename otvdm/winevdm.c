@@ -33,6 +33,8 @@
 #include "wine/debug.h"
 #include "resource.h"
 #include "windows.h"
+#include <winioctl.h>
+#include <virtdisk.h>
 #include "otvdm_config.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(winevdm);
@@ -558,7 +560,298 @@ typedef struct {
 } shared_wow_exec;
 #include <poppack.h>
 BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
+INT WINAPI krnl386_get_iso_count(void);
+BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter);
 INT WINAPI krnl386_get_window_mode(void);
+
+static HANDLE mounted_iso_handles[OTVDM_MAX_ISOS];
+static char mounted_iso_roots[OTVDM_MAX_ISOS][4];
+static int mounted_iso_count = 0;
+
+static void format_win32_error(DWORD err, char *buf, DWORD buf_size)
+{
+    DWORD len = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        NULL, err, 0, buf, buf_size, NULL);
+    while (len > 0 && (buf[len - 1] == '\r' || buf[len - 1] == '\n' || buf[len - 1] == ' '))
+        buf[--len] = '\0';
+    if (len == 0)
+        snprintf(buf, buf_size, "Win32 error %lu", (unsigned long)err);
+}
+
+static BOOL find_drive_for_cdrom_path(LPCWSTR phys_path, char *drive_out)
+{
+    int target_num = -1;
+    const wchar_t *p = wcsstr(phys_path, L"CDROM");
+    if (!p)
+        p = wcsstr(phys_path, L"cdrom");
+    if (p)
+        target_num = _wtoi(p + 5);
+    if (target_num < 0)
+        return FALSE;
+
+    DWORD mask = GetLogicalDrives();
+    for (int i = 0; i < 26; i++)
+    {
+        if (!(mask & (1u << i)))
+            continue;
+        char root[4] = { (char)('A' + i), ':', '\\', '\0' };
+        if (GetDriveTypeA(root) != DRIVE_CDROM)
+            continue;
+        char dev_path[8];
+        snprintf(dev_path, sizeof(dev_path), "\\\\.\\%c:", 'A' + i);
+        HANDLE hDev = CreateFileA(dev_path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
+            NULL, OPEN_EXISTING, 0, NULL);
+        if (hDev == INVALID_HANDLE_VALUE)
+            continue;
+        STORAGE_DEVICE_NUMBER sdn;
+        DWORD bytes = 0;
+        BOOL ok = DeviceIoControl(hDev, IOCTL_STORAGE_GET_DEVICE_NUMBER,
+            NULL, 0, &sdn, sizeof(sdn), &bytes, NULL);
+        CloseHandle(hDev);
+        if (ok && sdn.DeviceType == FILE_DEVICE_CD_ROM && (int)sdn.DeviceNumber == target_num)
+        {
+            *drive_out = (char)('A' + i);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static BOOL reassign_drive_letter(char from_drive, char to_drive, char *errbuf, DWORD errbuf_size)
+{
+    char from_root[4] = { from_drive, ':', '\\', '\0' };
+    char to_root[4] = { to_drive, ':', '\\', '\0' };
+    char vol_guid[MAX_PATH] = "";
+    if (!GetVolumeNameForVolumeMountPointA(from_root, vol_guid, sizeof(vol_guid)))
+    {
+        char sys_err[256];
+        format_win32_error(GetLastError(), sys_err, sizeof(sys_err));
+        snprintf(errbuf, errbuf_size, "Failed to query volume for drive %c: (%s).", from_drive, sys_err);
+        return FALSE;
+    }
+    if (!DeleteVolumeMountPointA(from_root))
+    {
+        DWORD err = GetLastError();
+        char sys_err[256];
+        format_win32_error(err, sys_err, sizeof(sys_err));
+        snprintf(errbuf, errbuf_size,
+            "Cannot remove temporary drive letter %c: to reassign to %c: (%s%s).",
+            from_drive, to_drive, sys_err,
+            (err == ERROR_ACCESS_DENIED) ? " - assigning a specific drive letter may require Administrator privileges" : "");
+        return FALSE;
+    }
+    if (!SetVolumeMountPointA(to_root, vol_guid))
+    {
+        DWORD err = GetLastError();
+        char sys_err[256];
+        format_win32_error(err, sys_err, sizeof(sys_err));
+        SetVolumeMountPointA(from_root, vol_guid);
+        snprintf(errbuf, errbuf_size,
+            "Failed to assign drive letter %c: to mounted ISO (%s%s).",
+            to_drive, sys_err,
+            (err == ERROR_ACCESS_DENIED) ? " - assigning a specific drive letter may require Administrator privileges" : "");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+typedef DWORD (WINAPI *PFN_OpenVirtualDisk)(PVIRTUAL_STORAGE_TYPE, PCWSTR, VIRTUAL_DISK_ACCESS_MASK, OPEN_VIRTUAL_DISK_FLAG, POPEN_VIRTUAL_DISK_PARAMETERS, PHANDLE);
+typedef DWORD (WINAPI *PFN_AttachVirtualDisk)(HANDLE, PSECURITY_DESCRIPTOR, ATTACH_VIRTUAL_DISK_FLAG, ULONG, PATTACH_VIRTUAL_DISK_PARAMETERS, LPOVERLAPPED);
+typedef DWORD (WINAPI *PFN_DetachVirtualDisk)(HANDLE, DETACH_VIRTUAL_DISK_FLAG, ULONG);
+typedef DWORD (WINAPI *PFN_GetVirtualDiskPhysicalPath)(HANDLE, PULONG, PWSTR);
+
+static BOOL mount_one_iso(
+    const char *iso_path, char req_drive, BOOL unmount_iso,
+    PFN_OpenVirtualDisk pOpenVirtualDisk, PFN_AttachVirtualDisk pAttachVirtualDisk,
+    PFN_DetachVirtualDisk pDetachVirtualDisk, PFN_GetVirtualDiskPhysicalPath pGetVirtualDiskPhysicalPath,
+    HANDLE *handle_out, char root_out[4], char *errbuf, DWORD errbuf_size)
+{
+    static const GUID vendor_ms = { 0xEC984AEC, 0xA0F9, 0x47E9, { 0x90, 0x1F, 0x71, 0x41, 0x5A, 0x66, 0x34, 0x5B } };
+    WCHAR iso_path_w[MAX_PATH];
+    VIRTUAL_STORAGE_TYPE storage_type;
+    HANDLE hVhd = INVALID_HANDLE_VALUE;
+    WCHAR phys_path[MAX_PATH];
+    ULONG phys_size = sizeof(phys_path);
+    char assigned_drive = '\0';
+    DWORD status;
+
+    *handle_out = INVALID_HANDLE_VALUE;
+    root_out[0] = '\0';
+
+    if (!MultiByteToWideChar(CP_ACP, 0, iso_path, -1, iso_path_w, MAX_PATH))
+    {
+        snprintf(errbuf, errbuf_size, "Invalid ISO path '%s'.", iso_path);
+        return FALSE;
+    }
+
+    memset(&storage_type, 0, sizeof(storage_type));
+    storage_type.DeviceId = VIRTUAL_STORAGE_TYPE_DEVICE_ISO;
+    storage_type.VendorId = vendor_ms;
+
+    status = pOpenVirtualDisk(&storage_type, iso_path_w,
+        VIRTUAL_DISK_ACCESS_ATTACH_RO | VIRTUAL_DISK_ACCESS_GET_INFO | VIRTUAL_DISK_ACCESS_DETACH,
+        OPEN_VIRTUAL_DISK_FLAG_NONE, NULL, &hVhd);
+    if (status != ERROR_SUCCESS)
+    {
+        char sys_err[256];
+        format_win32_error(status, sys_err, sizeof(sys_err));
+        snprintf(errbuf, errbuf_size, "Failed to open ISO '%s' (%s).", iso_path, sys_err);
+        return FALSE;
+    }
+
+    /* Check if this exact ISO is already mounted */
+    phys_size = sizeof(phys_path);
+    if (pGetVirtualDiskPhysicalPath(hVhd, &phys_size, phys_path) == ERROR_SUCCESS &&
+        find_drive_for_cdrom_path(phys_path, &assigned_drive))
+    {
+        if (req_drive && assigned_drive != req_drive)
+        {
+            if (GetLogicalDrives() & (1u << (req_drive - 'A')))
+            {
+                CloseHandle(hVhd);
+                snprintf(errbuf, errbuf_size,
+                    "Cannot mount ISO '%s' on drive %c:: drive letter %c: is already in use (ISO is currently mounted on %c:).",
+                    iso_path, req_drive, req_drive, assigned_drive);
+                return FALSE;
+            }
+            if (!reassign_drive_letter(assigned_drive, req_drive, errbuf, errbuf_size))
+            {
+                CloseHandle(hVhd);
+                return FALSE;
+            }
+            assigned_drive = req_drive;
+        }
+        CloseHandle(hVhd);
+        snprintf(root_out, 4, "%c:\\", assigned_drive);
+        return TRUE;
+    }
+
+    if (req_drive && (GetLogicalDrives() & (1u << (req_drive - 'A'))))
+    {
+        CloseHandle(hVhd);
+        snprintf(errbuf, errbuf_size,
+            "Cannot mount ISO '%s' on drive %c:: drive letter %c: is already in use.",
+            iso_path, req_drive, req_drive);
+        return FALSE;
+    }
+
+    ATTACH_VIRTUAL_DISK_FLAG attach_flags = ATTACH_VIRTUAL_DISK_FLAG_READ_ONLY;
+    if (!unmount_iso)
+        attach_flags |= ATTACH_VIRTUAL_DISK_FLAG_PERMANENT_LIFETIME;
+
+    status = pAttachVirtualDisk(hVhd, NULL, attach_flags, 0, NULL, NULL);
+    if (status != ERROR_SUCCESS)
+    {
+        char sys_err[256];
+        format_win32_error(status, sys_err, sizeof(sys_err));
+        CloseHandle(hVhd);
+        snprintf(errbuf, errbuf_size, "Failed to mount ISO '%s' (%s).", iso_path, sys_err);
+        return FALSE;
+    }
+
+    for (int attempt = 0; attempt < 50; attempt++)
+    {
+        phys_size = sizeof(phys_path);
+        if (pGetVirtualDiskPhysicalPath(hVhd, &phys_size, phys_path) == ERROR_SUCCESS &&
+            find_drive_for_cdrom_path(phys_path, &assigned_drive))
+            break;
+        Sleep(100);
+    }
+
+    if (!assigned_drive)
+    {
+        pDetachVirtualDisk(hVhd, DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
+        CloseHandle(hVhd);
+        snprintf(errbuf, errbuf_size,
+            "Mounted ISO '%s', but timed out waiting for Windows to assign a CD-ROM drive letter.",
+            iso_path);
+        return FALSE;
+    }
+
+    if (req_drive && assigned_drive != req_drive)
+    {
+        if (!reassign_drive_letter(assigned_drive, req_drive, errbuf, errbuf_size))
+        {
+            pDetachVirtualDisk(hVhd, DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
+            CloseHandle(hVhd);
+            return FALSE;
+        }
+        assigned_drive = req_drive;
+    }
+
+    if (unmount_iso)
+        *handle_out = hVhd;
+    else
+        CloseHandle(hVhd);
+
+    snprintf(root_out, 4, "%c:\\", assigned_drive);
+    return TRUE;
+}
+
+static BOOL mount_configured_iso(char *errbuf, DWORD errbuf_size)
+{
+    int count = krnl386_get_iso_count();
+    HMODULE hVirtDisk;
+    PFN_OpenVirtualDisk pOpenVirtualDisk;
+    PFN_AttachVirtualDisk pAttachVirtualDisk;
+    PFN_DetachVirtualDisk pDetachVirtualDisk;
+    PFN_GetVirtualDiskPhysicalPath pGetVirtualDiskPhysicalPath;
+    BOOL unmount_iso;
+
+    mounted_iso_count = 0;
+    if (count <= 0)
+        return TRUE;
+
+    hVirtDisk = LoadLibraryA("virtdisk.dll");
+    if (!hVirtDisk)
+    {
+        snprintf(errbuf, errbuf_size, "Cannot mount ISO: virtdisk.dll is not available on this system.");
+        return FALSE;
+    }
+    pOpenVirtualDisk = (PFN_OpenVirtualDisk)GetProcAddress(hVirtDisk, "OpenVirtualDisk");
+    pAttachVirtualDisk = (PFN_AttachVirtualDisk)GetProcAddress(hVirtDisk, "AttachVirtualDisk");
+    pDetachVirtualDisk = (PFN_DetachVirtualDisk)GetProcAddress(hVirtDisk, "DetachVirtualDisk");
+    pGetVirtualDiskPhysicalPath = (PFN_GetVirtualDiskPhysicalPath)GetProcAddress(hVirtDisk, "GetVirtualDiskPhysicalPath");
+    if (!pOpenVirtualDisk || !pAttachVirtualDisk || !pDetachVirtualDisk || !pGetVirtualDiskPhysicalPath)
+    {
+        snprintf(errbuf, errbuf_size, "Cannot mount ISO: required virtdisk.dll exports were not found.");
+        return FALSE;
+    }
+
+    unmount_iso = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_UNMOUNT_ISO, TRUE);
+    for (int i = 0; i < count; i++)
+    {
+        char iso_path[MAX_PATH];
+        char req_drive = '\0';
+        HANDLE hVhd = INVALID_HANDLE_VALUE;
+        char root[4] = "";
+
+        if (!krnl386_get_iso_entry(i, iso_path, sizeof(iso_path), &req_drive))
+            continue;
+
+        if (!mount_one_iso(iso_path, req_drive, unmount_iso,
+                pOpenVirtualDisk, pAttachVirtualDisk, pDetachVirtualDisk, pGetVirtualDiskPhysicalPath,
+                &hVhd, root, errbuf, errbuf_size))
+        {
+            for (int j = 0; j < mounted_iso_count; j++)
+            {
+                if (mounted_iso_handles[j] != INVALID_HANDLE_VALUE)
+                {
+                    pDetachVirtualDisk(mounted_iso_handles[j], DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
+                    CloseHandle(mounted_iso_handles[j]);
+                    mounted_iso_handles[j] = INVALID_HANDLE_VALUE;
+                }
+            }
+            mounted_iso_count = 0;
+            return FALSE;
+        }
+        mounted_iso_handles[mounted_iso_count] = hVhd;
+        snprintf(mounted_iso_roots[mounted_iso_count], 4, "%s", root);
+        mounted_iso_count++;
+    }
+
+    return TRUE;
+}
 static WORD get_configured_show_cmd(WORD host_cmd)
 {
     INT mode = krnl386_get_window_mode();
@@ -863,6 +1156,15 @@ int entry_point( int argc, char *argv[] )
 
     if (!argv[1]) usage();
 
+    if (!mount_configured_iso(conf_err, sizeof(conf_err)))
+    {
+        fprintf(stderr, "otvdm: %s\n", conf_err);
+#ifndef _CONSOLE
+        MessageBoxA(NULL, conf_err, "OTVDM ISO Mount Error", MB_OK | MB_ICONERROR);
+#endif
+        return 1;
+    }
+
     if (!strcmp( argv[1], "--app-name" ))
     {
         if (!(appname = argv[2])) usage();
@@ -870,8 +1172,14 @@ int entry_point( int argc, char *argv[] )
     }
     else
     {
-        if (!SearchPathA( ".", argv[1], ".exe", sizeof(buffer), buffer, NULL ) &&
-            !SearchPathA( ".", argv[1], ".com", sizeof(buffer), buffer, NULL ) &&
+        BOOL found = SearchPathA( ".", argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
+                     SearchPathA( ".", argv[1], ".com", sizeof(buffer), buffer, NULL );
+        for (int idx = 0; !found && idx < mounted_iso_count; idx++)
+        {
+            found = SearchPathA( mounted_iso_roots[idx], argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
+                    SearchPathA( mounted_iso_roots[idx], argv[1], ".com", sizeof(buffer), buffer, NULL );
+        }
+        if (!found &&
             !SearchPathA( NULL, argv[1], ".exe", sizeof(buffer), buffer, NULL ) &&
             !SearchPathA( NULL, argv[1], ".com", sizeof(buffer), buffer, NULL ))
         {
