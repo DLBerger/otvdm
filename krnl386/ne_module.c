@@ -37,6 +37,7 @@
 #include "windows/wownt32.h"
 #include "winternl.h"
 #include "kernel16_private.h"
+#include "isofs.h"
 #include "wine/exception.h"
 #include "wine/debug.h"
 #include "winuser.h"
@@ -1011,21 +1012,37 @@ static HINSTANCE16 NE_LoadModule( LPCSTR name, BOOL lib_only )
     if ((hFile = OpenFile16( name, &ofs, OF_READ|OF_SHARE_DENY_WRITE )) == HFILE_ERROR16)
         return ERROR_FILE_NOT_FOUND;
 
-    mapping = CreateFileMappingW( DosFileHandleToWin32Handle(hFile), NULL, PAGE_WRITECOPY, 0, 0, NULL );
-    _lclose16( hFile );
-    if (!mapping) return ERROR_BAD_FORMAT;
-
-    ptr = MapViewOfFile( mapping, FILE_MAP_COPY, 0, 0, 0 );
-    CloseHandle( mapping );
-    if (!ptr) return ERROR_BAD_FORMAT;
-
-    VirtualQuery( ptr, &info, sizeof(info) );
-    hModule = build_module( ptr, info.RegionSize, ofs.szPathName );
-
-    if (hModule < 32)
+    if (isofs_is_handle(hFile))
     {
-        UnmapViewOfFile( ptr );
-        return hModule;
+        SIZE_T isofs_size = 0;
+        BOOL ok = isofs_read_handle_alloc(hFile, &ptr, &isofs_size);
+        _lclose16(hFile);
+        if (!ok || !ptr) return ERROR_BAD_FORMAT;
+        hModule = build_module( ptr, isofs_size, ofs.szPathName );
+        if (hModule < 32)
+        {
+            VirtualFree( ptr, 0, MEM_RELEASE );
+            return hModule;
+        }
+    }
+    else
+    {
+        mapping = CreateFileMappingW( DosFileHandleToWin32Handle(hFile), NULL, PAGE_WRITECOPY, 0, 0, NULL );
+        _lclose16( hFile );
+        if (!mapping) return ERROR_BAD_FORMAT;
+
+        ptr = MapViewOfFile( mapping, FILE_MAP_COPY, 0, 0, 0 );
+        CloseHandle( mapping );
+        if (!ptr) return ERROR_BAD_FORMAT;
+
+        VirtualQuery( ptr, &info, sizeof(info) );
+        hModule = build_module( ptr, info.RegionSize, ofs.szPathName );
+
+        if (hModule < 32)
+        {
+            UnmapViewOfFile( ptr );
+            return hModule;
+        }
     }
 
     SNOOP16_RegisterDLL( hModule, ofs.szPathName );

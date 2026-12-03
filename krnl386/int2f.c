@@ -36,6 +36,7 @@
 #include "ntddcdrm.h"
 #include "dosexe.h"
 #include "kernel16_private.h"
+#include "isofs.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(int);
 
@@ -508,6 +509,8 @@ static void    MSCDEX_StoreMSF(DWORD frame, BYTE* val)
 static BOOL is_cdrom(int drive)
 {
     char root[] = "A:\\";
+    if (drive >= 0 && drive < 26 && krnl386_isofs_is_drive((CHAR)('A' + drive)))
+        return TRUE;
     root[0] += drive;
     return (GetDriveTypeA(root) == DRIVE_CDROM);
 }

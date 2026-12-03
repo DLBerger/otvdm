@@ -195,6 +195,15 @@ EXPORTS
   krnl386_get_iso_count
   krnl386_get_iso_entry
   krnl386_register_exit_cleanup
+  krnl386_isofs_register
+  krnl386_isofs_is_drive
+  krnl386_isofs_exists
+  krnl386_isofs_find_first_exe
+  isofs_open_file
+  isofs_is_handle
+  isofs_seek_handle
+  isofs_read_handle
+  isofs_close_handle
   krnl386_get_window_mode
   krnl386_get_compat_mode
   krnl386_set_compat_path
