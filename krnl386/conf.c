@@ -734,6 +734,13 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
     {
         const char *target = (!strcmp(argv[1], "--app-name") && argc > 2) ? argv[2] : argv[1];
         set_app_ini_from_target(target);
+        if (!app_ini_path[0] || !file_exists_regular(app_ini_path))
+        {
+            char cwd[MAX_PATH];
+            DWORD clen = GetCurrentDirectoryA(sizeof(cwd), cwd);
+            if (clen > 0 && clen < sizeof(cwd))
+                set_app_ini_from_dir(cwd);
+        }
     }
     else
     {

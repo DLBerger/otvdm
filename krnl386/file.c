@@ -36,6 +36,7 @@
 #include "winternl.h"
 #include "wine/winbase16.h"
 #include "kernel16_private.h"
+#include "isofs.h"
 #include "wine/unicode.h"
 #include "wine/debug.h"
 
@@ -282,7 +283,7 @@ static LPCSTR strdupWtoOEM(LPCWSTR str)
 
 #define DOS_TABLE_SIZE 256
 
-static HANDLE *FILE_GetTable()
+HANDLE *FILE_GetTable()
 {
     static DWORD dos_handles_index = NULL;
     if (!dos_handles_index) dos_handles_index = TlsAlloc();
@@ -716,6 +717,8 @@ HFILE16 WINAPI OpenFile16( LPCSTR name, OFSTRUCT *ofs, UINT16 mode )
         ofs->cBytes = sizeof(OFSTRUCT);
         ofs->nErrCode = 0;
         if (mode & OF_REOPEN) name = ofs->szPathName;
+        if (name && isalpha((unsigned char)name[0]) && name[1] == ':' && krnl386_isofs_is_drive(name[0]))
+            return isofs_open_file(name, ofs, mode);
 
         if (!name)
         {
@@ -926,6 +929,11 @@ error:  /* We get here if there was an error opening the file */
  */
 HFILE16 WINAPI _lclose16( HFILE16 hFile )
 {
+    if (isofs_is_handle(hFile))
+    {
+        isofs_close_handle(hFile);
+        return 0;
+    }
     HANDLE *dos_handles = FILE_GetTable();
     if ((hFile >= DOS_TABLE_SIZE) || !dos_handles[hFile])
     {
@@ -954,6 +962,8 @@ HFILE16 WINAPI _lcreat16( LPCSTR path, INT16 attr )
  */
 LONG WINAPI _llseek16( HFILE16 hFile, LONG lOffset, INT16 nOrigin )
 {
+    if (isofs_is_handle(hFile))
+        return isofs_seek_handle(hFile, lOffset, nOrigin);
     HANDLE fd = DosFileHandleToWin32Handle(hFile);
     LONG high = 0;
     DWORD offset = (DWORD)lOffset;
@@ -983,6 +993,8 @@ HFILE16 WINAPI _lopen16( LPCSTR path, INT16 mode )
     HFILE fh;
     CHAR buf[MAX_PATH];
     path = RedirectSystemDir(path, buf, MAX_PATH);
+    if (path && isalpha((unsigned char)path[0]) && path[1] == ':' && krnl386_isofs_is_drive(path[0]))
+        return isofs_open_file(path, NULL, mode);
     path = RedirectDriveRoot(path, buf, MAX_PATH, FALSE);
     fh =_lopen(path, mode);
     if((fh == INVALID_HANDLE_VALUE) && (GetLastError() == ERROR_ACCESS_DENIED) && is_cdrom_file(path))
@@ -996,6 +1008,11 @@ HFILE16 WINAPI _lopen16( LPCSTR path, INT16 mode )
  */
 UINT16 WINAPI _lread16( HFILE16 hFile, LPVOID buffer, UINT16 count )
 {
+    if (isofs_is_handle(hFile))
+    {
+        LONG r = isofs_read_handle(hFile, buffer, (LONG)count);
+        return (r < 0) ? (UINT16)HFILE_ERROR16 : (UINT16)r;
+    }
     return (UINT16)_lread((HFILE)DosFileHandleToWin32Handle(hFile), buffer, (LONG)count );
 }
 
@@ -1016,6 +1033,9 @@ LONG WINAPI WIN16_hread( HFILE16 hFile, SEGPTR buffer, LONG count )
     LONG maxlen;
 
     TRACE("%d %08x %d\n", hFile, (DWORD)buffer, count );
+
+    if (isofs_is_handle(hFile))
+        return isofs_read_handle(hFile, MapSL(buffer), count);
 
     /* Some programs pass a count larger than the allocated buffer */
     maxlen = GetSelectorLimit16( SELECTOROF(buffer) ) - OFFSETOF(buffer) + 1;
@@ -1794,6 +1814,9 @@ UINT16 WINAPI GetDriveType16( UINT16 drive ) /* [in] number (NOT letter) of driv
 {
     UINT type;
     WCHAR root[3];
+
+    if (drive < 26 && krnl386_isofs_is_drive((CHAR)('A' + drive)))
+        return DRIVE_REMOTE;
 
     root[0] = 'A' + drive;
     root[1] = ':';

@@ -43,6 +43,7 @@
 #include "winternl.h"
 #include "wine/winbase16.h"
 #include "kernel16_private.h"
+#include "isofs.h"
 #include "dosexe.h"
 #include "winerror.h"
 #include "winuser.h"
@@ -1015,6 +1016,23 @@ static BOOL INT21_CreateFile( CONTEXT *context,
     {
         SetLastError( ERROR_FILE_NOT_FOUND );
         return FALSE;
+    }
+
+    if (isalpha((unsigned char)pathA[0]) && pathA[1] == ':' && krnl386_isofs_is_drive(pathA[0]))
+    {
+        HFILE16 hFile;
+        if (dosAction != 0x01 || (dosAccessShare & 0x3) != 0)
+        {
+            SetLastError(ERROR_ACCESS_DENIED);
+            return FALSE;
+        }
+        hFile = isofs_open_file(pathA, NULL, OF_READ);
+        if (hFile == HFILE_ERROR16)
+            return FALSE;
+        SET_AX(context, hFile);
+        if (returnStatus)
+            SET_CX(context, 1);
+        return TRUE;
     }
 
     /*
@@ -2100,6 +2118,17 @@ static BOOL INT21_FileAttributes( CONTEXT *context,
     {
     case 0x00: /* GET FILE ATTRIBUTES */
         TRACE( "GET FILE ATTRIBUTES for %s\n", fileA );
+        if (isalpha((unsigned char)fileA[0]) && fileA[1] == ':' && krnl386_isofs_is_drive(fileA[0]))
+        {
+            ISOFS_ENTRY entry;
+            if (!isofs_resolve_path(fileA, NULL, &entry, NULL, 0))
+            {
+                SetLastError(ERROR_FILE_NOT_FOUND);
+                return FALSE;
+            }
+            SET_CX(context, (WORD)(FILE_ATTRIBUTE_READONLY | (entry.is_dir ? FILE_ATTRIBUTE_DIRECTORY : 0)));
+            return TRUE;
+        }
         len = MultiByteToWideChar(CP_OEMCP, 0, fileA, -1, fileW, MAX_PATH);
 
         /* Winbench 96 Disk Test fails if we don't complain
@@ -3998,6 +4027,43 @@ static unsigned INT21_FindHelper(LPCWSTR fullPath, unsigned drive, unsigned coun
         return 1;
     }
 
+    if (krnl386_isofs_is_drive((CHAR)('A' + drive)))
+    {
+        static ISOFS_FIND_STATE iso_find_state;
+        char fullA[MAX_PATH];
+        ISOFS_ENTRY iso_ent;
+        BOOL has_next;
+
+        WideCharToMultiByte(CP_OEMCP, 0, fullPath, -1, fullA, sizeof(fullA), NULL, NULL);
+        if (count == 0)
+            has_next = isofs_find_first(fullA, (BYTE)(search_attr | 0x10), &iso_find_state, &iso_ent);
+        else
+            has_next = isofs_find_next(&iso_find_state, &iso_ent);
+
+        while (has_next)
+        {
+            DWORD attrs = FILE_ATTRIBUTE_READONLY | (iso_ent.is_dir ? FILE_ATTRIBUTE_DIRECTORY : 0);
+            WCHAR nameW[MAX_PATH];
+            FILETIME ft;
+            count++;
+            MultiByteToWideChar(CP_OEMCP, 0, iso_ent.name, -1, nameW, MAX_PATH);
+            if (!(attrs & ~attr_win32 & ~search_attr) && match_short(nameW, mask))
+            {
+                memset(entry, 0, sizeof(*entry));
+                entry->dwFileAttributes = attrs & ~attr_win32;
+                entry->nFileSizeLow = iso_ent.size;
+                DosDateTimeToFileTime(iso_ent.dos_date, iso_ent.dos_time, &ft);
+                entry->ftCreationTime = ft;
+                entry->ftLastWriteTime = ft;
+                wcsncpy(entry->cFileName, nameW, MAX_PATH - 1);
+                wcsncpy(entry->cAlternateFileName, nameW, 13);
+                return count;
+            }
+            has_next = isofs_find_next(&iso_find_state, &iso_ent);
+        }
+        return 0;
+    }
+
     if (!INT21_FindHandle || INT21_FindPath != fullPath || count == 0)
     {
         if (INT21_FindHandle) FindClose(INT21_FindHandle);
@@ -4980,6 +5046,14 @@ void WINAPI DOSVM_Int21Handler( CONTEXT *context )
                 result = INT21_BufferedInput( context, buffer, count );
                 SET_AX( context, (WORD)result );
             }
+            else if (isofs_is_handle(BX_reg(context)))
+            {
+                LONG r = isofs_read_handle(BX_reg(context), buffer, count);
+                if (r < 0)
+                    bSetDOSExtendedError = TRUE;
+                else
+                    SET_AX(context, (WORD)r);
+            }
             else if (ReadFile( DosFileHandleToWin32Handle(BX_reg(context)),
                                buffer, count, &result, NULL ))
                 SET_AX( context, (WORD)result );
@@ -5058,8 +5132,9 @@ void WINAPI DOSVM_Int21Handler( CONTEXT *context )
         {
             HANDLE handle = DosFileHandleToWin32Handle(BX_reg(context));
             LONG   offset = MAKELONG( DX_reg(context), CX_reg(context) );
-            DWORD  status = SetFilePointer( handle, offset, 
-                                            NULL, AL_reg(context) );
+            DWORD  status = isofs_is_handle(BX_reg(context))
+                ? (DWORD)isofs_seek_handle(BX_reg(context), offset, AL_reg(context))
+                : SetFilePointer( handle, offset, NULL, AL_reg(context) );
             if (status == INVALID_SET_FILE_POINTER)
                 bSetDOSExtendedError = TRUE;
             else

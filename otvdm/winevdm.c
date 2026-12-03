@@ -514,15 +514,25 @@ static BOOL is_win32_exe(LPCSTR appname)
     CloseHandle(file);
     return FALSE;
 }
+BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
+INT WINAPI krnl386_get_iso_count(void);
+BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter);
+void WINAPI krnl386_register_exit_cleanup(void (WINAPI *fn)(void));
+BOOL WINAPI krnl386_isofs_register(CHAR drive_letter, LPCSTR iso_path, LPSTR errbuf, DWORD errbuf_size);
+BOOL WINAPI krnl386_isofs_is_drive(CHAR drive_letter);
+BOOL WINAPI krnl386_isofs_exists(LPCSTR path);
+BOOL WINAPI krnl386_isofs_find_first_exe(CHAR drive_letter, LPSTR exe_path, DWORD size);
+INT WINAPI krnl386_get_window_mode(void);
+
 static void exec16(LOADPARAMS16 params, LPCSTR appname, LPCSTR cmdline, BOOL exit)
 {
     char *p;
     HINSTANCE16 instance;
     char shortpath[MAX_PATH];
-    GetShortPathNameA(appname, shortpath, MAX_PATH);
-    appname = shortpath;
+    if (!krnl386_isofs_is_drive(appname[0]) && GetShortPathNameA(appname, shortpath, MAX_PATH) > 0)
+        appname = shortpath;
 
-    if (is_win32_exe(appname))
+    if (!krnl386_isofs_is_drive(appname[0]) && is_win32_exe(appname))
     {
         WINE_ERR("%s is a win32 executable file!\n", appname);
     }
@@ -559,11 +569,6 @@ typedef struct {
     /* environment variables... */
 } shared_wow_exec;
 #include <poppack.h>
-BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
-INT WINAPI krnl386_get_iso_count(void);
-BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter);
-void WINAPI krnl386_register_exit_cleanup(void (WINAPI *fn)(void));
-INT WINAPI krnl386_get_window_mode(void);
 
 typedef struct {
     char drive_letter;
@@ -719,6 +724,31 @@ typedef DWORD (WINAPI *PFN_AttachVirtualDisk)(HANDLE, PSECURITY_DESCRIPTOR, ATTA
 typedef DWORD (WINAPI *PFN_DetachVirtualDisk)(HANDLE, DETACH_VIRTUAL_DISK_FLAG, ULONG);
 typedef DWORD (WINAPI *PFN_GetVirtualDiskPhysicalPath)(HANDLE, PULONG, PWSTR);
 
+static char pick_free_drive_letter(DWORD taken_mask)
+{
+    for (int i = 3; i < 26; i++) /* D..Z */
+    {
+        if (!(taken_mask & (1u << i)))
+            return (char)('A' + i);
+    }
+    return '\0';
+}
+
+static BOOL fallback_usermode_iso(const char *iso_path, char req_drive, DWORD *taken_mask, char root_out[4], char *errbuf, DWORD errbuf_size)
+{
+    char target_drive = req_drive ? req_drive : pick_free_drive_letter(*taken_mask);
+    if (!target_drive)
+    {
+        snprintf(errbuf, errbuf_size, "Cannot mount ISO '%s': no free drive letters available.", iso_path);
+        return FALSE;
+    }
+    if (!krnl386_isofs_register(target_drive, iso_path, errbuf, errbuf_size))
+        return FALSE;
+    *taken_mask |= (1u << (target_drive - 'A'));
+    snprintf(root_out, 4, "%c:\\", target_drive);
+    return TRUE;
+}
+
 static BOOL mount_one_iso(
     const char *iso_path, char req_drive, BOOL unmount_iso, DWORD *taken_mask,
     PFN_OpenVirtualDisk pOpenVirtualDisk, PFN_AttachVirtualDisk pAttachVirtualDisk,
@@ -807,9 +837,11 @@ static BOOL mount_one_iso(
     status = pAttachVirtualDisk(hVhd, NULL, attach_flags, 0, NULL, NULL);
     if (status != ERROR_SUCCESS)
     {
+        CloseHandle(hVhd);
+        if (fallback_usermode_iso(iso_path, req_drive, taken_mask, root_out, errbuf, errbuf_size))
+            return TRUE;
         char sys_err[256];
         format_win32_error(status, sys_err, sizeof(sys_err));
-        CloseHandle(hVhd);
         snprintf(errbuf, errbuf_size, "Failed to mount ISO '%s' (%s).", iso_path, sys_err);
         return FALSE;
     }
@@ -827,10 +859,36 @@ static BOOL mount_one_iso(
     {
         pDetachVirtualDisk(hVhd, DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
         CloseHandle(hVhd);
+        if (fallback_usermode_iso(iso_path, req_drive, taken_mask, root_out, errbuf, errbuf_size))
+            return TRUE;
         snprintf(errbuf, errbuf_size,
             "Mounted ISO '%s', but timed out waiting for Windows to assign a CD-ROM drive letter.",
             iso_path);
         return FALSE;
+    }
+
+    /* Verify Windows' CDFS can actually read this ISO; if not (e.g. BlockSize != 2048), fall back to user-mode ISO-9660 */
+    {
+        char probe_root[4] = { assigned_drive, ':', '\\', '\0' };
+        BOOL vol_ok = FALSE;
+        for (int probe_try = 0; probe_try < 10; probe_try++)
+        {
+            if (GetVolumeInformationA(probe_root, NULL, 0, NULL, NULL, NULL, NULL, 0))
+            {
+                vol_ok = TRUE;
+                break;
+            }
+            if (GetLastError() != ERROR_NOT_READY)
+                break;
+            Sleep(100);
+        }
+        if (!vol_ok)
+        {
+            pDetachVirtualDisk(hVhd, DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
+            CloseHandle(hVhd);
+            *taken_mask &= ~(1u << (assigned_drive - 'A'));
+            return fallback_usermode_iso(iso_path, req_drive, taken_mask, root_out, errbuf, errbuf_size);
+        }
     }
 
     *taken_mask |= (1u << (assigned_drive - 'A'));
@@ -1247,25 +1305,38 @@ int entry_point( int argc, char *argv[] )
     static char picked_file[MAX_PATH] = { 0 };
     if (!argv[1])
     {
-        OPENFILENAMEA ofn = { 0 };
-        ofn.lpstrFilter = "Executables (*.EXE;*.COM)\0*.EXE;*.COM\0All Files (*.*)\0*.*\0";
-        ofn.nFilterIndex = 1;
-        ofn.lStructSize = sizeof(ofn);
-        ofn.lpstrFile = picked_file;
-        ofn.nMaxFile = sizeof(picked_file);
-        ofn.Flags = OFN_FILEMUSTEXIST;
-        ofn.lpstrDefExt = "EXE";
-        ofn.lpstrInitialDir = (mounted_iso_count > 0) ? mounted_iso_roots[0] : NULL;
-        ofn.lpstrTitle = "";
-        if (!GetOpenFileNameA(&ofn))
-            return 1;
+        if (mounted_iso_count > 0 && krnl386_isofs_is_drive(mounted_iso_roots[0][0]))
+        {
+            if (!krnl386_isofs_find_first_exe(mounted_iso_roots[0][0], picked_file, sizeof(picked_file)))
+            {
+                MessageBoxA(NULL,
+                    "The ISO was mounted in user-mode (incompatible with Windows CDFS), and no AUTORUN.INF or SETUP.EXE/INSTALL.EXE was found.\n\nPass the 16-bit executable path on the command line (e.g. J:\\SETUP.EXE).",
+                    "OTVDM ISO", MB_OK | MB_ICONINFORMATION);
+                return 1;
+            }
+        }
+        else
+        {
+            OPENFILENAMEA ofn = { 0 };
+            ofn.lpstrFilter = "Executables (*.EXE;*.COM)\0*.EXE;*.COM\0All Files (*.*)\0*.*\0";
+            ofn.nFilterIndex = 1;
+            ofn.lStructSize = sizeof(ofn);
+            ofn.lpstrFile = picked_file;
+            ofn.nMaxFile = sizeof(picked_file);
+            ofn.Flags = OFN_FILEMUSTEXIST;
+            ofn.lpstrDefExt = "EXE";
+            ofn.lpstrInitialDir = (mounted_iso_count > 0) ? mounted_iso_roots[0] : NULL;
+            ofn.lpstrTitle = "";
+            if (!GetOpenFileNameA(&ofn))
+                return 1;
+        }
         argv_copy = HeapAlloc(GetProcessHeap(), 0, sizeof(*argv) * 3);
         argv_copy[0] = argv[0];
         argv_copy[1] = picked_file;
         argv_copy[2] = NULL;
         argv = argv_copy;
         argc = 2;
-        if (is_win32_exe(argv[1]))
+        if (!krnl386_isofs_is_drive(argv[1][0]) && is_win32_exe(argv[1]))
         {
             char buf[1000];
             snprintf(buf, sizeof(buf), "\"%s\" is a win32 executable file!\n", argv[1]);
@@ -1284,12 +1355,37 @@ int entry_point( int argc, char *argv[] )
     }
     else
     {
-        BOOL found = SearchPathA( ".", argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
-                     SearchPathA( ".", argv[1], ".com", sizeof(buffer), buffer, NULL );
+        BOOL found = FALSE;
+        if (isalpha((unsigned char)argv[1][0]) && argv[1][1] == ':' && krnl386_isofs_is_drive(argv[1][0]))
+        {
+            if (krnl386_isofs_exists(argv[1]))
+            {
+                snprintf(buffer, sizeof(buffer), "%s", argv[1]);
+                found = TRUE;
+            }
+        }
+        if (!found)
+        {
+            found = SearchPathA( ".", argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
+                    SearchPathA( ".", argv[1], ".com", sizeof(buffer), buffer, NULL );
+        }
         for (int idx = 0; !found && idx < mounted_iso_count; idx++)
         {
-            found = SearchPathA( mounted_iso_roots[idx], argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
-                    SearchPathA( mounted_iso_roots[idx], argv[1], ".com", sizeof(buffer), buffer, NULL );
+            if (krnl386_isofs_is_drive(mounted_iso_roots[idx][0]))
+            {
+                char cand[MAX_PATH];
+                snprintf(cand, sizeof(cand), "%s%s", mounted_iso_roots[idx], argv[1]);
+                if (krnl386_isofs_exists(cand))
+                {
+                    snprintf(buffer, sizeof(buffer), "%s", cand);
+                    found = TRUE;
+                }
+            }
+            else
+            {
+                found = SearchPathA( mounted_iso_roots[idx], argv[1], ".exe", sizeof(buffer), buffer, NULL ) ||
+                        SearchPathA( mounted_iso_roots[idx], argv[1], ".com", sizeof(buffer), buffer, NULL );
+            }
         }
         if (!found &&
             !SearchPathA( NULL, argv[1], ".exe", sizeof(buffer), buffer, NULL ) &&
