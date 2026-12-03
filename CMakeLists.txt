@@ -94,6 +94,11 @@ endif()
 #-Dinline=__inline
 project(winevdm)
 
+if (MSVC)
+  add_compile_options($<$<CONFIG:Release>:/Zi> $<$<CONFIG:Release>:/GL>)
+  add_link_options($<$<CONFIG:Release>:/DEBUG> $<$<CONFIG:Release>:/OPT:REF> $<$<CONFIG:Release>:/OPT:ICF> $<$<CONFIG:Release>:/LTCG>)
+endif()
+
 # ---------------------------------------------------------------------------
 # Report the compiler CMake selected so problems are easy to spot.
 # ---------------------------------------------------------------------------
@@ -560,7 +565,25 @@ endif()
 if (WIN32)
   set(_WINEVDM_AS_EXE "${ASM_TOOL_DIR}as.exe")
   set(_WINEVDM_OBJCOPY_EXE "${ASM_TOOL_DIR}objcopy.exe")
+  set(_WINEVDM_PORTABLE_DEPS
+    otvdm otvdmw winhlp32 convspec libwine vm86 wow32 krnl386 user gdi win87em shell
+    avifile comm commctrl commdlg compobj ctl3d ctl3dv2 ddeml dispdib display keyboard
+    lzexpand mmsystem mouse msacm msvideo nddeapi ole2 ole2conv ole2disp ole2nls ole2prox
+    ole2thk olecli olesvr regedit rmpatch sound storage system timer toolhelp typelib ver
+    wifeman wing winnls winoldap winsock winspool setupx stress twain w32sys win32s16
+    windebug wineps16 wintab
+  )
+  if (ENABLE_HAXMVM)
+    list(APPEND _WINEVDM_PORTABLE_DEPS haxmvm)
+  endif()
+  if (ENABLE_GVM)
+    list(APPEND _WINEVDM_PORTABLE_DEPS gvm)
+  endif()
+  if (ENABLE_WHPXVM AND HAVE_WINHVPLATFORM_H AND HAVE_WHPX_TYPES)
+    list(APPEND _WINEVDM_PORTABLE_DEPS whpxvm)
+  endif()
   add_custom_target(portable_layout ALL
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>"
     COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_SOURCE_DIR}/tools/package.ps1"
       -root "${CMAKE_SOURCE_DIR}"
       -src "$<TARGET_FILE_DIR:otvdm>"
@@ -570,7 +593,9 @@ if (WIN32)
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/WINDOWS" "$<TARGET_FILE_DIR:otvdm>/WINDOWS"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/dummydll" "$<TARGET_FILE_DIR:otvdm>/dummydll"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/otvdm.ini" "$<TARGET_FILE_DIR:otvdm>/otvdm.ini"
-    DEPENDS otvdm otvdmw winhlp32 convspec libwine vm86 wow32 krnl386 user gdi shell setupx stress twain w32sys win32s16 windebug wineps16 wintab
-    COMMENT "Creating portable otvdm layout and populating WINDOWS/ and dummydll/ in output directory"
+    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_BINARY_DIR}/portable-$<CONFIG>" ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/otvdm.zip" --format=zip -- .
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    DEPENDS ${_WINEVDM_PORTABLE_DEPS}
+    COMMENT "Creating portable otvdm layout, otvdm.zip, and populating WINDOWS/ and dummydll/ in output directory"
   )
 endif()

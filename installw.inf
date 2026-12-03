@@ -7,6 +7,7 @@ AddReg=DefaultInstall.ntamd64.AddReg
 
 [DefaultUninstall.ntamd64]
 DelReg=DefaultUninstall.ntamd64.DelReg
+RunPostSetupCommands=DefaultUninstall.ntamd64.PostCommands
 
 [DefaultInstall.ntamd64.DelReg]
 HKLM,%NtVdm64%\OTVDM
@@ -36,6 +37,9 @@ HKLM,%NtVdm64%\OTVDM,,0x4000
 HKLM,%NtVdm64%\0OTVDM
 HKLM,%NtVdm64%\0OTVDM,,0x4000
 HKLM,%UninstallKey%
+
+[DefaultUninstall.ntamd64.PostCommands]
+"powershell.exe -NoProfile -WindowStyle Hidden -Command ""Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('OTVDM Windows integration has been uninstalled.' + [Environment]::NewLine + [Environment]::NewLine + 'The extracted files in %01% were preserved. Delete that folder manually if you want to remove all files.', 'OTVDM Uninstall')"""
 
 [Strings]
 NtVdm64=SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64
