@@ -48,7 +48,7 @@ jobs:
         shell: pwsh
         run: cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
 
-      - name: Build Release and package otvdm.zip
+      - name: Build Release and package zip
         shell: pwsh
         run: cmake --build build --config Release --parallel
 
@@ -63,14 +63,15 @@ jobs:
           if (-not ($tag -match '^v')) {
             throw "Release tag must start with 'v' (got '$tag')."
           }
-          if (-not (Test-Path "build/otvdm.zip")) {
-            throw "Expected build/otvdm.zip was not produced."
+          $zipPath = "build/otvdm-$tag.zip"
+          if (-not (Test-Path $zipPath)) {
+            throw "Expected $zipPath was not produced."
           }
           $exists = $false
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { $exists = $true }
           if ($exists) {
-            gh release upload $tag "build/otvdm.zip" --clobber
+            gh release upload $tag $zipPath --clobber
           } else {
-            gh release create $tag "build/otvdm.zip" --title $tag --generate-notes
+            gh release create $tag $zipPath --title $tag --generate-notes
           }
