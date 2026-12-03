@@ -1154,8 +1154,6 @@ int entry_point( int argc, char *argv[] )
     }
 
 
-    if (!argv[1]) usage();
-
     if (!mount_configured_iso(conf_err, sizeof(conf_err)))
     {
         fprintf(stderr, "otvdm: %s\n", conf_err);
@@ -1164,6 +1162,40 @@ int entry_point( int argc, char *argv[] )
 #endif
         return 1;
     }
+
+#ifndef _CONSOLE
+    static char picked_file[MAX_PATH] = { 0 };
+    if (!argv[1])
+    {
+        OPENFILENAMEA ofn = { 0 };
+        ofn.lpstrFilter = "Executables (*.EXE;*.COM)\0*.EXE;*.COM\0All Files (*.*)\0*.*\0";
+        ofn.nFilterIndex = 1;
+        ofn.lStructSize = sizeof(ofn);
+        ofn.lpstrFile = picked_file;
+        ofn.nMaxFile = sizeof(picked_file);
+        ofn.Flags = OFN_FILEMUSTEXIST;
+        ofn.lpstrDefExt = "EXE";
+        ofn.lpstrInitialDir = (mounted_iso_count > 0) ? mounted_iso_roots[0] : NULL;
+        ofn.lpstrTitle = "";
+        if (!GetOpenFileNameA(&ofn))
+            return 1;
+        argv_copy = HeapAlloc(GetProcessHeap(), 0, sizeof(*argv) * 3);
+        argv_copy[0] = argv[0];
+        argv_copy[1] = picked_file;
+        argv_copy[2] = NULL;
+        argv = argv_copy;
+        argc = 2;
+        if (is_win32_exe(argv[1]))
+        {
+            char buf[1000];
+            snprintf(buf, sizeof(buf), "\"%s\" is a win32 executable file!\n", argv[1]);
+            WINE_ERR("%s is a win32 executable file!\n", argv[1]);
+            MessageBoxA(NULL, buf, NULL, MB_OK | MB_ICONWARNING);
+        }
+    }
+#else
+    if (!argv[1]) usage();
+#endif
 
     if (!strcmp( argv[1], "--app-name" ))
     {
@@ -1269,33 +1301,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR lpszCmdLine, 
     UNREFERENCED_PARAMETER(lpszCmdLine);
     UNREFERENCED_PARAMETER(nShowCmd);
     set_peb_compatible_flag();
-    if (__argc == 1)
-    {
-        OPENFILENAMEA ofn = { 0 };
-        char file[MAX_PATH] = { 0 };
-        ofn.lpstrFilter = "EXE(*.EXE)\0*.EXE\0";
-        ofn.nFilterIndex = 1;
-        ofn.lStructSize = sizeof(ofn);
-        ofn.lpstrFile = file;
-        ofn.nMaxFile = sizeof(file);
-        ofn.Flags = OFN_FILEMUSTEXIST;
-        ofn.lpstrDefExt = "EXE";
-        ofn.lpstrTitle = "";
-        if (!GetOpenFileNameA(&ofn))
-            return 1;
-        LPSTR *argv = HeapAlloc(GetProcessHeap(), 0, sizeof(char*) * 3);
-        argv[0] = __argv[0];
-        argv[1] = ofn.lpstrFile;
-        argv[2] = 0;
-        if (is_win32_exe(argv[1]))
-        {
-            char buf[1000];
-            snprintf(buf, sizeof(buf), "\"%s\" is a win32 executable file!\n", argv[1]);
-            WINE_ERR("%s is a win32 executable file!\n", argv[1]);
-            MessageBoxA(NULL, buf, NULL, MB_OK | MB_ICONWARNING);
-        }
-        return entry_point(2, argv);
-    }
     return entry_point(__argc, __argv);
 }
 #endif
