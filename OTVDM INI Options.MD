@@ -153,6 +153,7 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - **CLI:** `-ISO=<file>[,<drive>]` | **Env:** `OTVDM_ISO`
 - Mounts up to 25 standard `.iso` images via Windows' Virtual Disk API (`virtdisk.dll`) before resolving and launching the target 16-bit executable (also searching the mounted ISO roots if the target filename is not found in `.` or `%PATH%`).
 - If `,<drive>` (e.g. `E` or `E:`) is specified, OTVDM mounts that ISO on that exact drive letter and **fails with an explanation** if the drive letter is already in use, duplicated across ISOs, or cannot be assigned. Relative ISO paths inside an `.ini` file are resolved relative to that `.ini` file's directory.
+- When `otvdmw.exe` is launched with `-ISO=<file>` (or `ISO` in config) and no target `.exe` on the command line, it mounts the ISO first and opens the File Open dialog directly inside the mounted ISO root.
 
 ### `MapLowWordUserHandle`
 - **Type:** Boolean (`0`/`1`) | **Default:** `0`
