@@ -1,7 +1,5 @@
 # winevdm / otvdm on 64-bit Windows
 
-![screenshot](screenshot.PNG)
-
 [Download latest release](https://github.com/DLBerger/otvdm/releases)
 
 16-bit Windows (Windows 1.x, 2.x, 3.0, 3.1, etc.) on 64-bit Windows
