@@ -5,6 +5,9 @@ Signature="$Windows NT$"
 DelReg=DefaultInstall.ntamd64.DelReg
 AddReg=DefaultInstall.ntamd64.AddReg
 
+[DefaultUninstall.ntamd64]
+DelReg=DefaultUninstall.ntamd64.DelReg
+
 [DefaultInstall.ntamd64.DelReg]
 HKLM,%NtVdm64%\OTVDM
 HKLM,%NtVdm64%\OTVDM,,0x4000
@@ -20,9 +23,24 @@ HKLM,%NtVdm64%\0OTVDM,InternalName,0x4000,*
 HKLM,%NtVdm64%\0OTVDM,ProductName,0x4000,*
 HKLM,%NtVdm64%\0OTVDM,ProductVersion,0x4000,*
 HKLM,%NtVdm64%\0OTVDM,MappedExeName,0x4000,%01%\%MappedExeName%
+HKLM,%UninstallKey%,DisplayName,,"OTVDM (16-bit Windows Emulator)"
+HKLM,%UninstallKey%,DisplayIcon,,"%01%\%MappedExeName%,0"
+HKLM,%UninstallKey%,Publisher,,"otvdm"
+HKLM,%UninstallKey%,UninstallString,,"rundll32.exe setupapi.dll,InstallHinfSection DefaultUninstall 132 %01%\%InfName%"
+HKLM,%UninstallKey%,NoModify,0x00010001,1
+HKLM,%UninstallKey%,NoRepair,0x00010001,1
+
+[DefaultUninstall.ntamd64.DelReg]
+HKLM,%NtVdm64%\OTVDM
+HKLM,%NtVdm64%\OTVDM,,0x4000
+HKLM,%NtVdm64%\0OTVDM
+HKLM,%NtVdm64%\0OTVDM,,0x4000
+HKLM,%UninstallKey%
 
 [Strings]
 NtVdm64=SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64
+UninstallKey=SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OTVDM
 CommandLine=" --ntvdm64: ""%m"" --ntvdm64-args: %c"
-;If you want to hide the console window, change otvdm.exe to otvdmw.exe
+;To show the console window, install install.inf instead.
 MappedExeName=otvdmw.exe
+InfName=installw.inf
