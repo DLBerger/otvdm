@@ -29,22 +29,22 @@ jobs:
       - name: Set up MSYS2 (binutils, bison, flex)
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW32
+          msystem: MINGW64
           update: false
           install: >-
-            mingw-w64-i686-binutils
+            mingw-w64-x86_64-binutils
             bison
             flex
 
       - name: Add MSYS2 tools to PATH
         shell: pwsh
         run: |
-          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\mingw32\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\mingw64\bin"
           Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\usr\bin"
 
       - name: Configure CMake (Win32)
         shell: pwsh
-        run: cmake -G "Visual Studio 17 2022" -A Win32 -S . -B build
+        run: cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
 
       - name: Build Release and package otvdm.zip
         shell: pwsh
