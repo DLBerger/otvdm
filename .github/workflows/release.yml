@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build and release (defaults to current ref)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    if: github.repository == 'DLBerger/otvdm' && github.actor == 'DLBerger'
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up MSYS2 (binutils, bison, flex)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          update: false
+          install: >-
+            mingw-w64-i686-binutils
+            bison
+            flex
+
+      - name: Add MSYS2 tools to PATH
+        shell: pwsh
+        run: |
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\mingw32\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\usr\bin"
+
+      - name: Configure CMake (Win32)
+        shell: pwsh
+        run: cmake -G "Visual Studio 17 2022" -A Win32 -S . -B build
+
+      - name: Build Release and package otvdm.zip
+        shell: pwsh
+        run: cmake --build build --config Release --parallel
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = if ($env:INPUT_TAG) { $env:INPUT_TAG } else { $env:REF_NAME }
+          if (-not ($tag -match '^v')) {
+            throw "Release tag must start with 'v' (got '$tag')."
+          }
+          if (-not (Test-Path "build/otvdm.zip")) {
+            throw "Expected build/otvdm.zip was not produced."
+          }
+          $exists = $false
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { $exists = $true }
+          if ($exists) {
+            gh release upload $tag "build/otvdm.zip" --clobber
+          } else {
+            gh release create $tag "build/otvdm.zip" --title $tag --generate-notes
+          }
