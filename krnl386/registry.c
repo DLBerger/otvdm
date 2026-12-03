@@ -84,7 +84,7 @@ static BOOL is_redir_root_key(HKEY key)
 }
 static void init_func_ptrs(void)
 {
-    enable_registry_redirection = krnl386_get_config_int("otvdm", "EnableRegistryRedirection", FALSE);
+    enable_registry_redirection = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ENABLE_REG_REDIRECTION, FALSE);
     if (enable_registry_redirection)
     {
         LONG result = 0;

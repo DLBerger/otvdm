@@ -1219,10 +1219,10 @@ HDC16 WINAPI GetDC16( HWND16 hwnd )
     if (!DWMDesktopDCFix_init)
     {
         DWMDesktopDCFix_init = TRUE;
-        DWMDesktopDCFix = krnl386_get_config_int("otvdm", "DWMDesktopDCFix", FALSE);
-        int R = krnl386_get_config_int("otvdm", "DWMDesktopDCFixBackgroundColorR", 254);
-        int G = krnl386_get_config_int("otvdm", "DWMDesktopDCFixBackgroundColorG", 254);
-        int B = krnl386_get_config_int("otvdm", "DWMDesktopDCFixBackgroundColorB", 254);
+        DWMDesktopDCFix = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DWM_DESKTOP_DC_FIX, FALSE);
+        int R = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DWM_BG_COLOR_R, OTVDM_DEFAULT_DWM_BG_COLOR);
+        int G = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DWM_BG_COLOR_G, OTVDM_DEFAULT_DWM_BG_COLOR);
+        int B = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DWM_BG_COLOR_B, OTVDM_DEFAULT_DWM_BG_COLOR);
         DWMDesktopDCFixBackgroundColor = RGB(R, G, B);
     }
     if (DWMDesktopDCFix && hwnd == 0)
