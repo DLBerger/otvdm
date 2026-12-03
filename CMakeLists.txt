@@ -614,9 +614,9 @@ if (WIN32)
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/WINDOWS" "$<TARGET_FILE_DIR:otvdm>/WINDOWS"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/dummydll" "$<TARGET_FILE_DIR:otvdm>/dummydll"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/otvdm.ini" "$<TARGET_FILE_DIR:otvdm>/otvdm.ini"
-    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_BINARY_DIR}/portable-$<CONFIG>" ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/otvdm.zip" --format=zip -- .
+    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_BINARY_DIR}/portable-$<CONFIG>" ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/otvdm-v${OTVDM_VERSION_FULL}.zip" --format=zip -- .
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     DEPENDS ${_WINEVDM_PORTABLE_DEPS}
-    COMMENT "Creating portable otvdm layout, otvdm.zip, and populating WINDOWS/ and dummydll/ in output directory"
+    COMMENT "Creating portable otvdm layout, otvdm-v${OTVDM_VERSION_FULL}.zip, and populating WINDOWS/ and dummydll/ in output directory"
   )
 endif()
