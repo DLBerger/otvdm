@@ -1,0 +1,32 @@
+#include <winresrc.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,@OTVDM_BUILD_NUMBER@
+ PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,@OTVDM_BUILD_NUMBER@
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "OTVDM 16-bit Windows Emulator\0"
+            VALUE "FileVersion", "@OTVDM_VERSION_FULL@\0"
+            VALUE "InternalName", "otvdm\0"
+            VALUE "OriginalFilename", "otvdm.exe\0"
+            VALUE "ProductName", "OTVDM\0"
+            VALUE "ProductVersion", "@OTVDM_VERSION_FULL@\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

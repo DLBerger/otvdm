@@ -92,7 +92,27 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
 endif()
 
 #-Dinline=__inline
-project(winevdm)
+project(winevdm VERSION 1.0.0)
+
+set(OTVDM_BUILD_NUMBER "" CACHE STRING "Optional override for 4th version component")
+if (OTVDM_BUILD_NUMBER STREQUAL "")
+  find_package(Git QUIET)
+  if (GIT_FOUND)
+    execute_process(
+      COMMAND "${GIT_EXECUTABLE}" rev-list --count HEAD
+      WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+      OUTPUT_VARIABLE _WINEVDM_GIT_COUNT
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET)
+  endif()
+  if (_WINEVDM_GIT_COUNT MATCHES "^[0-9]+$")
+    set(OTVDM_BUILD_NUMBER "${_WINEVDM_GIT_COUNT}")
+  else()
+    set(OTVDM_BUILD_NUMBER "0")
+  endif()
+endif()
+set(OTVDM_VERSION_FULL "${PROJECT_VERSION}.${OTVDM_BUILD_NUMBER}")
+message(STATUS "winevdm: version      : ${OTVDM_VERSION_FULL}")
 
 if (MSVC)
   add_compile_options($<$<CONFIG:Release>:/Zi> $<$<CONFIG:Release>:/GL>)
@@ -590,6 +610,7 @@ if (WIN32)
       -dst "${CMAKE_BINARY_DIR}/portable-$<CONFIG>"
       -objcopy "${_WINEVDM_OBJCOPY_EXE}"
       -as "${_WINEVDM_AS_EXE}"
+      -ver "${OTVDM_VERSION_FULL}"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/WINDOWS" "$<TARGET_FILE_DIR:otvdm>/WINDOWS"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/dummydll" "$<TARGET_FILE_DIR:otvdm>/dummydll"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/otvdm.ini" "$<TARGET_FILE_DIR:otvdm>/otvdm.ini"

@@ -25,6 +25,7 @@ HKLM,%NtVdm64%\0OTVDM,ProductName,0x4000,*
 HKLM,%NtVdm64%\0OTVDM,ProductVersion,0x4000,*
 HKLM,%NtVdm64%\0OTVDM,MappedExeName,0x4000,%01%\%MappedExeName%
 HKLM,%UninstallKey%,DisplayName,,"OTVDM (16-bit Windows Emulator)"
+HKLM,%UninstallKey%,DisplayVersion,,%DisplayVersion%
 HKLM,%UninstallKey%,DisplayIcon,,"%01%\%MappedExeName%,0"
 HKLM,%UninstallKey%,Publisher,,"otvdm"
 HKLM,%UninstallKey%,UninstallString,,"rundll32.exe setupapi.dll,InstallHinfSection DefaultUninstall 132 %01%\%InfName%"
@@ -44,6 +45,7 @@ HKLM,%UninstallKey%
 [Strings]
 NtVdm64=SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64
 UninstallKey=SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OTVDM
+DisplayVersion=1.0.0
 CommandLine=" --ntvdm64: ""%m"" --ntvdm64-args: %c"
 ;To hide the console window, install installw.inf instead.
 MappedExeName=otvdm.exe

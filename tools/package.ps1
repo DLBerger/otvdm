@@ -1,4 +1,4 @@
-Param([parameter(mandatory)] [string]$root, [parameter(mandatory)] [string]$src, [parameter(mandatory)] [string]$dst, [parameter(mandatory)] [string]$objcopy, [parameter(mandatory)] [string]$as, [string]$dll)
+Param([parameter(mandatory)] [string]$root, [parameter(mandatory)] [string]$src, [parameter(mandatory)] [string]$dst, [parameter(mandatory)] [string]$objcopy, [parameter(mandatory)] [string]$as, [string]$dll, [string]$ver)
 $ErrorActionPreference = "Stop"
 if (!($dll))
 {
@@ -21,6 +21,12 @@ copy (Join-Path $root "README.md") (Join-Path $dst "README.txt")
 copy (Join-Path $root "install.inf") $dst
 copy (Join-Path $root "install.lnk") $dst
 copy (Join-Path $root "installw.inf") $dst
+if ($ver) {
+  foreach ($inf in @("install.inf", "installw.inf")) {
+    $infPath = Join-Path $dst $inf
+    (Get-Content $infPath) -replace '^DisplayVersion=.*$', "DisplayVersion=$ver" | Set-Content $infPath
+  }
+}
 copy (Join-Path $root "install (no console).lnk") $dst
 copy (Join-Path $root "uninstall.reg") $dst
 New-Item -ItemType Directory -Force -Path $dll > $null
