@@ -1,56 +1,51 @@
-# winevdm on 64-bit Windows
+# winevdm / otvdm on 64-bit Windows
 
 ![screenshot](screenshot.PNG)
 
-[Download stable version](https://github.com/otya128/winevdm/releases)
-
-[Download latest version (unstable)](https://ci.appveyor.com/project/otya128/winevdm/)
+[Download latest release](https://github.com/DLBerger/otvdm/releases)
 
 16-bit Windows (Windows 1.x, 2.x, 3.0, 3.1, etc.) on 64-bit Windows
 
-An altered version of winevdm (a 16-bit Windows emulator), ported to 64-bit Windows.
+An altered version of [winevdm](https://github.com/otya128/winevdm) (a 16-bit Windows emulator), ported to 64-bit Windows.
 
 # How to run
 
-+ If you get an error that VCRUNTIME140.dll is missing, install [Microsoft Visual C++ Redistributable for Visual Studio 2017 (32-bit)](https://aka.ms/vs/15/release/vc_redist.x86.exe)
-+ Drag and drop Win16 executable file to otvdm.exe or execute otvdmw.exe.
++ If you get an error that VCRUNTIME140.dll is missing, install [Microsoft Visual C++ Redistributable (32-bit)](https://aka.ms/vs/17/release/vc_redist.x86.exe)
++ Drag and drop a Win16 executable file onto `otvdm.exe` (with console) or `otvdmw.exe` (no console).
 
 # How to install
 
-+ Download or compile
-+ Run "install" shortcut or right-click on install.inf and select "Install"
-+ You can execute Win16 binaries directly!
++ Download the latest release (`otvdm.zip`) and extract it, or compile from source
++ To integrate with Windows so Win16 binaries run directly:
+  + **Without console window (recommended):** run the `"install (no console)"` shortcut, or right-click `installw.inf` and select **Install**
+  + **With console window (for logs/debugging):** run the `"install"` shortcut, or right-click `install.inf` and select **Install**
++ You can now execute Win16 binaries directly!
 
-If the registry is initialized by Windows Update, perform the above procedure again.
+If the registry is reset by a Windows Update, run the install step again.
 
-You can uninstall it by running uninstall.reg.
+To uninstall Windows integration, remove **OTVDM (16-bit Windows Emulator)** from Windows **Settings → Apps → Installed apps** (or run `uninstall.reg`), then delete the extracted folder if you want to remove all files.
 
 # Configuration
 
 See [otvdm.ini](otvdm.ini).
 
-# How to compile(Visual Studio)
+# How to compile (Visual Studio + CMake)
 
-+ Install Visual Studio 2017 or later
-+ Install WinFlexBison.win_flex_bison with winget
-+ winget install msys2.msys2
-+   Open MSYS2 MSYS shell and install the 32-bit version of as, bison, and flex with
-      pacman -Syu
-      <you may need to reopen MSYS2 MSYS after the previous command>
-      pacman -S --needed mingw-w64-i686-binutils bison flex
-+ Edit PropertySheet.props
-+ Compile
-
-# How to compile(cmake)
-
-```sh
-git clone https://github.com/otya128/winevdm.git
-cd winevdm
-mkdir build
-cd build
-cmake ..
-make
-```
++ Install Visual Studio 2022 or Visual Studio 2026 with C++ desktop development tools
++ Install [MSYS2](https://www.msys2.org/) (`winget install msys2.msys2`), open the MSYS2 shell, and install `binutils` (`as.exe`, `objcopy.exe`), `bison`, and `flex`:
+  ```sh
+  pacman -Syu
+  pacman -S --needed mingw-w64-ucrt-x86_64-binutils bison flex
+  ```
++ Add `C:\msys64\ucrt64\bin` and `C:\msys64\usr\bin` to your `PATH`
++ Clone and build (`Win32` / 32-bit target):
+  ```sh
+  git clone https://github.com/DLBerger/otvdm.git
+  cd otvdm
+  cmake -S . -B build -G "Visual Studio 18 2026" -A Win32
+  cmake --build build --config Release --parallel
+  ```
+  (Use `"Visual Studio 17 2022"` if building with VS 2022.) The `Release` build also packages `build/otvdm.zip` via the `portable_layout` target.
 
 ## Optional VM backend CMake options
 
@@ -64,16 +59,16 @@ you don't have the required drivers/headers (e.g. on MSYS2/MinGW):
 | `-DENABLE_GVM=ON`    | enabled | GVM (Google Virtual Machine) backend                         |
 | `-DENABLE_WHPXVM=ON` | enabled | Windows Hypervisor Platform (WHPX) backend                   |
 
-+ Setup your build environment:
-    Debug:
-      cmake -S . -B build-debug -G "Visual Studio 17 2022" -A Win32
-      cmake --build build-debug --config Debug
-    RelWithDebInfo:
-      cmake -S . -B build-relwithdebinfo -G "Visual Studio 17 2022" -A Win32
-      cmake --build build-relwithdebinfo --config RelWithDebInfo
-    Release:
-      cmake -S . -B build -G "Visual Studio 17 2022" -A Win32
-      cmake --build build --config Release
+Other build configurations:
+```sh
+# Debug
+cmake -S . -B build-debug -G "Visual Studio 18 2026" -A Win32
+cmake --build build-debug --config Debug --parallel
+
+# RelWithDebInfo
+cmake -S . -B build-relwithdebinfo -G "Visual Studio 18 2026" -A Win32
+cmake --build build-relwithdebinfo --config RelWithDebInfo --parallel
+```
 
 # How does it work?
 
@@ -98,8 +93,14 @@ This program contains the following items
 
 ## install.inf
 
-When 64-bit Windows detects a 16-bit installer, it has a mechanism to start an alternative installer which is not 16-bit.
-This program uses it.
+When 64-bit Windows detects a 16-bit executable or installer, it uses the `NtVdm64` registry mechanism to launch an alternative 32/64-bit host instead.
+`install.inf` registers `otvdm.exe` under `NtVdm64` (so 16-bit programs run with a console window attached for diagnostic output) and adds an **OTVDM (16-bit Windows Emulator)** entry to Windows **Installed apps** for uninstallation.
+
+## installw.inf
+
+`installw.inf` performs the same `NtVdm64` and Windows **Installed apps** registration as `install.inf`, except it maps 16-bit programs to `otvdmw.exe` instead of `otvdm.exe`. This runs Win16 applications and installers **without** opening a console window, which is recommended for normal desktop use (matching the `"install (no console)"` shortcut).
+
+Uninstalling either `install.inf` or `installw.inf` (via **Settings → Apps → Installed apps** or `DefaultUninstall`) removes the `NtVdm64` and `Uninstall` registry keys and prompts you if you want to manually delete the extracted folder.
 
 ## WINDOWS directory redirection
 
