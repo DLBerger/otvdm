@@ -194,6 +194,7 @@ EXPORTS
   krnl386_get_config_dir_path
   krnl386_get_iso_count
   krnl386_get_iso_entry
+  krnl386_register_exit_cleanup
   krnl386_get_window_mode
   krnl386_get_compat_mode
   krnl386_set_compat_path

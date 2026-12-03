@@ -562,11 +562,30 @@ typedef struct {
 BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
 INT WINAPI krnl386_get_iso_count(void);
 BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter);
+void WINAPI krnl386_register_exit_cleanup(void (WINAPI *fn)(void));
 INT WINAPI krnl386_get_window_mode(void);
+
+typedef struct {
+    char drive_letter;
+    char target_device[MAX_PATH];
+} OTVDM_DOS_ALIAS;
 
 static HANDLE mounted_iso_handles[OTVDM_MAX_ISOS];
 static char mounted_iso_roots[OTVDM_MAX_ISOS][4];
 static int mounted_iso_count = 0;
+static OTVDM_DOS_ALIAS mounted_iso_aliases[OTVDM_MAX_ISOS];
+static int mounted_iso_alias_count = 0;
+
+static void WINAPI cleanup_iso_aliases(void)
+{
+    for (int i = 0; i < mounted_iso_alias_count; i++)
+    {
+        char dos_dev[3] = { mounted_iso_aliases[i].drive_letter, ':', '\0' };
+        DefineDosDeviceA(DDD_RAW_TARGET_PATH | DDD_REMOVE_DEFINITION | DDD_EXACT_MATCH_ON_REMOVE,
+            dos_dev, mounted_iso_aliases[i].target_device);
+    }
+    mounted_iso_alias_count = 0;
+}
 
 static void format_win32_error(DWORD err, char *buf, DWORD buf_size)
 {
@@ -617,11 +636,43 @@ static BOOL find_drive_for_cdrom_path(LPCWSTR phys_path, char *drive_out)
     return FALSE;
 }
 
-static BOOL reassign_drive_letter(char from_drive, char to_drive, char *errbuf, DWORD errbuf_size)
+static BOOL create_dos_drive_alias(char from_drive, char to_drive, BOOL register_cleanup, char *errbuf, DWORD errbuf_size)
+{
+    char from_dev[3] = { from_drive, ':', '\0' };
+    char to_dev[3] = { to_drive, ':', '\0' };
+    char target[MAX_PATH] = "";
+
+    if (!QueryDosDeviceA(from_dev, target, sizeof(target)) || !target[0])
+    {
+        char sys_err[256];
+        format_win32_error(GetLastError(), sys_err, sizeof(sys_err));
+        snprintf(errbuf, errbuf_size, "Failed to query DOS device for drive %c: (%s).", from_drive, sys_err);
+        return FALSE;
+    }
+    if (!DefineDosDeviceA(DDD_RAW_TARGET_PATH, to_dev, target))
+    {
+        char sys_err[256];
+        format_win32_error(GetLastError(), sys_err, sizeof(sys_err));
+        snprintf(errbuf, errbuf_size, "Failed to create drive alias %c: -> %c: (%s).", to_drive, from_drive, sys_err);
+        return FALSE;
+    }
+    if (register_cleanup && mounted_iso_alias_count < OTVDM_MAX_ISOS)
+    {
+        mounted_iso_aliases[mounted_iso_alias_count].drive_letter = to_drive;
+        snprintf(mounted_iso_aliases[mounted_iso_alias_count].target_device, MAX_PATH, "%s", target);
+        mounted_iso_alias_count++;
+    }
+    return TRUE;
+}
+
+static BOOL reassign_drive_letter(char from_drive, char to_drive, BOOL cleanup_on_exit, BOOL *used_alias_out, char *errbuf, DWORD errbuf_size)
 {
     char from_root[4] = { from_drive, ':', '\\', '\0' };
     char to_root[4] = { to_drive, ':', '\\', '\0' };
     char vol_guid[MAX_PATH] = "";
+    DWORD err;
+
+    *used_alias_out = FALSE;
     if (!GetVolumeNameForVolumeMountPointA(from_root, vol_guid, sizeof(vol_guid)))
     {
         char sys_err[256];
@@ -631,25 +682,33 @@ static BOOL reassign_drive_letter(char from_drive, char to_drive, char *errbuf, 
     }
     if (!DeleteVolumeMountPointA(from_root))
     {
-        DWORD err = GetLastError();
+        err = GetLastError();
+        if (err == ERROR_ACCESS_DENIED && create_dos_drive_alias(from_drive, to_drive, cleanup_on_exit, errbuf, errbuf_size))
+        {
+            *used_alias_out = TRUE;
+            return TRUE;
+        }
         char sys_err[256];
         format_win32_error(err, sys_err, sizeof(sys_err));
         snprintf(errbuf, errbuf_size,
-            "Cannot remove temporary drive letter %c: to reassign to %c: (%s%s).",
-            from_drive, to_drive, sys_err,
-            (err == ERROR_ACCESS_DENIED) ? " - assigning a specific drive letter may require Administrator privileges" : "");
+            "Cannot remove temporary drive letter %c: to reassign to %c: (%s).",
+            from_drive, to_drive, sys_err);
         return FALSE;
     }
     if (!SetVolumeMountPointA(to_root, vol_guid))
     {
-        DWORD err = GetLastError();
+        err = GetLastError();
+        SetVolumeMountPointA(from_root, vol_guid);
+        if (err == ERROR_ACCESS_DENIED && create_dos_drive_alias(from_drive, to_drive, cleanup_on_exit, errbuf, errbuf_size))
+        {
+            *used_alias_out = TRUE;
+            return TRUE;
+        }
         char sys_err[256];
         format_win32_error(err, sys_err, sizeof(sys_err));
-        SetVolumeMountPointA(from_root, vol_guid);
         snprintf(errbuf, errbuf_size,
-            "Failed to assign drive letter %c: to mounted ISO (%s%s).",
-            to_drive, sys_err,
-            (err == ERROR_ACCESS_DENIED) ? " - assigning a specific drive letter may require Administrator privileges" : "");
+            "Failed to assign drive letter %c: to mounted ISO (%s).",
+            to_drive, sys_err);
         return FALSE;
     }
     return TRUE;
@@ -661,7 +720,7 @@ typedef DWORD (WINAPI *PFN_DetachVirtualDisk)(HANDLE, DETACH_VIRTUAL_DISK_FLAG, 
 typedef DWORD (WINAPI *PFN_GetVirtualDiskPhysicalPath)(HANDLE, PULONG, PWSTR);
 
 static BOOL mount_one_iso(
-    const char *iso_path, char req_drive, BOOL unmount_iso,
+    const char *iso_path, char req_drive, BOOL unmount_iso, DWORD *taken_mask,
     PFN_OpenVirtualDisk pOpenVirtualDisk, PFN_AttachVirtualDisk pAttachVirtualDisk,
     PFN_DetachVirtualDisk pDetachVirtualDisk, PFN_GetVirtualDiskPhysicalPath pGetVirtualDiskPhysicalPath,
     HANDLE *handle_out, char root_out[4], char *errbuf, DWORD errbuf_size)
@@ -673,6 +732,7 @@ static BOOL mount_one_iso(
     WCHAR phys_path[MAX_PATH];
     ULONG phys_size = sizeof(phys_path);
     char assigned_drive = '\0';
+    BOOL used_alias = FALSE;
     DWORD status;
 
     *handle_out = INVALID_HANDLE_VALUE;
@@ -706,7 +766,7 @@ static BOOL mount_one_iso(
     {
         if (req_drive && assigned_drive != req_drive)
         {
-            if (GetLogicalDrives() & (1u << (req_drive - 'A')))
+            if (*taken_mask & (1u << (req_drive - 'A')))
             {
                 CloseHandle(hVhd);
                 snprintf(errbuf, errbuf_size,
@@ -714,19 +774,24 @@ static BOOL mount_one_iso(
                     iso_path, req_drive, req_drive, assigned_drive);
                 return FALSE;
             }
-            if (!reassign_drive_letter(assigned_drive, req_drive, errbuf, errbuf_size))
+            if (!reassign_drive_letter(assigned_drive, req_drive, unmount_iso, &used_alias, errbuf, errbuf_size))
             {
                 CloseHandle(hVhd);
                 return FALSE;
             }
+            if (used_alias)
+                *taken_mask |= (1u << (assigned_drive - 'A'));
+            else
+                *taken_mask &= ~(1u << (assigned_drive - 'A'));
             assigned_drive = req_drive;
         }
+        *taken_mask |= (1u << (assigned_drive - 'A'));
         CloseHandle(hVhd);
         snprintf(root_out, 4, "%c:\\", assigned_drive);
         return TRUE;
     }
 
-    if (req_drive && (GetLogicalDrives() & (1u << (req_drive - 'A'))))
+    if (req_drive && (*taken_mask & (1u << (req_drive - 'A'))))
     {
         CloseHandle(hVhd);
         snprintf(errbuf, errbuf_size,
@@ -768,15 +833,23 @@ static BOOL mount_one_iso(
         return FALSE;
     }
 
+    *taken_mask |= (1u << (assigned_drive - 'A'));
+
     if (req_drive && assigned_drive != req_drive)
     {
-        if (!reassign_drive_letter(assigned_drive, req_drive, errbuf, errbuf_size))
+        if (!reassign_drive_letter(assigned_drive, req_drive, unmount_iso, &used_alias, errbuf, errbuf_size))
         {
             pDetachVirtualDisk(hVhd, DETACH_VIRTUAL_DISK_FLAG_NONE, 0);
             CloseHandle(hVhd);
+            *taken_mask &= ~(1u << (assigned_drive - 'A'));
             return FALSE;
         }
+        if (used_alias)
+            *taken_mask |= (1u << (assigned_drive - 'A'));
+        else
+            *taken_mask &= ~(1u << (assigned_drive - 'A'));
         assigned_drive = req_drive;
+        *taken_mask |= (1u << (assigned_drive - 'A'));
     }
 
     if (unmount_iso)
@@ -797,8 +870,10 @@ static BOOL mount_configured_iso(char *errbuf, DWORD errbuf_size)
     PFN_DetachVirtualDisk pDetachVirtualDisk;
     PFN_GetVirtualDiskPhysicalPath pGetVirtualDiskPhysicalPath;
     BOOL unmount_iso;
+    DWORD taken_mask;
 
     mounted_iso_count = 0;
+    mounted_iso_alias_count = 0;
     if (count <= 0)
         return TRUE;
 
@@ -819,6 +894,7 @@ static BOOL mount_configured_iso(char *errbuf, DWORD errbuf_size)
     }
 
     unmount_iso = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_UNMOUNT_ISO, TRUE);
+    taken_mask = GetLogicalDrives();
     for (int i = 0; i < count; i++)
     {
         char iso_path[MAX_PATH];
@@ -829,10 +905,11 @@ static BOOL mount_configured_iso(char *errbuf, DWORD errbuf_size)
         if (!krnl386_get_iso_entry(i, iso_path, sizeof(iso_path), &req_drive))
             continue;
 
-        if (!mount_one_iso(iso_path, req_drive, unmount_iso,
+        if (!mount_one_iso(iso_path, req_drive, unmount_iso, &taken_mask,
                 pOpenVirtualDisk, pAttachVirtualDisk, pDetachVirtualDisk, pGetVirtualDiskPhysicalPath,
                 &hVhd, root, errbuf, errbuf_size))
         {
+            cleanup_iso_aliases();
             for (int j = 0; j < mounted_iso_count; j++)
             {
                 if (mounted_iso_handles[j] != INVALID_HANDLE_VALUE)
@@ -849,6 +926,9 @@ static BOOL mount_configured_iso(char *errbuf, DWORD errbuf_size)
         snprintf(mounted_iso_roots[mounted_iso_count], 4, "%s", root);
         mounted_iso_count++;
     }
+
+    if (mounted_iso_alias_count > 0)
+        krnl386_register_exit_cleanup(cleanup_iso_aliases);
 
     return TRUE;
 }

@@ -239,6 +239,16 @@ static BOOL resolve_option_value(const OTVDM_OPTION_DEF *opt, char *out, DWORD s
     return FALSE;
 }
 
+static void set_app_ini_from_dir(const char *dir)
+{
+    app_ini_path[0] = '\0';
+    if (!dir || !dir[0])
+        return;
+    PathCombineA(app_ini_path, dir, OTVDM_DEFAULT_INI_FILE);
+    if (!_stricmp(app_ini_path, otvdm_ini_path))
+        app_ini_path[0] = '\0';
+}
+
 static void set_app_ini_from_target(const char *target)
 {
     char resolved[MAX_PATH];
@@ -261,15 +271,8 @@ static void set_app_ini_from_target(const char *target)
         last_sep = strrchr(resolved, '/');
     if (!last_sep)
         return;
-
-    size_t dir_len = (size_t)(last_sep - resolved + 1);
-    if (dir_len + sizeof("otvdm.ini") > sizeof(app_ini_path))
-        return;
-    memcpy(app_ini_path, resolved, dir_len);
-    memcpy(app_ini_path + dir_len, "otvdm.ini", sizeof("otvdm.ini"));
-
-    if (!_stricmp(app_ini_path, otvdm_ini_path))
-        app_ini_path[0] = '\0';
+    *last_sep = '\0';
+    set_app_ini_from_dir(resolved);
 }
 
 static BOOL parse_iso_spec(const char *raw, const char *source, char *iso_path, DWORD iso_path_size, char *drive_letter, char *errbuf, DWORD errbuf_size)
@@ -314,6 +317,10 @@ static BOOL parse_iso_spec(const char *raw, const char *source, char *iso_path, 
     {
         snprintf(file_part, sizeof(file_part), "%s", raw);
     }
+
+    StrTrimA(file_part, " \t");
+    PathUnquoteSpacesA(file_part);
+    StrTrimA(file_part, " \t");
 
     if (!file_part[0])
     {
@@ -728,6 +735,13 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
         const char *target = (!strcmp(argv[1], "--app-name") && argc > 2) ? argv[2] : argv[1];
         set_app_ini_from_target(target);
     }
+    else
+    {
+        char cwd[MAX_PATH];
+        DWORD clen = GetCurrentDirectoryA(sizeof(cwd), cwd);
+        if (clen > 0 && clen < sizeof(cwd))
+            set_app_ini_from_dir(cwd);
+    }
 
     if (!validate_all_options(errbuf, errbuf_size))
         return FALSE;
@@ -872,6 +886,24 @@ BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size
         ok = parse_iso_spec(specs[index], sources[index], iso_path, iso_path_size, drive_letter, NULL, 0);
     LeaveCriticalSection(&critical_section);
     return ok && iso_path && iso_path[0] != '\0';
+}
+
+typedef void (WINAPI *OTVDM_EXIT_CLEANUP_FN)(void);
+static OTVDM_EXIT_CLEANUP_FN exit_cleanup_fn = NULL;
+
+void WINAPI krnl386_register_exit_cleanup(OTVDM_EXIT_CLEANUP_FN fn)
+{
+    exit_cleanup_fn = fn;
+}
+
+void krnl386_run_exit_cleanup(void)
+{
+    if (exit_cleanup_fn)
+    {
+        OTVDM_EXIT_CLEANUP_FN fn = exit_cleanup_fn;
+        exit_cleanup_fn = NULL;
+        fn();
+    }
 }
 
 DWORD WINAPI krnl386_get_config_int(LPCSTR appname, LPCSTR keyname, INT def)
