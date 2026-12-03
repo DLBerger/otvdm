@@ -855,9 +855,11 @@ DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, 
     else if (source && (!strcmp(source, explicit_ini_path) || !strcmp(source, app_ini_path) || !strcmp(source, otvdm_ini_path)))
     {
         char base_dir[MAX_PATH];
+        char combined[MAX_PATH];
         snprintf(base_dir, sizeof(base_dir), "%s", source);
         PathRemoveFileSpecA(base_dir);
-        PathCombineA(ret, base_dir, val);
+        PathCombineA(combined, base_dir, val);
+        GetFullPathNameA(combined, size, ret, NULL);
     }
     else
     {
