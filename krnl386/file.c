@@ -1533,11 +1533,20 @@ static void RedirectPrivateProfileStringWindowsDir(LPCSTR filename, LPCSTR outpu
     if (PathIsFileSpecA(filename) && !strchr(filename, '/'))
     {
         PathCombineA(output, GetRedirectINIDir(), filename);
+        return;
     }
-    else
+    const char *win_dir = GetRedirectWindowsDir();
+    size_t wlen = strlen(win_dir);
+    if (!_strnicmp(filename, win_dir, wlen) && (filename[wlen] == '\\' || filename[wlen] == '/'))
     {
-        strcpy(output, filename);
+        const char *sub = filename + wlen + 1;
+        if (PathIsFileSpecA(sub) && !strchr(sub, '/'))
+        {
+            PathCombineA(output, GetRedirectINIDir(), sub);
+            return;
+        }
     }
+    strcpy(output, filename);
 }
 static BOOL append_ini_section(LPSTR data, SIZE_T *buf_pos, SIZE_T len, LPCSTR entry)
 {
