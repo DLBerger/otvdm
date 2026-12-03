@@ -35,6 +35,8 @@
 #define OTVDM_OPT_WINDOW_MODE              "WindowMode"
 #define OTVDM_OPT_MAP_LOW_WORD_USER_HANDLE "MapLowWordUserHandle"
 #define OTVDM_OPT_WINE_DEBUG               "WineDebug"
+#define OTVDM_OPT_ISO                      "ISO"
+#define OTVDM_OPT_UNMOUNT_ISO              "UnmountISO"
 #define OTVDM_OPT_INI                      "ini"
 
 /* Environment variable names */
@@ -68,6 +70,8 @@
 #define OTVDM_ENV_WINDOW_MODE              OTVDM_ENV_PREFIX "WINDOWMODE"
 #define OTVDM_ENV_MAP_LOW_WORD_USER_HANDLE OTVDM_ENV_PREFIX "MAPLOWWORDUSERHANDLE"
 #define OTVDM_ENV_WINE_DEBUG               OTVDM_ENV_PREFIX "WINEDEBUG"
+#define OTVDM_ENV_ISO                      OTVDM_ENV_PREFIX "ISO"
+#define OTVDM_ENV_UNMOUNT_ISO              OTVDM_ENV_PREFIX "UNMOUNTISO"
 #define OTVDM_ENV_INI                      OTVDM_ENV_PREFIX "INI"
 
 /* Compatibility environment variable names */
@@ -82,5 +86,6 @@
 #define OTVDM_DEFAULT_VM                   "vm86.dll"
 #define OTVDM_DEFAULT_WINDOW_MODE          "default"
 #define OTVDM_DEFAULT_DWM_BG_COLOR         254
+#define OTVDM_MAX_ISOS                     ('Z' - 'A')
 
 #endif /* __OTVDM_CONFIG_H */
