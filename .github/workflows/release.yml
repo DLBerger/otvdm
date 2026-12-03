@@ -21,26 +21,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up MSYS2 (binutils, bison, flex)
+        id: msys2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
           install: >-
-            mingw-w64-x86_64-binutils
+            mingw-w64-ucrt-x86_64-binutils
             bison
             flex
 
       - name: Add MSYS2 tools to PATH
         shell: pwsh
         run: |
-          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\mingw64\bin"
-          Add-Content -Path $env:GITHUB_PATH -Value "C:\msys64\usr\bin"
+          $msysRoot = "${{ steps.msys2.outputs.msys2-location }}"
+          Add-Content -Path $env:GITHUB_PATH -Value "$msysRoot\ucrt64\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value "$msysRoot\usr\bin"
 
       - name: Configure CMake (Win32)
         shell: pwsh
