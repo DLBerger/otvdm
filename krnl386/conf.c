@@ -41,3 +41,19 @@ DWORD WINAPI krnl386_get_config_int(LPCSTR appname, LPCSTR keyname, INT def)
     LeaveCriticalSection(&critical_section);
     return result;
 }
+
+/* Returns: -1 = default (host/app), -3 = fullscreen, or SW_* constant */
+INT WINAPI krnl386_get_window_mode(void)
+{
+    char mode[32];
+    DWORD len = GetEnvironmentVariableA("OTVDM_WINDOWMODE", mode, sizeof(mode));
+    if (len == 0 || len >= sizeof(mode))
+        krnl386_get_config_string("otvdm", "WindowMode", "default", mode, sizeof(mode));
+    if (!_stricmp(mode, "normal"))      return SW_SHOWNORMAL;
+    if (!_stricmp(mode, "minimized"))   return SW_SHOWMINIMIZED;
+    if (!_stricmp(mode, "maximized"))   return SW_SHOWMAXIMIZED;
+    if (!_stricmp(mode, "fullscreen"))  return -3;
+    if (!_stricmp(mode, "minnoactive")) return SW_SHOWMINNOACTIVE;
+    if (!_stricmp(mode, "noactive"))    return SW_SHOWNA;
+    return -1;
+}

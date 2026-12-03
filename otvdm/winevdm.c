@@ -556,6 +556,17 @@ typedef struct {
     /* environment variables... */
 } shared_wow_exec;
 #include <poppack.h>
+INT WINAPI krnl386_get_window_mode(void);
+static WORD get_configured_show_cmd(WORD host_cmd)
+{
+    INT mode = krnl386_get_window_mode();
+    if (mode == -1)
+        return host_cmd;
+    if (mode == -3)
+        return SW_SHOWNORMAL;
+    return (WORD)mode;
+}
+
 DWORD exec16_thread(LPVOID args)
 {
     shared_wow_exec exec_data = *(shared_wow_exec*)args;
@@ -570,7 +581,7 @@ DWORD exec16_thread(LPVOID args)
         params.reserved = &exec_data.curdir;
     }
     showCmd[0] = 2;
-    showCmd[1] = SW_SHOW;
+    showCmd[1] = get_configured_show_cmd(SW_SHOW);
 
     params.cmdLine = MapLS(exec_data.cmdline);
     params.showCmd = MapLS(showCmd);
@@ -865,7 +876,7 @@ int entry_point( int argc, char *argv[] )
 
     GetStartupInfoA( &info );
     showCmd[0] = 2;
-    showCmd[1] = (info.dwFlags & STARTF_USESHOWWINDOW) ? info.wShowWindow : SW_SHOWNORMAL;
+    showCmd[1] = get_configured_show_cmd((info.dwFlags & STARTF_USESHOWWINDOW) ? info.wShowWindow : SW_SHOWNORMAL);
 
     params.hEnvironment = 0;
 
