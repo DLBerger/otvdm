@@ -165,6 +165,12 @@ BOOL WINAPI DllMain( HINSTANCE hinst, DWORD reason, LPVOID reserved )
     case DLL_THREAD_DETACH:
         thread_detach();
         break;
+    case DLL_PROCESS_DETACH:
+    {
+        void krnl386_run_exit_cleanup(void);
+        krnl386_run_exit_cleanup();
+        break;
+    }
     }
     return TRUE;
 }

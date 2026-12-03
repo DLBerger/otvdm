@@ -755,6 +755,7 @@
 @ stdcall -arch=win32 krnl386_get_config_dir_path(str str ptr long)
 @ stdcall -arch=win32 krnl386_get_iso_count()
 @ stdcall -arch=win32 krnl386_get_iso_entry(long ptr long ptr)
+@ stdcall -arch=win32 krnl386_register_exit_cleanup(ptr)
 @ stdcall -arch=win32 krnl386_get_window_mode()
 @ stdcall -arch=win32 krnl386_get_compat_mode(str)
 @ stdcall -arch=win32 krnl386_set_compat_path(str)
