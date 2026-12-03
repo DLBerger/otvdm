@@ -188,8 +188,10 @@ EXPORTS
   IsOldWindowsTask @181
   GetProcessFlags @182
 
+  krnl386_init_config
   krnl386_get_config_string
   krnl386_get_config_int
+  krnl386_get_config_dir_path
   krnl386_get_window_mode
   krnl386_get_compat_mode
   krnl386_set_compat_path

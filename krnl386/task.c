@@ -1939,7 +1939,7 @@ static BOOL env_var_limit(const char *v)
     static BOOL limit;
     if (!init)
     {
-        limit = krnl386_get_config_int("otvdm", "EnvironmentVariableLimitation", TRUE);
+        limit = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ENV_VAR_LIMITATION, TRUE);
     }
     if (!limit)
         return TRUE;

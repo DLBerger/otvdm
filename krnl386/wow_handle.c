@@ -81,7 +81,7 @@ void init_wow_handle()
     handle_list[HANDLE_TYPE_HGDI].align2 = 0;
     handle_list[HANDLE_TYPE_HGDI].handles = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 65536 * sizeof(HANDLE_DATA));
     handle_list[HANDLE_TYPE_HGDI].clean_up = hgdi_clean_up;
-    map_low_word_user_handle = krnl386_get_config_int("otvdm", "MapLowWordUserHandle", FALSE);
+    map_low_word_user_handle = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_MAP_LOW_WORD_USER_HANDLE, FALSE);
     InitializeCriticalSection(&handle_lock);
 }
 WORD get_handle16_data(HANDLE h, HANDLE_STORAGE *hs, HANDLE_DATA **o);

@@ -27,6 +27,7 @@
 #include "wingdi.h"
 #include "winuser.h"
 #include "wownt32.h"
+#include "otvdm_config.h"
 #define ExtDeviceMode WINAPI ExtDeviceMode
 #include "winspool.h"
 #undef ExtDeviceMode
@@ -416,8 +417,8 @@ static BYTE fix_font_quality(LOGFONT16 *font16)
     if (!init_enable_antialias)
     {
         init_enable_antialias = TRUE;
-        enable_antialias = krnl386_get_config_int("otvdm", "EnableFontAntialias", FALSE);
-        force_font_quality = (BYTE)krnl386_get_config_int("otvdm", "ForceFontQuality", -1);
+        enable_antialias = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ENABLE_FONT_ANTIALIAS, FALSE);
+        force_font_quality = (BYTE)krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_FORCE_FONT_QUALITY, -1);
     }
 
     if (font16->lfWidth && font16->lfHeight)
@@ -602,7 +603,7 @@ static void construct_allowed_font_list()
     LPSTR font = HeapAlloc(GetProcessHeap(), 0, buf_size);
     while (TRUE)
     {
-        DWORD size = krnl386_get_config_string("EnumFontLimitation", NULL, "", font, buf_size);
+        DWORD size = krnl386_get_config_string(OTVDM_CFG_SECTION_ENUM_FONT, NULL, "", font, buf_size);
         if (size < buf_size)
         {
             break;
@@ -618,7 +619,7 @@ static void construct_allowed_font_list()
         if (len == 0)
             break;
         elem = (struct font_entry*)HeapAlloc(GetProcessHeap(), 0, sizeof(*elem));
-        allowed = krnl386_get_config_int("EnumFontLimitation", font, 1);
+        allowed = krnl386_get_config_int(OTVDM_CFG_SECTION_ENUM_FONT, font, 1);
         elem->font_name = font;
         if (allowed)
         {
@@ -657,7 +658,7 @@ static INT CALLBACK enum_font_callback( const LOGFONTA *plf,
     if (!enum_font_limitation_init)
     {
         enum_font_limitation_init = TRUE;
-        enum_font_limitation = krnl386_get_config_int("otvdm", "EnumFontLimitation", FALSE);
+        enum_font_limitation = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ENUM_FONT_LIMITATION, FALSE);
         if (enum_font_limitation)
         {
             construct_allowed_font_list();
@@ -1258,7 +1259,7 @@ BOOL16 WINAPI StretchBlt16( HDC16 hdcDst, INT16 xDst, INT16 yDst,
 {
     HDC hdcsrc32 = HDC_32(hdcSrc);
     HDC hdcdst32 = HDC_32(hdcDst);
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdcsrc32, TECHNOLOGY) == DT_RASDISPLAY))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdcsrc32, TECHNOLOGY) == DT_RASDISPLAY))
     {
         DIBSECTION dib, dibdst;
         HBITMAP hbmp = GetCurrentObject(hdcsrc32, OBJ_BITMAP);
@@ -1656,7 +1657,7 @@ HGDIOBJ16 WINAPI SelectObject16( HDC16 hdc, HGDIOBJ16 handle )
     HGDIOBJ handle32 = HGDIOBJ_32(handle);
     HGDIOBJ result = SelectObject( hdc32, handle32 );
     DWORD type = GetObjectType(handle32);
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && result && (type == OBJ_BITMAP) && (GetCurrentObject(hdc32, OBJ_PAL) != GetStockObject(DEFAULT_PALETTE)))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && result && (type == OBJ_BITMAP) && (GetCurrentObject(hdc32, OBJ_PAL) != GetStockObject(DEFAULT_PALETTE)))
     {
         DIBSECTION dib;
         int count = GetObject(handle32, sizeof(DIBSECTION), &dib);
@@ -1685,7 +1686,7 @@ HBITMAP16 WINAPI CreateBitmap16( INT16 width, INT16 height, UINT16 planes,
     if (krnl386_get_compat_mode("256color") && (bpp == 8) && (planes == 1))
     {
         HBITMAP16 ret;
-        if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE))
+        if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE))
         {
             HDC16 dc = CreateCompatibleDC16(NULL);
             ret = CreateCompatibleBitmap16(dc, width, height);
@@ -1784,7 +1785,7 @@ HBRUSH16 WINAPI CreateBrushIndirect16( const LOGBRUSH16 * brush )
 HBITMAP16 WINAPI CreateCompatibleBitmap16( HDC16 hdc, INT16 width, INT16 height )
 {
     HDC hdc32 = HDC_32(hdc);
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
     {
         HBITMAP16 ret;
         VOID *section;
@@ -1816,7 +1817,7 @@ HDC16 WINAPI CreateCompatibleDC16( HDC16 hdc )
     HDC hdc32 = CreateCompatibleDC( HDC_32(hdc) );
     if (IsOldWindowsTask(GetCurrentTask()) && !(get_aflags(GetExePtr(GetCurrentTask())) & NE_AFLAGS_WIN2_PROTMODE) && (GetCurrentObject(hdc32, OBJ_FONT) == GetStockObject(SYSTEM_FONT)))
         SelectObject(hdc32, GetStockObject(SYSTEM_FIXED_FONT));
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
         SelectPalette16(HDC_16(hdc32), HPALETTE_16(get_realized_palette()), FALSE);
     return HDC_16(hdc32);
 }
@@ -2194,7 +2195,7 @@ void delete_dib_driver(HDC hdc)
 BOOL16 WINAPI DeleteDC16( HDC16 hdc )
 {
     HDC hdc32 = HDC_32(hdc);
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
         SelectPalette(hdc32, GetStockObject(DEFAULT_PALETTE), FALSE);
     if (DeleteDC( hdc32 ))
     {
@@ -2425,7 +2426,7 @@ INT16 WINAPI GetDeviceCaps16( HDC16 hdc, INT16 cap )
                 break;
         }
     }
-    int newdpi = krnl386_get_config_int("otvdm", "AdjustDPI", FALSE);
+    int newdpi = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ADJUST_DPI, FALSE);
     if (newdpi)
     {
         switch (cap)
@@ -2830,7 +2831,7 @@ LONG WINAPI SetBitmapBits16( HBITMAP16 hbitmap, LONG count, LPCVOID buffer )
         for (int i = 0; i < 256; i++)
             colors[i] = i;
         HPALETTE oldpal = GetCurrentObject(dc, OBJ_PAL);
-        if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE))
+        if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE))
             SelectPalette(dc, get_realized_palette(), FALSE);
         int ret = SetDIBits(dc, hbmp32, 0, abs(bmap->bmiHeader.biHeight), buffer, bmap, DIB_PAL_COLORS);
         HeapFree(GetProcessHeap(), 0, bmap);
@@ -3791,7 +3792,7 @@ HPALETTE16 WINAPI GDISelectPalette16( HDC16 hdc, HPALETTE16 hpalette, WORD wBkg 
 UINT16 WINAPI GDIRealizePalette16( HDC16 hdc )
 {
     HDC hdc32 = HDC_32(hdc);
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY) &&
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY) &&
         (GetObjectType(hdc32) == OBJ_DC))
         set_realized_palette(hdc32);
     return RealizePalette(hdc32);
@@ -3859,7 +3860,7 @@ BOOL update_palette(HPALETTE16 hpalette)
                     RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
                 }
             }
-            else if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE))
+            else if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE))
             {
                 DIBSECTION dib;
                 HBITMAP bitmap = GetCurrentObject(hdc32, OBJ_BITMAP);
@@ -3869,7 +3870,7 @@ BOOL update_palette(HPALETTE16 hpalette)
             }
         }
     }
-    if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (hpal32 == get_realized_palette()))
+    if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (hpal32 == get_realized_palette()))
         EnumThreadWindows(GetCurrentThreadId(), paint_all_windows, wndlist);
     HeapFree(GetProcessHeap(), 0, wndlist);
 }
@@ -3962,7 +3963,7 @@ UINT16 WINAPI GetSystemPaletteUse16( HDC16 hdc )
 UINT16 WINAPI GetSystemPaletteEntries16( HDC16 hdc, UINT16 start, UINT16 count,
                                          LPPALETTEENTRY entries )
 {
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE))
     {
         HPALETTE hpal = get_realized_palette();
         if (hpal == GetStockObject(DEFAULT_PALETTE))
@@ -4196,7 +4197,7 @@ INT16 WINAPI StretchDIBits16( HDC16 hdc, INT16 xDst, INT16 yDst, INT16 widthDst,
         memcpy(bmp, info, hdrsize);
         bmp->bmiHeader.biSizeImage = rle_size(info->bmiHeader.biCompression, bits);
     }
-    else if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY) && (info->bmiHeader.biBitCount == 8)) // this doesn't support RLE8 right now
+    else if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY) && (info->bmiHeader.biBitCount == 8)) // this doesn't support RLE8 right now
     {
         DIBSECTION dib;
         HBITMAP hbmp = GetCurrentObject(hdc32, OBJ_BITMAP);
@@ -4318,7 +4319,7 @@ HBITMAP16 WINAPI CreateDIBitmap16( HDC16 hdc, const BITMAPINFOHEADER * header,
         memcpy(bmp, data, hdrsize);
         bmp->bmiHeader.biSizeImage = rle_size(data->bmiHeader.biCompression, bits);
     }
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE))
     {
         HDC16 hdc2 = CreateCompatibleDC16(hdc);
         HDC hdc232 = HDC_32(hdc2);

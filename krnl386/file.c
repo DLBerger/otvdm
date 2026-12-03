@@ -52,7 +52,9 @@ BOOL EnableRedirectSystemDir = TRUE;
 BOOL EnableRedirectSystemDir = FALSE;
 #endif
 const char *GetRedirectWindowsDir();
+const char *GetRedirectINIDir();
 static void RedirectPrivateProfileStringWindowsDir(LPCSTR filename, LPCSTR output);
+DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, DWORD size);
 
 NTSYSAPI
 NTSTATUS
@@ -1470,7 +1472,7 @@ const char *GetRedirectWindowsDir()
     GetModuleFileNameA(GetModuleHandleA(NULL), windowsPath, MAX_PATH);
     PathRemoveFileSpecA(windowsPath);
     char ini[MAX_PATH];
-    krnl386_get_config_string("otvdm", "WINDIR", "WINDOWS", ini, sizeof(ini));
+    krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_WINDIR, OTVDM_DEFAULT_WINDIR, ini, sizeof(ini));
     PathCombineA(windowsPath, windowsPath, ini);
     GetShortPathNameA(windowsPath, windowsPath, sizeof(windowsPath));
     PathRemoveBackslashA(windowsPath);
@@ -1486,13 +1488,31 @@ const char *GetRedirectWindowsDir()
 #endif
 }
 
+static char iniDirPath[MAX_PATH];
+const char *GetRedirectINIDir()
+{
+    if (iniDirPath[0] != '\0')
+        return iniDirPath;
+    krnl386_get_config_dir_path(OTVDM_OPT_INI_DIR, OTVDM_DEFAULT_INI_DIR, iniDirPath, sizeof(iniDirPath));
+    char shortPath[MAX_PATH];
+    DWORD slen = GetShortPathNameA(iniDirPath, shortPath, sizeof(shortPath));
+    if (slen > 0 && slen < sizeof(shortPath))
+        snprintf(iniDirPath, sizeof(iniDirPath), "%s", shortPath);
+    PathRemoveBackslashA(iniDirPath);
+    if (strstr(iniDirPath, "\\\\") || strstr(iniDirPath, "/"))
+    {
+        ERR("INIDir %s is not a correct path.\n", iniDirPath);
+    }
+    return iniDirPath;
+}
+
 static void RedirectPrivateProfileStringWindowsDir(LPCSTR filename, LPCSTR output)
 {
     if (!filename)
         filename = "win.ini";
     if (PathIsFileSpecA(filename) && !strchr(filename, '/'))
     {
-        PathCombineA(output, GetRedirectWindowsDir(), filename);
+        PathCombineA(output, GetRedirectINIDir(), filename);
     }
     else
     {

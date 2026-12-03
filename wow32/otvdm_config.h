@@ -1,0 +1,86 @@
+#ifndef __OTVDM_CONFIG_H
+#define __OTVDM_CONFIG_H
+
+/* INI section names */
+#define OTVDM_CFG_SECTION                  "otvdm"
+#define OTVDM_CFG_SECTION_ENUM_FONT        "EnumFontLimitation"
+
+/* INI / CLI option key names */
+#define OTVDM_OPT_ENABLE_VISUAL_STYLE      "EnableVisualStyle"
+#define OTVDM_OPT_DISABLE_AERO             "DisableAero"
+#define OTVDM_OPT_WINDIR                   "WINDIR"
+#define OTVDM_OPT_INI_DIR                  "INIDir"
+#define OTVDM_OPT_VDM_DOS_VER              "VDMDOSVER"
+#define OTVDM_OPT_WINVER                   "WINVER"
+#define OTVDM_OPT_I_AM_NOT_NT              "IAmNotNT"
+#define OTVDM_OPT_SEPARATE_TASKBAR         "SeparateTaskbar"
+#define OTVDM_OPT_SEPARATE_WOW_VDM         "SeparateWOWVDM"
+#define OTVDM_OPT_VM                       "vm"
+#define OTVDM_OPT_FIX_SCREEN_SIZE          "FixScreenSize"
+#define OTVDM_OPT_ENABLE_REG_REDIRECTION   "EnableRegistryRedirection"
+#define OTVDM_OPT_ENUM_FONT_LIMITATION     "EnumFontLimitation"
+#define OTVDM_OPT_FORCE_FONT_QUALITY       "ForceFontQuality"
+#define OTVDM_OPT_ENABLE_FONT_ANTIALIAS    "EnableFontAntialias"
+#define OTVDM_OPT_DWM_DESKTOP_DC_FIX       "DWMDesktopDCFix"
+#define OTVDM_OPT_DWM_BG_COLOR_R           "DWMDesktopDCFixBackgroundColorR"
+#define OTVDM_OPT_DWM_BG_COLOR_G           "DWMDesktopDCFixBackgroundColorG"
+#define OTVDM_OPT_DWM_BG_COLOR_B           "DWMDesktopDCFixBackgroundColorB"
+#define OTVDM_OPT_DOSEMU                   "dosemu"
+#define OTVDM_OPT_ENV_VAR_LIMITATION       "EnvironmentVariableLimitation"
+#define OTVDM_OPT_FORCE_SINGLE_PROCESSOR   "ForceSingleProcessor"
+#define OTVDM_OPT_PEEK_MESSAGE_SLEEP       "PeekMessageSleep"
+#define OTVDM_OPT_DIB_PALETTE              "DIBPalette"
+#define OTVDM_OPT_ELEVATION_SHIM           "ElevationShim"
+#define OTVDM_OPT_ADJUST_DPI               "AdjustDPI"
+#define OTVDM_OPT_WINDOW_MODE              "WindowMode"
+#define OTVDM_OPT_MAP_LOW_WORD_USER_HANDLE "MapLowWordUserHandle"
+#define OTVDM_OPT_WINE_DEBUG               "WineDebug"
+#define OTVDM_OPT_INI                      "ini"
+
+/* Environment variable names */
+#define OTVDM_ENV_PREFIX                   "OTVDM_"
+#define OTVDM_ENV_ENABLE_VISUAL_STYLE      OTVDM_ENV_PREFIX "ENABLEVISUALSTYLE"
+#define OTVDM_ENV_DISABLE_AERO             OTVDM_ENV_PREFIX "DISABLEAERO"
+#define OTVDM_ENV_WINDIR                   OTVDM_ENV_PREFIX "WINDIR"
+#define OTVDM_ENV_INI_DIR                  OTVDM_ENV_PREFIX "INIDIR"
+#define OTVDM_ENV_VDM_DOS_VER              OTVDM_ENV_PREFIX "VDMDOSVER"
+#define OTVDM_ENV_WINVER                   OTVDM_ENV_PREFIX "WINVER"
+#define OTVDM_ENV_I_AM_NOT_NT              OTVDM_ENV_PREFIX "IAMNOTNT"
+#define OTVDM_ENV_SEPARATE_TASKBAR         OTVDM_ENV_PREFIX "SEPARATETASKBAR"
+#define OTVDM_ENV_SEPARATE_WOW_VDM         OTVDM_ENV_PREFIX "SEPARATEWOWVDM"
+#define OTVDM_ENV_VM                       OTVDM_ENV_PREFIX "VM"
+#define OTVDM_ENV_FIX_SCREEN_SIZE          OTVDM_ENV_PREFIX "FIXSCREENSIZE"
+#define OTVDM_ENV_ENABLE_REG_REDIRECTION   OTVDM_ENV_PREFIX "ENABLEREGISTRYREDIRECTION"
+#define OTVDM_ENV_ENUM_FONT_LIMITATION     OTVDM_ENV_PREFIX "ENUMFONTLIMITATION"
+#define OTVDM_ENV_FORCE_FONT_QUALITY       OTVDM_ENV_PREFIX "FORCEFONTQUALITY"
+#define OTVDM_ENV_ENABLE_FONT_ANTIALIAS    OTVDM_ENV_PREFIX "ENABLEFONTANTIALIAS"
+#define OTVDM_ENV_DWM_DESKTOP_DC_FIX       OTVDM_ENV_PREFIX "DWMDESKTOPDCFIX"
+#define OTVDM_ENV_DWM_BG_COLOR_R           OTVDM_ENV_PREFIX "DWMDESKTOPDCFIXBACKGROUNDCOLORR"
+#define OTVDM_ENV_DWM_BG_COLOR_G           OTVDM_ENV_PREFIX "DWMDESKTOPDCFIXBACKGROUNDCOLORG"
+#define OTVDM_ENV_DWM_BG_COLOR_B           OTVDM_ENV_PREFIX "DWMDESKTOPDCFIXBACKGROUNDCOLORB"
+#define OTVDM_ENV_DOSEMU                   OTVDM_ENV_PREFIX "DOSEMU"
+#define OTVDM_ENV_ENV_VAR_LIMITATION       OTVDM_ENV_PREFIX "ENVIRONMENTVARIABLELIMITATION"
+#define OTVDM_ENV_FORCE_SINGLE_PROCESSOR   OTVDM_ENV_PREFIX "FORCESINGLEPROCESSOR"
+#define OTVDM_ENV_PEEK_MESSAGE_SLEEP       OTVDM_ENV_PREFIX "PEEKMESSAGESLEEP"
+#define OTVDM_ENV_DIB_PALETTE              OTVDM_ENV_PREFIX "DIBPALETTE"
+#define OTVDM_ENV_ELEVATION_SHIM           OTVDM_ENV_PREFIX "ELEVATIONSHIM"
+#define OTVDM_ENV_ADJUST_DPI               OTVDM_ENV_PREFIX "ADJUSTDPI"
+#define OTVDM_ENV_WINDOW_MODE              OTVDM_ENV_PREFIX "WINDOWMODE"
+#define OTVDM_ENV_MAP_LOW_WORD_USER_HANDLE OTVDM_ENV_PREFIX "MAPLOWWORDUSERHANDLE"
+#define OTVDM_ENV_WINE_DEBUG               OTVDM_ENV_PREFIX "WINEDEBUG"
+#define OTVDM_ENV_INI                      OTVDM_ENV_PREFIX "INI"
+
+/* Compatibility environment variable names */
+#define OTVDM_COMPAT_ENV_DOS_VER           "VDMDOSVER"
+#define OTVDM_COMPAT_ENV_WINVER            "WINVER"
+#define OTVDM_COMPAT_ENV_WINE_DEBUG        "WINEDEBUG"
+
+/* Default configuration values */
+#define OTVDM_DEFAULT_INI_FILE             "otvdm.ini"
+#define OTVDM_DEFAULT_WINDIR               "WINDOWS"
+#define OTVDM_DEFAULT_INI_DIR              OTVDM_DEFAULT_WINDIR
+#define OTVDM_DEFAULT_VM                   "vm86.dll"
+#define OTVDM_DEFAULT_WINDOW_MODE          "default"
+#define OTVDM_DEFAULT_DWM_BG_COLOR         254
+
+#endif /* __OTVDM_CONFIG_H */

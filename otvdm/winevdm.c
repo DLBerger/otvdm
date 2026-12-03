@@ -33,6 +33,7 @@
 #include "wine/debug.h"
 #include "resource.h"
 #include "windows.h"
+#include "otvdm_config.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(winevdm);
 
@@ -556,6 +557,7 @@ typedef struct {
     /* environment variables... */
 } shared_wow_exec;
 #include <poppack.h>
+BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
 INT WINAPI krnl386_get_window_mode(void);
 static WORD get_configured_show_cmd(WORD host_cmd)
 {
@@ -752,39 +754,17 @@ int entry_point( int argc, char *argv[] )
        "\"A  --ntvdm64: \"full-dos-path\A.EXE\" --ntvdm64-args \"  1 2 3 4"
     =>"\"A\"            \"full-dos-path\A.EXE\" --ntvdm64-args    1 2 3 4"
     */
+    BOOL compat_mode_child = FALSE;
+    DWORD parent_pid = 0;
+    char conf_err[512] = "";
+
     if (!strcmp(argv[0], "--fix-compat-mode"))
     {
-        pid = atoi(argv[1]);
-        WINE_ERR("parent pid = %d\n", pid);
+        parent_pid = atoi(argv[1]);
         argv += 2;
         argc -= 2;
         compat_success = TRUE;
-    }
-    //compatible mode
-    else if ((!compat_success
-
-#ifdef FIX_COMPAT_MODE
-            || 1
-#endif
-            )
-#ifdef SET_COMPAT_LAYER
-        && getenv("__COMPAT_LAYER") == NULL
-#endif
-        )
-    {
-#ifdef SET_COMPAT_LAYER
-        WINE_ERR("Set compatible mode to VistaRTM\n");
-#else
-        WINE_ERR("Spawn a child process to apply compatible flags.\n");
-#endif
-        if (fix_compatible())
-        {
-            return 0;
-        }
-        else
-        {
-            WINE_ERR("failed");
-        }
+        compat_mode_child = TRUE;
     }
 
     if (cmdline1)
@@ -840,6 +820,46 @@ int entry_point( int argc, char *argv[] )
     /* argv must be null-terminated */
     argv[argc] = NULL;
 
+    if (!krnl386_init_config(&argc, &argv, conf_err, sizeof(conf_err)))
+    {
+        fprintf(stderr, "otvdm: %s\n", conf_err);
+#ifndef _CONSOLE
+        MessageBoxA(NULL, conf_err, "OTVDM Configuration Error", MB_OK | MB_ICONERROR);
+#endif
+        return 1;
+    }
+
+    if (compat_mode_child)
+    {
+        WINE_ERR("parent pid = %d\n", parent_pid);
+    }
+    //compatible mode
+    else if ((!compat_success
+
+#ifdef FIX_COMPAT_MODE
+            || 1
+#endif
+            )
+#ifdef SET_COMPAT_LAYER
+        && getenv("__COMPAT_LAYER") == NULL
+#endif
+        )
+    {
+#ifdef SET_COMPAT_LAYER
+        WINE_ERR("Set compatible mode to VistaRTM\n");
+#else
+        WINE_ERR("Spawn a child process to apply compatible flags.\n");
+#endif
+        if (fix_compatible())
+        {
+            return 0;
+        }
+        else
+        {
+            WINE_ERR("failed");
+        }
+    }
+
 
     if (!argv[1]) usage();
 
@@ -880,7 +900,7 @@ int entry_point( int argc, char *argv[] )
 
     params.hEnvironment = 0;
 
-    use_shared_wow_server = !krnl386_get_config_int("otvdm", "SeparateWOWVDM", TRUE);
+    use_shared_wow_server = !krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_SEPARATE_WOW_VDM, TRUE);
     if (use_shared_wow_server && run_shared_wow(appname, showCmd[1], cmdline))
     {
         return 0;
@@ -892,7 +912,7 @@ int entry_point( int argc, char *argv[] )
 
     RestoreThunkLock(1);  /* grab the Win16 lock */
 
-    if (krnl386_get_config_int("otvdm", "ForceSingleProcessor", FALSE))
+    if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_FORCE_SINGLE_PROCESSOR, FALSE))
         SetProcessAffinityMask(GetCurrentProcess(), 1);
 
     /* some programs assume mmsystem is always present */
@@ -903,7 +923,7 @@ int entry_point( int argc, char *argv[] )
 
     krnl386_set_compat_path(appname);
 
-    if (krnl386_get_config_int("otvdm", "EnableVisualStyle", FALSE))
+    if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_ENABLE_VISUAL_STYLE, FALSE))
     {
         ACTCTXA actctx = { 0 };
         actctx.cbSize = sizeof(actctx);

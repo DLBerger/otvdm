@@ -3425,7 +3425,7 @@ BOOL16 WINAPI PeekMessage16( MSG16 *msg, HWND16 hwnd,
         /* Some programs use PeekMessage instead of GetMessage, so use 100% CPU... */
         static int extra_sleep = -1;
         if (extra_sleep == -1)
-            extra_sleep = krnl386_get_config_int("otvdm", "PeekMessageSleep", 0);
+            extra_sleep = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_PEEK_MESSAGE_SLEEP, 0);
         if (extra_sleep > 0)
             MsgWaitForMultipleObjects(0, NULL, FALSE, extra_sleep, QS_ALLINPUT);
     }
@@ -5295,13 +5295,13 @@ BOOL WINAPI DllMain(
     {
         load_user32_functions();
         window_type_table = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 65536);
-        aero_diasble = krnl386_get_config_int("otvdm", "DisableAero", TRUE);
+        aero_diasble = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DISABLE_AERO, TRUE);
         if (!IsThemeActive())
         {
             aero_diasble = FALSE;
         }
         drag_list_message = RegisterWindowMessage(DRAGLISTMSGSTRING);
-        separate_taskbar = krnl386_get_config_int("otvdm", "SeparateTaskbar", SEPARATE_TASKBAR_SEPARATE);
+        separate_taskbar = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_SEPARATE_TASKBAR, SEPARATE_TASKBAR_SEPARATE);
         ShellDDEInit(TRUE);
         dialogmsgthunk = GlobalAddAtomA("dialogmsgthunk");
         if (get_windows_build() >= 26100)

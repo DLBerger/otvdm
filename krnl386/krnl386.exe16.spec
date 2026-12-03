@@ -749,8 +749,10 @@
 
 @ stdcall -arch=win32 IsOldWindowsTask(long)
 @ stdcall -arch=win32 GetProcessFlags(long)
+@ stdcall -arch=win32 krnl386_init_config(ptr ptr ptr long)
 @ stdcall -arch=win32 krnl386_get_config_string(str str str ptr long)
 @ stdcall -arch=win32 krnl386_get_config_int(str str long)
+@ stdcall -arch=win32 krnl386_get_config_dir_path(str str ptr long)
 @ stdcall -arch=win32 krnl386_get_window_mode()
 @ stdcall -arch=win32 krnl386_get_compat_mode(str)
 @ stdcall -arch=win32 krnl386_set_compat_path(str)

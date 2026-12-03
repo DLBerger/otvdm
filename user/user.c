@@ -31,6 +31,7 @@
 #include "windef.h"
 #include "winbase.h"
 #include "wownt32.h"
+#include "otvdm_config.h"
 #include "user_private.h"
 #include "wine/list.h"
 #include "wine/debug.h"
@@ -908,7 +909,7 @@ INT16 WINAPI FillRect16( HDC16 hdc, const RECT16 *rect, HBRUSH16 hbrush )
 
     if (!(prevBrush = SelectObject( hdc32, hbrush32 ))) return 0;
 
-    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
+    if (krnl386_get_compat_mode("256color") && krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY))
     {
         DIBSECTION dib;
         HBITMAP hbmp = GetCurrentObject(hdc32, OBJ_BITMAP);
@@ -1601,7 +1602,7 @@ INT16 WINAPI GetSystemMetrics16( INT16 index )
     if (!init_fix_screen_size)
     {
         init_fix_screen_size = TRUE;
-        fix_screen_size = krnl386_get_config_int("otvdm", "FixScreenSize", FALSE);
+        fix_screen_size = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_FIX_SCREEN_SIZE, FALSE);
     }
     /* Fix the size of the screen to the value considering taskbar. */
     if (fix_screen_size && (index == SM_CXSCREEN || index == SM_CYSCREEN))
@@ -2292,7 +2293,7 @@ retry:
         DIBSECTION dib;
         HBITMAP bitmap = GetCurrentObject(hdc32, OBJ_BITMAP);
         int ret = GetObject(bitmap, sizeof(DIBSECTION), &dib);
-        if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE) && (ret == sizeof(DIBSECTION)) && (dib.dsBmih.biBitCount == 8)
+        if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE) && (ret == sizeof(DIBSECTION)) && (dib.dsBmih.biBitCount == 8)
                 && !dib.dshSection && (GetPtr16(HBITMAP_16(bitmap), 1) == 0xd1b00001))
         {
             PALETTEENTRY pal[256] = {0};
@@ -2317,7 +2318,7 @@ UINT16 WINAPI RealizePalette16( HDC16 hdc )
     HDC hdc32 = HDC_32(hdc);
     if (krnl386_get_compat_mode("256color"))
     {
-        if (krnl386_get_config_int("otvdm", "DIBPalette", FALSE)
+        if (krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_DIB_PALETTE, FALSE)
             && (GetDeviceCaps(hdc32, TECHNOLOGY) == DT_RASDISPLAY) && (GetObjectType(hdc32) == OBJ_DC))
             set_realized_palette(hdc32);
     }

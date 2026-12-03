@@ -1378,7 +1378,7 @@ HANDLE WINAPI LoadModule_wine_implementation(LPCSTR name, LPVOID paramBlock, HAN
         if (error == ERROR_ELEVATION_REQUIRED)
         {
             char exename[MAX_PATH];
-            int len = krnl386_get_config_string("otvdm", "ElevationShim", "", exename, sizeof(exename));
+            int len = krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_ELEVATION_SHIM, "", exename, sizeof(exename));
             SHELLEXECUTEINFOA sei = { 0 };
             sei.cbSize = sizeof(sei);
             sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_CLASSNAME | SEE_MASK_WAITFORINPUTIDLE;

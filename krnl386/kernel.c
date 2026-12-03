@@ -229,7 +229,7 @@ BOOL WINAPI KERNEL_DllEntryPoint( DWORD reasion, HINSTANCE16 inst, WORD ds,
     LoadLibrary16( "timer.drv" );
 
     char dllname[MAX_PATH];
-    krnl386_get_config_string("otvdm", "vm", "vm86.dll", dllname, sizeof(dllname));
+    krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_VM, OTVDM_DEFAULT_VM, dllname, sizeof(dllname));
     HMODULE vm = LoadLibraryA(dllname);
     func_wine_call_to_16_vm86 = (wine_call_to_16_vm86_t)GetProcAddress(vm, "wine_call_to_16_vm86");
     func_wine_call_to_16_regs_vm86 = (wine_call_to_16_regs_vm86_t)GetProcAddress(vm, "wine_call_to_16_regs_vm86");
@@ -241,13 +241,8 @@ BOOL WINAPI KERNEL_DllEntryPoint( DWORD reasion, HINSTANCE16 inst, WORD ds,
 
 WORD get_env_dos_version()
 {
-    char buffer1[100];
-    char buffer[100];
-    krnl386_get_config_string("otvdm", "VDMDOSVER", "", buffer1, sizeof(buffer1));
-    DWORD result = GetEnvironmentVariableA("VDMDOSVER", buffer, sizeof(buffer));
-    LPSTR version = buffer;
-    if (result == 0 || result > sizeof(buffer))
-        version = buffer1;
+    char version[100];
+    krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_VDM_DOS_VER, "", version, sizeof(version));
     if (version[0] == 0)
         return 0;
     int v1 = 0, v2 = 0;
@@ -258,13 +253,8 @@ WORD get_env_dos_version()
 }
 WORD get_env_win_version()
 {
-    char buffer1[100];
-    char buffer[100];
-    krnl386_get_config_string("otvdm", "WINVER", "", buffer1, sizeof(buffer1));
-    DWORD result = GetEnvironmentVariableA("WINVER", buffer, sizeof(buffer));
-    LPSTR version = buffer;
-    if (result == 0 || result > sizeof(buffer))
-        version = buffer1;
+    char version[100];
+    krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_WINVER, "", version, sizeof(version));
     if (version[0] == 0)
         return 0;
     int v1 = 0, v2 = 0;
@@ -444,7 +434,7 @@ static BOOL config_IAmNotNT()
     BOOL IAmNotNT = FALSE;
     if (init)
         return IAmNotNT;
-    IAmNotNT = krnl386_get_config_int("otvdm", "IAmNotNT", FALSE);
+    IAmNotNT = krnl386_get_config_int(OTVDM_CFG_SECTION, OTVDM_OPT_I_AM_NOT_NT, FALSE);
     init = TRUE;
     return IAmNotNT;
 }
