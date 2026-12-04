@@ -222,6 +222,11 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - **CLI:** `-WineDebug=<spec>` | **Env:** `OTVDM_WINEDEBUG` (fallback: `WINEDEBUG`)
 - Configures Wine debug channels using standard `WINEDEBUG` syntax (for example, `+all,warn-heap` or `-all`).
 
+### `WINEDEBUG_LOG`
+- **Type:** File path | **Default:** *(empty — uses standard `stderr`)*
+- **CLI:** `-WINEDEBUG_LOG=<file>` | **Env:** `OTVDM_WINEDEBUG_LOG`
+- Redirects Wine and OTVDM debug output (`stderr`) to the specified log file (unbuffered). Useful with `otvdmw.exe` (which has no console window) or PowerShell. Relative paths inside an `.ini` file are resolved relative to that `.ini` file's directory.
+
 ### `WINVER`
 - **Type:** Version (`major.minor`) | **Default:** *(empty, reports `3.95`)*
 - **CLI:** `-WINVER=<major.minor>` | **Env:** `OTVDM_WINVER` (fallback: `WINVER`)

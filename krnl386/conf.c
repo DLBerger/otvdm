@@ -57,6 +57,7 @@ static OTVDM_OPTION_DEF option_defs[] = {
     { OTVDM_OPT_WINDOW_MODE,              OTVDM_ENV_WINDOW_MODE,              NULL,                       OPT_WINDOW_MODE, 0,       0,       FALSE, FALSE, "" },
     { OTVDM_OPT_MAP_LOW_WORD_USER_HANDLE, OTVDM_ENV_MAP_LOW_WORD_USER_HANDLE, NULL,                       OPT_BOOL,        0,       1,       FALSE, FALSE, "" },
     { OTVDM_OPT_WINE_DEBUG,               OTVDM_ENV_WINE_DEBUG,               OTVDM_COMPAT_ENV_WINE_DEBUG, OPT_STRING,     0,       0,       FALSE, FALSE, "" },
+    { OTVDM_OPT_WINE_DEBUG_LOG,           OTVDM_ENV_WINE_DEBUG_LOG,           NULL,                       OPT_STRING,      0,       0,       FALSE, FALSE, "" },
     { OTVDM_OPT_ISO,                      OTVDM_ENV_ISO,                      NULL,                       OPT_STRING,      0,       0,       FALSE, FALSE, "" },
     { OTVDM_OPT_UNMOUNT_ISO,              OTVDM_ENV_UNMOUNT_ISO,              NULL,                       OPT_BOOL,        0,       1,       FALSE, FALSE, "" },
 };

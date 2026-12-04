@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include <io.h>
 
 #include "windef.h"
 #include "winbase.h"
@@ -515,6 +516,7 @@ static BOOL is_win32_exe(LPCSTR appname)
     return FALSE;
 }
 BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, DWORD errbuf_size);
+DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, DWORD size);
 INT WINAPI krnl386_get_iso_count(void);
 BOOL WINAPI krnl386_get_iso_entry(INT index, LPSTR iso_path, DWORD iso_path_size, CHAR *drive_letter);
 void WINAPI krnl386_register_exit_cleanup(void (WINAPI *fn)(void));
@@ -1258,6 +1260,24 @@ int entry_point( int argc, char *argv[] )
         MessageBoxA(NULL, conf_err, "OTVDM Configuration Error", MB_OK | MB_ICONERROR);
 #endif
         return 1;
+    }
+
+    {
+        char debug_log_path[MAX_PATH] = "";
+        if (krnl386_get_config_dir_path(OTVDM_OPT_WINE_DEBUG_LOG, "", debug_log_path, sizeof(debug_log_path)) > 0)
+        {
+            FILE *fp = freopen(debug_log_path, compat_mode_child ? "a" : "w", stderr);
+            if (!fp)
+            {
+                snprintf(conf_err, sizeof(conf_err), "Failed to open WINEDEBUG_LOG file '%s'.", debug_log_path);
+#ifndef _CONSOLE
+                MessageBoxA(NULL, conf_err, "OTVDM Configuration Error", MB_OK | MB_ICONERROR);
+#endif
+                return 1;
+            }
+            setvbuf(stderr, NULL, _IONBF, 0);
+            SetStdHandle(STD_ERROR_HANDLE, (HANDLE)_get_osfhandle(_fileno(stderr)));
+        }
     }
 
     if (compat_mode_child)
