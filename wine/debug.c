@@ -213,6 +213,13 @@ static void debug_init(void)
     }
 }
 
+void __wine_dbg_reinit(void)
+{
+    default_flags = (1 << __WINE_DBCL_ERR) | (1 << __WINE_DBCL_FIXME);
+    nb_debug_options = -1;
+    debug_init();
+}
+
 /* varargs wrapper for funcs.dbg_vprintf */
 int wine_dbg_printf( const char *format, ... )
 {
