@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "wine/debug.h"
 #include "otvdm_config.h"
 
 typedef enum {
@@ -759,7 +760,11 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
         const OTVDM_OPTION_DEF *wdbg_opt = find_option(OTVDM_OPT_WINE_DEBUG);
         char wdbg_val[MAX_PATH];
         if (wdbg_opt && resolve_option_value(wdbg_opt, wdbg_val, sizeof(wdbg_val), NULL) && wdbg_val[0])
+        {
             SetEnvironmentVariableA(OTVDM_COMPAT_ENV_WINE_DEBUG, wdbg_val);
+            _putenv_s(OTVDM_COMPAT_ENV_WINE_DEBUG, wdbg_val);
+            __wine_dbg_reinit();
+        }
     }
 
     return TRUE;
