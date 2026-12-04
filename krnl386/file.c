@@ -1489,12 +1489,11 @@ const char *GetRedirectWindowsDir()
     if (*windowsPath != '\0')
         return windowsPath;
 #ifdef ENABLEREDIRECTSYSTEMDIR
-    GetModuleFileNameA(GetModuleHandleA(NULL), windowsPath, MAX_PATH);
-    PathRemoveFileSpecA(windowsPath);
-    char ini[MAX_PATH];
-    krnl386_get_config_string(OTVDM_CFG_SECTION, OTVDM_OPT_WINDIR, OTVDM_DEFAULT_WINDIR, ini, sizeof(ini));
-    PathCombineA(windowsPath, windowsPath, ini);
-    GetShortPathNameA(windowsPath, windowsPath, sizeof(windowsPath));
+    krnl386_get_config_dir_path(OTVDM_OPT_WINDIR, OTVDM_DEFAULT_WINDIR, windowsPath, sizeof(windowsPath));
+    char shortPath[MAX_PATH];
+    DWORD slen = GetShortPathNameA(windowsPath, shortPath, sizeof(shortPath));
+    if (slen > 0 && slen < sizeof(shortPath))
+        snprintf(windowsPath, sizeof(windowsPath), "%s", shortPath);
     PathRemoveBackslashA(windowsPath);
     if (strstr(windowsPath, "\\\\") || strstr(windowsPath, "/"))
     {
@@ -1509,6 +1508,12 @@ const char *GetRedirectWindowsDir()
 }
 
 static char iniDirPath[MAX_PATH];
+void krnl386_reset_redirect_dirs(void)
+{
+    windowsPath[0] = '\0';
+    iniDirPath[0] = '\0';
+}
+
 const char *GetRedirectINIDir()
 {
     if (iniDirPath[0] != '\0')

@@ -755,6 +755,11 @@ BOOL WINAPI krnl386_init_config(int *argc_ptr, char ***argv_ptr, char *errbuf, D
     if (!validate_all_options(errbuf, errbuf_size))
         return FALSE;
 
+    {
+        void krnl386_reset_redirect_dirs(void);
+        krnl386_reset_redirect_dirs();
+    }
+
     /* Propagate resolved WineDebug into WINEDEBUG before libwine initializes debug logging */
     {
         const OTVDM_OPTION_DEF *wdbg_opt = find_option(OTVDM_OPT_WINE_DEBUG);
