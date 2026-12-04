@@ -619,4 +619,5 @@ if (WIN32)
     DEPENDS ${_WINEVDM_PORTABLE_DEPS}
     COMMENT "Creating portable otvdm layout, otvdm-v${OTVDM_VERSION_FULL}.zip, and populating WINDOWS/ and dummydll/ in output directory"
   )
+  add_subdirectory(installer)
 endif()

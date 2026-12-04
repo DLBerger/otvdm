@@ -1,0 +1,34 @@
+#include <windows.h>
+#include "resource.h"
+
+#ifdef HAS_EMBEDDED_PAYLOAD
+IDR_PAYLOAD_ZIP RCDATA PAYLOAD_ZIP_PATH
+#endif
+
+IDD_INSTALLER DIALOGEX 0, 0, 320, 238
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "OTVDM Setup"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "Current Installation", IDC_STATIC, 10, 8, 300, 38
+    LTEXT           "Detecting...", IDC_STATIC_STATUS, 18, 21, 284, 20
+
+    LTEXT           "Install folder:", IDC_STATIC, 10, 54, 100, 10
+    EDITTEXT        IDC_EDIT_DIR, 10, 66, 244, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BTN_BROWSE, 260, 65, 50, 16
+
+    GROUPBOX        "Install / Upgrade Options", IDC_STATIC, 10, 88, 300, 74
+    AUTOCHECKBOX    "Hide console window (use otvdmw.exe)", IDC_CHK_HIDE_CONSOLE, 18, 102, 280, 12
+    AUTOCHECKBOX    "Smart-merge existing otvdm.ini settings", IDC_CHK_MERGE_INI, 18, 117, 280, 12
+    AUTOCHECKBOX    "Preserve existing WINDOWS folder files (WIN.INI, SYSTEM.INI)", IDC_CHK_PRESERVE_WIN, 18, 132, 280, 12
+    AUTOCHECKBOX    "Create Start Menu shortcuts", IDC_CHK_SHORTCUTS, 18, 147, 280, 12
+
+    GROUPBOX        "Uninstall Options", IDC_STATIC, 10, 166, 300, 28
+    AUTOCHECKBOX    "Delete installed program files from disk", IDC_CHK_DELETE_FILES, 18, 178, 280, 12
+
+    LTEXT           "Ready.", IDC_STATIC_PROGRESS, 10, 200, 300, 12
+
+    DEFPUSHBUTTON   "Install / Upgrade", IDC_BTN_INSTALL, 118, 216, 74, 16
+    PUSHBUTTON      "Uninstall", IDC_BTN_UNINSTALL, 198, 216, 54, 16
+    PUSHBUTTON      "Close", IDC_BTN_CLOSE, 258, 216, 52, 16
+END
