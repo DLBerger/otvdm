@@ -13,15 +13,28 @@ An altered version of [winevdm](https://github.com/otya128/winevdm) (a 16-bit Wi
 
 # How to install
 
-+ Download the latest release (`otvdm.zip`) and extract it, or compile from source
+## Option 1: Standalone Installer (recommended)
+
++ Download and run `otvdm-setup-v<version>.exe` (or `otvdm-setup.exe` from the build output).
++ The installer can:
+  + **Install or upgrade** OTVDM (defaulting to `%ProgramFiles(x86)%\otvdm`, or your existing installation folder).
+  + **Uninstall** an existing OTVDM installation (including previous `install.inf` / `installw.inf` setups), with an option to remove or keep installed files.
+  + **Smart-merge `otvdm.ini`**: preserves your active settings, custom keys, and custom sections (such as `[EnumFontLimitation]`) while adding newly introduced options and comments, saving a backup to `otvdm.ini.bak`.
+  + **Preserve `WINDOWS` user files**: keeps existing `WINDOWS\WIN.INI`, `WINDOWS\SYSTEM.INI`, and `WINDOWS\SYSTEM\MIDIMAP.CFG` when upgrading.
+  + **Choose console mode**: hide console window (`otvdmw.exe`, default) or show console window (`otvdm.exe`).
++ Unattended/CLI flags are also supported (`/install`, `/uninstall`, `/silent`, `/dir=<path>`, `/noconsole`, `/console`, `/nomerge`, `/ini=<path>`, `/keepfiles`, `/?`).
+
+## Option 2: Portable ZIP / Manual INF
+
++ Download the latest release (`otvdm-v<version>.zip`) and extract it, or compile from source
 + To integrate with Windows so Win16 binaries run directly:
   + **Without console window (recommended):** run the `"install (no console)"` shortcut, or right-click `installw.inf` and select **Install**
   + **With console window (for logs/debugging):** run the `"install"` shortcut, or right-click `install.inf` and select **Install**
 + You can now execute Win16 binaries directly!
 
-If the registry is reset by a Windows Update, run the install step again.
+If the registry is reset by a Windows Update, run the installer or INF install step again.
 
-To uninstall Windows integration, remove **OTVDM (16-bit Windows Emulator)** from Windows **Settings → Apps → Installed apps** (or run `uninstall.reg`), then delete the extracted folder if you want to remove all files.
+To uninstall, remove **OTVDM (16-bit Windows Emulator)** from Windows **Settings → Apps → Installed apps** (or run `otvdm-setup.exe /uninstall`, or `uninstall.reg` for manual INF installs).
 
 # Configuration
 
@@ -43,7 +56,7 @@ See [otvdm.ini](otvdm.ini).
   cmake -S . -B build -G "Visual Studio 18 2026" -A Win32
   cmake --build build --config Release --parallel
   ```
-  (Use `"Visual Studio 17 2022"` if building with VS 2022.) The `Release` build also packages `build/otvdm.zip` via the `portable_layout` target.
+  (Use `"Visual Studio 17 2022"` if building with VS 2022.) The `Release` build also packages `build/otvdm-v<version>.zip` (via `portable_layout`) and `build/otvdm-setup-v<version>.exe` (via `otvdm-setup`).
 
 ## Optional VM backend CMake options
 
