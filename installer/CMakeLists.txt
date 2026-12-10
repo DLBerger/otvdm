@@ -154,6 +154,8 @@ add_executable(otvdm-phase5-test
     ui_replayer.h
     registry.cpp
     registry.h
+    lang.cpp
+    lang.h
 )
 set_target_properties(otvdm-phase5-test PROPERTIES
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"

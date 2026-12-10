@@ -1,5 +1,6 @@
 #include "installer_engine.h"
 #include "constants.h"
+#include "lang.h"
 #include "ini_merge.h"
 #include "ini_model.h"
 #include "iso_mount.h"
@@ -368,7 +369,9 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
         fs::create_directories(dst.parent_path(), ec);
         fs::copy_file(entry.path(), dst, fs::copy_options::overwrite_existing, ec);
         if (ec) {
-            errorOut = L"Failed to copy file: " + dst.wstring() + L"\nEnsure no 16-bit apps are running.";
+            errorOut = FormatLocString(IDS_ERR_COPY_FILE,
+                                       L"Failed to copy file: %1\nEnsure no 16-bit apps are running.",
+                                       {dst.wstring()});
             return false;
         }
     }
@@ -905,7 +908,8 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
         }
 
         std::vector<std::wstring> wrappedNames;
-        if (WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, &wrappedNames) > 0) {
+        if (WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, &wrappedNames,
+                                            isIsoCopy ? isoCopyDir : L"") > 0) {
             for (const auto& wn : wrappedNames) {
                 log(L"Enabled UAC elevation for Windows Uninstall entry: " + wn);
             }

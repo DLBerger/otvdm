@@ -11,6 +11,7 @@ enum class WizardAction {
     ModifyIni,
     AppsOnly,
     Uninstall,
+    UninstallApp,
     Playback
 };
 

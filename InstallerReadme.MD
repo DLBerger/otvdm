@@ -29,12 +29,13 @@
 ## 3. Interactive Wizard Guide
 
 ### Step 1: Welcome & Action Selection
-On launch, `otvdm-setup.exe` detects whether OTVDM is already installed (including previous `install.inf` / `installw.inf` installations) and offers four actions:
+On launch, `otvdm-setup.exe` detects whether OTVDM is already installed (including previous `install.inf` / `installw.inf` installations) and offers five actions:
 
 1. **Install or Upgrade OTVDM** — Install OTVDM to a new system or upgrade an existing installation, customize `otvdm.ini`, and optionally install/record 16-bit applications.
 2. **Modify `otvdm.ini` Configuration** — Pre-loads the existing `otvdm.ini` from your OTVDM installation directory, opens the visual `otvdm.ini` editor, and saves changes back to the OTVDM installation directory (backing up `otvdm.ini.bak`).
 3. **Uninstall OTVDM** — Remove OTVDM Windows integration, Start Menu shortcuts, and optionally delete installed files.
 4. **Install and Record 16-bit Applications** — Goes directly to the **Install** step list to add, load (`.otvdm`), record, or run 16-bit application installations (requiring OTVDM to already be installed or checked in Step 1).
+5. **Uninstall 16-bit Application** — Lists OTVDM-managed and detected 16-bit applications from the Windows Uninstall registry (plus **Browse Exe / .otvdm...** for unlisted apps), runs their uninstaller, and optionally removes leftover application and copied ISO folders.
 
 ---
 
@@ -86,7 +87,7 @@ You can queue any number of 16-bit applications to be installed as part of your 
    * Complete the application's setup normally—enter destination paths, names, serial keys, checkboxes, and button clicks (or click **Finish & Save** if the installer stays open after finishing).
    * Captured steps record `controlId`, `caption`, deterministic `childIndex`, and UI Automation (`IUIAutomation`) identifiers so playback does not rely on screen resolution.
    * When the installer exits, `otvdm-setup.exe` displays the captured steps and any newly created application directory (where the optional per-app `otvdm.ini` is written).
-   * During plan execution, `otvdm-setup.exe` also detects any newly registered `HKLM\...\Uninstall` entries (such as legacy `UNWISE.EXE` or 16-bit uninstallers without a UAC manifest) and wraps their `UninstallString` via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with a PowerShell `Start-Process -Verb RunAs -Wait` fallback if `otvdm-setup.exe` is unavailable) so Windows 11 Installed Apps and Control Panel both prompt for Administrator rights and remove any leftover application install folder (including copied ISO files) once the uninstaller exits.
+   * During plan execution, `otvdm-setup.exe` also detects any newly registered `HKLM\...\Uninstall` entries (such as legacy `UNWISE.EXE` or 16-bit uninstallers without a UAC manifest), sets `DisplayIcon` to the app's 32/64-bit PE executable (if present) or `otvdm-setup.exe,0` when missing or pointing to a 16-bit `.exe`, and wraps their `UninstallString` via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with a PowerShell `Start-Process -Verb RunAs -Wait` fallback if `otvdm-setup.exe` is unavailable) so Windows 11 Installed Apps and Control Panel both prompt for Administrator rights and remove any leftover application install folder (including copied ISO files) once the uninstaller exits.
 
 ---
 

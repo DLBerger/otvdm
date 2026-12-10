@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <string>
+#include <vector>
 
 #define IDS_APP_TITLE               2001
 #define IDS_WIZARD_WELCOME_TITLE    2002
@@ -140,6 +141,26 @@
 #define IDS_BROWSE_OTVDM_DIR        2221
 #define IDS_PROMPT_OTVDM_REQ_TITLE  2222
 #define IDS_PROMPT_OTVDM_REQ_MSG    2223
+#define IDS_DLG_WELCOME_RAD_UNINST_APP 2224
+#define IDS_WIZARD_UNINST_APP_TITLE 2225
+#define IDS_WIZARD_UNINST_APP_SUB   2226
+#define IDS_DLG_UNINST_APP_LIST     2227
+#define IDS_DLG_UNINST_APP_BROWSE   2228
+#define IDS_DLG_UNINST_APP_REFRESH  2229
+#define IDS_DLG_UNINST_APP_FILES    2230
+#define IDS_DLG_UNINST_APP_NOW      2231
+#define IDS_COL_APPLICATION         2232
+#define IDS_COL_VERSION             2233
+#define IDS_COL_LOCATION            2234
+#define IDS_UNINST_APP_NONE         2235
+#define IDS_UNINST_APP_COUNT        2236
+#define IDS_UNINST_APP_BROWSE_TITLE 2237
+#define IDS_ERR_COPY_FILE           2238
+#define IDS_UNINST_APP_DONE         2239
+#define IDS_UNINST_APP_DONE_DIRS    2240
+#define IDS_UNINST_APP_REMOVED      2241
+#define IDS_UNINST_APP_REMOVED_DIRS 2242
+#define IDS_ERR_LAUNCH_UNINST       2243
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).
@@ -147,3 +168,6 @@ void InitializeInstallerLanguage(const std::wstring& langTagOverride);
 
 // Loads a localized string from resources with fallback.
 std::wstring LoadLocString(UINT id, const wchar_t* fallback = L"");
+
+// Formats a localized string template using Win32 FormatMessageW (%1, %2, ...).
+std::wstring FormatLocString(UINT id, const wchar_t* fallback, const std::vector<std::wstring>& args);

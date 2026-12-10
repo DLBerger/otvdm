@@ -1,12 +1,16 @@
 #include "registry.h"
 #include "constants.h"
+#include "lang.h"
 
 #include <windows.h>
+#include <shellapi.h>
 #include <shlwapi.h>
 
 #include <filesystem>
+#include <fstream>
 
 #pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "shlwapi.lib")
 
 namespace {
@@ -81,6 +85,82 @@ std::wstring FormatWin32Error(LONG err) {
         msg.pop_back();
     }
     return msg;
+}
+
+bool IsPeExecutable(const std::wstring& path) {
+    if (path.empty()) return false;
+    std::ifstream f(path.c_str(), std::ios::binary);
+    if (!f) return false;
+    IMAGE_DOS_HEADER dos = {};
+    if (!f.read(reinterpret_cast<char*>(&dos), sizeof(dos))) return false;
+    if (dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew <= 0) return false;
+    f.seekg(dos.e_lfanew, std::ios::beg);
+    DWORD sig = 0;
+    if (!f.read(reinterpret_cast<char*>(&sig), sizeof(sig))) return false;
+    return sig == IMAGE_NT_SIGNATURE;
+}
+
+bool Is16BitNeExecutable(const std::wstring& path) {
+    if (path.empty()) return false;
+    std::ifstream f(path.c_str(), std::ios::binary);
+    if (!f) return false;
+    IMAGE_DOS_HEADER dos = {};
+    if (!f.read(reinterpret_cast<char*>(&dos), sizeof(dos))) return false;
+    if (dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < static_cast<LONG>(sizeof(IMAGE_DOS_HEADER))) return false;
+    f.seekg(dos.e_lfanew, std::ios::beg);
+    DWORD sig = 0;
+    if (!f.read(reinterpret_cast<char*>(&sig), sizeof(sig))) return false;
+    if (sig == IMAGE_NT_SIGNATURE) return false;
+    return (sig & 0xFFFFu) == IMAGE_OS2_SIGNATURE;
+}
+
+std::wstring StripIconPath(const std::wstring& raw) {
+    std::wstring s = raw;
+    while (!s.empty() && (s.front() == L' ' || s.front() == L'\t')) s.erase(s.begin());
+    while (!s.empty() && (s.back() == L' ' || s.back() == L'\t')) s.pop_back();
+    if (!s.empty() && s.front() == L'"') {
+        size_t endQ = s.find(L'"', 1);
+        if (endQ != std::wstring::npos) return s.substr(1, endQ - 1);
+    }
+    size_t comma = s.rfind(L',');
+    if (comma != std::wstring::npos) {
+        std::wstring tail = s.substr(comma + 1);
+        bool allDigits = !tail.empty();
+        for (wchar_t ch : tail) {
+            if (ch != L'-' && (ch < L'0' || ch > L'9')) { allDigits = false; break; }
+        }
+        if (allDigits) s = s.substr(0, comma);
+    }
+    return s;
+}
+
+bool HasValidPeIcon(const std::wstring& exePath) {
+    if (!IsPeExecutable(exePath)) return false;
+    return ExtractIconExW(exePath.c_str(), -1, nullptr, nullptr, 0) > 0;
+}
+
+bool IsLikelyUninstallerExe(const std::wstring& filenameLower) {
+    return filenameLower.rfind(L"unwise", 0) == 0 ||
+           filenameLower.rfind(L"uninst", 0) == 0 ||
+           filenameLower.rfind(L"setup", 0) == 0;
+}
+
+std::wstring FindAppPeIconExe(const std::wstring& dir) {
+    if (dir.empty()) return L"";
+    std::error_code ec;
+    if (!std::filesystem::is_directory(dir, ec)) return L"";
+    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+        if (!entry.is_regular_file(ec)) continue;
+        std::wstring ext = entry.path().extension().wstring();
+        for (wchar_t& c : ext) c = static_cast<wchar_t>(towlower(c));
+        if (ext != L".exe") continue;
+        std::wstring fname = entry.path().filename().wstring();
+        for (wchar_t& c : fname) c = static_cast<wchar_t>(towlower(c));
+        if (IsLikelyUninstallerExe(fname)) continue;
+        std::wstring full = entry.path().wstring();
+        if (HasValidPeIcon(full)) return full;
+    }
+    return L"";
 }
 
 } // namespace
@@ -482,7 +562,8 @@ UninstallSnapshot CaptureUninstallSnapshot() {
 
 int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                                     const std::wstring& otvdmDir,
-                                    std::vector<std::wstring>* wrappedNamesOut) {
+                                    std::vector<std::wstring>* wrappedNamesOut,
+                                    const std::wstring& isoCopyDir) {
     int wrapped = 0;
     const bool has64 = IsWow64Or64BitOS();
     struct ViewPass {
@@ -549,6 +630,9 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                 if (!cleanupDir.empty()) {
                     WriteRegString(hKey, L"OtvdmCleanupDir", cleanupDir);
                 }
+                if (!isoCopyDir.empty() && IsSafeAppInstallDir(isoCopyDir, otvdmDir)) {
+                    WriteRegString(hKey, L"OtvdmIsoCopyDir", isoCopyDir);
+                }
                 if (WriteRegString(hKey, L"UninstallString", nativeUninst)) {
                     modified = true;
                 }
@@ -565,6 +649,21 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
             if (!quietUninst.empty() && wrappedQuiet != quietUninst) {
                 if (WriteRegString(hKey, L"QuietUninstallString", wrappedQuiet)) {
                     modified = true;
+                }
+            }
+
+            std::wstring dispIcon = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"DisplayIcon", passes[p].flag);
+            if (dispIcon.empty() || !HasValidPeIcon(StripIconPath(dispIcon))) {
+                std::wstring iconTarget = FindAppPeIconExe(cleanupDir);
+                if (iconTarget.empty() && !otvdmDir.empty()) {
+                    std::error_code ec;
+                    std::filesystem::path setupCand = std::filesystem::path(otvdmDir) / otvdm_const::kSetupExeName;
+                    if (std::filesystem::exists(setupCand, ec)) iconTarget = setupCand.wstring();
+                }
+                if (!iconTarget.empty()) {
+                    if (WriteRegString(hKey, L"DisplayIcon", iconTarget + L",0")) {
+                        modified = true;
+                    }
                 }
             }
 
@@ -596,6 +695,7 @@ int RunWrappedAppUninstall(const std::wstring& spec) {
     std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subkey;
     std::wstring origCmd = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", viewFlag);
     std::wstring cleanupDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmCleanupDir", viewFlag);
+    std::wstring isoCopyDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmIsoCopyDir", viewFlag);
     if (origCmd.empty()) {
         return 1;
     }
@@ -634,5 +734,215 @@ int RunWrappedAppUninstall(const std::wstring& spec) {
         std::error_code ec;
         std::filesystem::remove_all(std::filesystem::path(cleanupDir), ec);
     }
+    if (!isoCopyDir.empty() && IsSafeAppInstallDir(isoCopyDir, selfDir)) {
+        std::error_code ec;
+        std::filesystem::remove_all(std::filesystem::path(isoCopyDir), ec);
+    }
     return static_cast<int>(exitCode);
+}
+
+std::vector<InstalledAppEntry> DiscoverUninstallableApps(const std::wstring& otvdmDir) {
+    std::vector<InstalledAppEntry> result;
+    const bool has64 = IsWow64Or64BitOS();
+    const REGSAM flags[2] = {has64 ? KEY_WOW64_32KEY : static_cast<REGSAM>(0), KEY_WOW64_64KEY};
+    const int nPasses = has64 ? 2 : 1;
+    std::set<std::wstring> seenKeys;
+
+    for (int p = 0; p < nPasses; ++p) {
+        std::set<std::wstring> subkeys = EnumerateUninstallKeys(flags[p]);
+        for (const auto& subLower : subkeys) {
+            if (subLower == L"otvdm") continue;
+            std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subLower;
+            HKEY hAppKey = nullptr;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, fullKey.c_str(), 0, KEY_READ | flags[p], &hAppKey) == ERROR_SUCCESS) {
+                DWORD isMsi = ReadRegDword(hAppKey, L"WindowsInstaller", 0);
+                RegCloseKey(hAppKey);
+                if (isMsi == 1) continue;
+            }
+            std::wstring uninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"UninstallString", flags[p]);
+            std::wstring origUninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", flags[p]);
+            bool isManaged = !origUninst.empty() || ContainsNoCase(uninst, L"/uninstall-app=");
+            std::wstring cmdToInspect = origUninst.empty() ? uninst : origUninst;
+            std::wstring exe, args;
+            SplitUninstallCommand(cmdToInspect, exe, args);
+            bool is16 = !exe.empty() && Is16BitNeExecutable(exe);
+
+            if (!isManaged && !is16) continue;
+
+            std::wstring prefix = (flags[p] == KEY_WOW64_64KEY) ? L"64:" : L"32:";
+            std::wstring spec = prefix + subLower;
+            if (!seenKeys.insert(spec).second) continue;
+
+            InstalledAppEntry entry;
+            entry.displayName = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"DisplayName", flags[p]);
+            if (entry.displayName.empty()) entry.displayName = subLower;
+            entry.displayVersion = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"DisplayVersion", flags[p]);
+            entry.installDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmCleanupDir", flags[p]);
+            if (entry.installDir.empty()) {
+                entry.installDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"InstallLocation", flags[p]);
+            }
+            if (entry.installDir.empty() && !exe.empty()) {
+                std::wstring parent = std::filesystem::path(exe).parent_path().wstring();
+                if (IsSafeAppInstallDir(parent, otvdmDir)) entry.installDir = parent;
+            }
+            entry.isoCopyDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmIsoCopyDir", flags[p]);
+            entry.uninstallCmd = cmdToInspect;
+            entry.regSubkey = spec;
+            entry.isOtvdmManaged = isManaged;
+            entry.is16BitUninstaller = is16;
+            result.push_back(std::move(entry));
+        }
+    }
+    return result;
+}
+
+bool PerformAppUninstall(const InstalledAppEntry& entry,
+                         const std::wstring& otvdmDir,
+                         bool deleteLeftoverDirs,
+                         std::wstring& summaryOut,
+                         std::wstring& errorOut) {
+    summaryOut.clear();
+    errorOut.clear();
+
+    std::wstring cmdToRun = entry.uninstallCmd;
+    if (!entry.regSubkey.empty() && entry.isOtvdmManaged) {
+        REGSAM viewFlag = 0;
+        std::wstring subkey = entry.regSubkey;
+        if (entry.regSubkey.rfind(L"64:", 0) == 0) {
+            viewFlag = KEY_WOW64_64KEY;
+            subkey = entry.regSubkey.substr(3);
+        } else if (entry.regSubkey.rfind(L"32:", 0) == 0) {
+            viewFlag = IsWow64Or64BitOS() ? KEY_WOW64_32KEY : 0;
+            subkey = entry.regSubkey.substr(3);
+        }
+        std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subkey;
+        std::wstring orig = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", viewFlag);
+        if (!orig.empty()) cmdToRun = orig;
+    }
+
+    bool ranUninstaller = false;
+    if (!cmdToRun.empty()) {
+        std::wstring exe, args;
+        SplitUninstallCommand(cmdToRun, exe, args);
+        std::wstring launchLine = cmdToRun;
+        std::wstring workDir = entry.installDir;
+        if (workDir.empty() && !exe.empty()) {
+            workDir = std::filesystem::path(exe).parent_path().wstring();
+        }
+        if (!exe.empty() && Is16BitNeExecutable(exe) && !otvdmDir.empty()) {
+            std::filesystem::path host = std::filesystem::path(otvdmDir) / otvdm_const::kExeNoConsole;
+            if (!std::filesystem::exists(host)) host = std::filesystem::path(otvdmDir) / otvdm_const::kExeConsole;
+            if (std::filesystem::exists(host)) {
+                launchLine = L"\"" + host.wstring() + L"\" \"" + exe + L"\"";
+                if (!args.empty()) launchLine += L" " + args;
+            }
+        }
+        std::vector<wchar_t> cmdBuf(launchLine.begin(), launchLine.end());
+        cmdBuf.push_back(L'\0');
+        STARTUPINFOW si = {};
+        si.cb = sizeof(si);
+        PROCESS_INFORMATION pi = {};
+        AllowSetForegroundWindow(ASFW_ANY);
+        if (!CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                            workDir.empty() ? nullptr : workDir.c_str(), &si, &pi)) {
+            errorOut = FormatLocString(IDS_ERR_LAUNCH_UNINST,
+                                       L"Failed to launch uninstaller: %1",
+                                       {FormatWin32Error(GetLastError())});
+            return false;
+        }
+        bool focusedChild = false;
+        for (int i = 0; i < 100 && !focusedChild; ++i) {
+            if (WaitForSingleObject(pi.hProcess, 100) != WAIT_TIMEOUT) {
+                focusedChild = true;
+                break;
+            }
+            struct FindCtx {
+                DWORD pid;
+                HWND found = nullptr;
+            } fctx{pi.dwProcessId, nullptr};
+            EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
+                auto* c = reinterpret_cast<FindCtx*>(lp);
+                if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return TRUE;
+                if (GetWindow(hwnd, GW_OWNER) != nullptr) return TRUE;
+                DWORD wpid = 0;
+                GetWindowThreadProcessId(hwnd, &wpid);
+                if (wpid == c->pid) {
+                    c->found = hwnd;
+                    return FALSE;
+                }
+                return TRUE;
+            }, reinterpret_cast<LPARAM>(&fctx));
+            if (fctx.found) {
+                DWORD fgTid = GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+                DWORD targetTid = GetWindowThreadProcessId(fctx.found, nullptr);
+                DWORD curTid = GetCurrentThreadId();
+                if (fgTid != curTid) AttachThreadInput(curTid, fgTid, TRUE);
+                if (targetTid != curTid) AttachThreadInput(curTid, targetTid, TRUE);
+                SetWindowPos(fctx.found, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                SetForegroundWindow(fctx.found);
+                BringWindowToTop(fctx.found);
+                SetActiveWindow(fctx.found);
+                SetWindowPos(fctx.found, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                if (targetTid != curTid) AttachThreadInput(curTid, targetTid, FALSE);
+                if (fgTid != curTid) AttachThreadInput(curTid, fgTid, FALSE);
+                focusedChild = true;
+            }
+        }
+        WaitForSingleObject(pi.hProcess, INFINITE);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        ranUninstaller = true;
+    }
+
+    int removedDirs = 0;
+    if (deleteLeftoverDirs) {
+        std::error_code ec;
+        if (!entry.installDir.empty() && IsSafeAppInstallDir(entry.installDir, otvdmDir) &&
+            std::filesystem::exists(entry.installDir, ec)) {
+            std::filesystem::remove_all(entry.installDir, ec);
+            if (!ec) ++removedDirs;
+        }
+        if (!entry.isoCopyDir.empty() && IsSafeAppInstallDir(entry.isoCopyDir, otvdmDir) &&
+            std::filesystem::exists(entry.isoCopyDir, ec)) {
+            std::filesystem::remove_all(entry.isoCopyDir, ec);
+            if (!ec) ++removedDirs;
+        }
+    }
+
+    if (!entry.regSubkey.empty()) {
+        REGSAM viewFlag = 0;
+        std::wstring subkey = entry.regSubkey;
+        if (entry.regSubkey.rfind(L"64:", 0) == 0) {
+            viewFlag = KEY_WOW64_64KEY;
+            subkey = entry.regSubkey.substr(3);
+        } else if (entry.regSubkey.rfind(L"32:", 0) == 0) {
+            viewFlag = IsWow64Or64BitOS() ? KEY_WOW64_32KEY : 0;
+            subkey = entry.regSubkey.substr(3);
+        }
+        HKEY hParent = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegUninstallParent,
+                          0, KEY_WRITE | viewFlag, &hParent) == ERROR_SUCCESS) {
+            RegDeleteTreeW(hParent, subkey.c_str());
+            RegCloseKey(hParent);
+        }
+    }
+
+    if (ranUninstaller && removedDirs > 0) {
+        summaryOut = FormatLocString(IDS_UNINST_APP_DONE_DIRS,
+                                     L"%1 - uninstaller completed (removed leftover directories).",
+                                     {entry.displayName});
+    } else if (ranUninstaller) {
+        summaryOut = FormatLocString(IDS_UNINST_APP_DONE,
+                                     L"%1 - uninstaller completed.",
+                                     {entry.displayName});
+    } else if (removedDirs > 0) {
+        summaryOut = FormatLocString(IDS_UNINST_APP_REMOVED_DIRS,
+                                     L"%1 - removed leftover directories.",
+                                     {entry.displayName});
+    } else {
+        summaryOut = FormatLocString(IDS_UNINST_APP_REMOVED,
+                                     L"%1 - removed.",
+                                     {entry.displayName});
+    }
+    return true;
 }

@@ -55,23 +55,6 @@ void LocalizeDialog(HWND hDlg, UINT capId, const wchar_t* capFallback, const Ctr
     }
 }
 
-static std::wstring FormatLocString(UINT id, const wchar_t* fallback, const std::vector<std::wstring>& args) {
-    std::wstring fmt = LoadLocString(id, fallback);
-    if (args.empty()) return fmt;
-    std::vector<DWORD_PTR> ptrs;
-    ptrs.reserve(args.size());
-    for (const auto& a : args) ptrs.push_back(reinterpret_cast<DWORD_PTR>(a.c_str()));
-    LPWSTR buf = nullptr;
-    DWORD len = FormatMessageW(
-        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ARGUMENT_ARRAY,
-        fmt.c_str(), 0, 0, reinterpret_cast<LPWSTR>(&buf), 0,
-        reinterpret_cast<va_list*>(ptrs.data()));
-    if (len == 0 || !buf) return fmt;
-    std::wstring res(buf, len);
-    LocalFree(buf);
-    return res;
-}
-
 std::wstring BrowseFolderDialog(HWND owner, const wchar_t* title) {
     BROWSEINFOW bi = {};
     bi.hwndOwner = owner;
@@ -2287,7 +2270,7 @@ static void RefreshWelcomeStatus(HWND hDlg, WizardContext* ctx) {
     SetDlgItemTextW(hDlg, IDC_STATIC_STATUS, status.c_str());
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ACTION_UNINST), ctx->existing.isInstalled ? TRUE : FALSE);
     if (!ctx->existing.isInstalled && IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_UNINST) == BST_CHECKED) {
-        CheckRadioButton(hDlg, IDC_RAD_ACTION_INSTALL, IDC_RAD_ACTION_UNINST, IDC_RAD_ACTION_INSTALL);
+        CheckRadioButton(hDlg, IDC_RAD_ACTION_INSTALL, IDC_RAD_ACTION_UNINST_APP, IDC_RAD_ACTION_INSTALL);
     }
 }
 
@@ -2296,15 +2279,16 @@ INT_PTR CALLBACK WelcomePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
     switch (msg) {
     case WM_INITDIALOG: {
         static const CtrlLocEntry kWelcomeLoc[] = {
-            {IDC_LBL_WELCOME_STATUS_GRP, IDS_DLG_WELCOME_STATUS_GRP,  L"Current System Status"},
-            {IDC_LBL_WELCOME_ACTION,     IDS_DLG_WELCOME_ACTION,      L"Choose an action:"},
-            {IDC_RAD_ACTION_INSTALL,     IDS_DLG_WELCOME_RAD_INSTALL, L"Install or upgrade OTVDM (with optional apps)"},
-            {IDC_RAD_ACTION_INI,         IDS_DLG_WELCOME_RAD_INI,     L"Modify existing otvdm.ini configuration"},
-            {IDC_RAD_ACTION_UNINST,      IDS_DLG_WELCOME_RAD_UNINST,  L"Uninstall OTVDM"},
-            {IDC_RAD_ACTION_APPS,        IDS_DLG_WELCOME_RAD_APPS,    L"Install and record 16-bit applications"},
+            {IDC_LBL_WELCOME_STATUS_GRP,  IDS_DLG_WELCOME_STATUS_GRP,     L"Current System Status"},
+            {IDC_LBL_WELCOME_ACTION,      IDS_DLG_WELCOME_ACTION,         L"Choose an action:"},
+            {IDC_RAD_ACTION_INSTALL,      IDS_DLG_WELCOME_RAD_INSTALL,    L"Install or upgrade OTVDM (with optional apps)"},
+            {IDC_RAD_ACTION_INI,          IDS_DLG_WELCOME_RAD_INI,        L"Modify existing otvdm.ini configuration"},
+            {IDC_RAD_ACTION_UNINST,       IDS_DLG_WELCOME_RAD_UNINST,     L"Uninstall OTVDM"},
+            {IDC_RAD_ACTION_APPS,         IDS_DLG_WELCOME_RAD_APPS,       L"Install and record 16-bit applications"},
+            {IDC_RAD_ACTION_UNINST_APP,   IDS_DLG_WELCOME_RAD_UNINST_APP, L"Uninstall 16-bit application"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kWelcomeLoc);
-        CheckRadioButton(hDlg, IDC_RAD_ACTION_INSTALL, IDC_RAD_ACTION_UNINST, IDC_RAD_ACTION_INSTALL);
+        CheckRadioButton(hDlg, IDC_RAD_ACTION_INSTALL, IDC_RAD_ACTION_UNINST_APP, IDC_RAD_ACTION_INSTALL);
         RefreshWelcomeStatus(hDlg, ctx);
         return TRUE;
     }
@@ -2319,6 +2303,11 @@ INT_PTR CALLBACK WelcomePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             if (IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_UNINST) == BST_CHECKED) {
                 ctx->action = WizardAction::Uninstall;
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_UNINSTALL);
+                return TRUE;
+            }
+            if (IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_UNINST_APP) == BST_CHECKED) {
+                ctx->action = WizardAction::UninstallApp;
+                SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_UNINSTALL_APP);
                 return TRUE;
             }
             if (IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_INI) == BST_CHECKED) {
@@ -3173,6 +3162,9 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
     case WM_APP_EXEC_DONE: {
         s_execSt.running = false;
         s_execSt.cancelRequested = false;
+        HWND hSheet = GetParent(hDlg);
+        if (IsIconic(hSheet)) ShowWindow(hSheet, SW_RESTORE);
+        SetForegroundWindow(hSheet);
         if (ctx) ctx->existing = DetectExistingInstallation();
         EnableWindow(GetDlgItem(hDlg, IDC_BTN_EXEC_ADD_APP), TRUE);
         EnableWindow(GetDlgItem(hDlg, IDC_BTN_EXEC_LOAD), TRUE);
@@ -3297,6 +3289,235 @@ INT_PTR CALLBACK UninstallPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lP
     return FALSE;
 }
 
+struct UninstallAppPageState {
+    WizardContext* wiz = nullptr;
+    std::vector<InstalledAppEntry> entries;
+};
+
+static std::wstring FindUninstallerCommandInDir(const std::wstring& dir) {
+    if (dir.empty()) return L"";
+    std::error_code ec;
+    fs::path p(dir);
+    if (!fs::is_directory(p, ec)) return L"";
+    fs::path unwise = p / L"unwise.exe";
+    fs::path logFile = p / L"INSTALL.LOG";
+    if (fs::exists(unwise, ec)) {
+        if (fs::exists(logFile, ec)) {
+            return L"\"" + unwise.wstring() + L"\" \"" + logFile.wstring() + L"\"";
+        }
+        return L"\"" + unwise.wstring() + L"\"";
+    }
+    for (const auto& entry : fs::directory_iterator(p, ec)) {
+        if (!entry.is_regular_file(ec)) continue;
+        std::wstring ext = entry.path().extension().wstring();
+        for (wchar_t& c : ext) c = static_cast<wchar_t>(towlower(c));
+        if (ext != L".exe") continue;
+        std::wstring fname = entry.path().filename().wstring();
+        for (wchar_t& c : fname) c = static_cast<wchar_t>(towlower(c));
+        if (fname.rfind(L"uninst", 0) == 0) {
+            return L"\"" + entry.path().wstring() + L"\"";
+        }
+    }
+    return L"";
+}
+
+static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
+    HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+    if (!hList || !st) return;
+    ListView_DeleteAllItems(hList);
+
+    for (size_t i = 0; i < st->entries.size(); ++i) {
+        const auto& e = st->entries[i];
+        LVITEMW item = {};
+        item.mask = LVIF_TEXT;
+        item.iItem = static_cast<int>(i);
+        item.pszText = const_cast<LPWSTR>(e.displayName.c_str());
+        int idx = ListView_InsertItem(hList, &item);
+        if (idx >= 0) {
+            ListView_SetItemText(hList, idx, 1, const_cast<LPWSTR>(e.displayVersion.c_str()));
+            std::wstring loc = !e.installDir.empty() ? e.installDir : e.uninstallCmd;
+            ListView_SetItemText(hList, idx, 2, const_cast<LPWSTR>(loc.c_str()));
+        }
+    }
+
+    if (st->entries.empty()) {
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        LoadLocString(IDS_UNINST_APP_NONE,
+                                      L"No detected 16-bit apps. Use Browse to select an exe or .otvdm file.").c_str());
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), FALSE);
+    } else {
+        ListView_SetItemState(hList, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+        std::wstring cnt = std::to_wstring(st->entries.size());
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        FormatLocString(IDS_UNINST_APP_COUNT,
+                                        L"%1 application(s) detected. Select one to uninstall.", {cnt}).c_str());
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), TRUE);
+    }
+}
+
+static void RefreshUninstallAppList(HWND hDlg, UninstallAppPageState* st) {
+    if (!st || !st->wiz) return;
+    st->wiz->existing = DetectExistingInstallation();
+    st->entries = DiscoverUninstallableApps(st->wiz->existing.installDir);
+    PopulateUninstallAppListView(hDlg, st);
+}
+
+INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* st = reinterpret_cast<UninstallAppPageState*>(GetWindowLongPtrW(hDlg, DWLP_USER));
+    switch (msg) {
+    case WM_INITDIALOG: {
+        auto* ps = reinterpret_cast<PROPSHEETPAGEW*>(lParam);
+        auto* ctx = ps ? reinterpret_cast<WizardContext*>(ps->lParam) : nullptr;
+        st = new UninstallAppPageState();
+        st->wiz = ctx;
+        SetWindowLongPtrW(hDlg, DWLP_USER, reinterpret_cast<LONG_PTR>(st));
+
+        static const CtrlLocEntry kUninstAppLoc[] = {
+            {IDC_LBL_UNINST_APP_LIST,    IDS_DLG_UNINST_APP_LIST,    L"Detected 16-bit / OTVDM-installed applications:"},
+            {IDC_BTN_UNINST_APP_BROWSE,  IDS_DLG_UNINST_APP_BROWSE,  L"Browse Exe / .otvdm..."},
+            {IDC_BTN_UNINST_APP_REFRESH, IDS_DLG_UNINST_APP_REFRESH, L"Refresh"},
+            {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO"},
+            {IDC_BTN_UNINST_APP_NOW,     IDS_DLG_UNINST_APP_NOW,     L"Uninstall Selected"},
+        };
+        LocalizeDialog(hDlg, 0, nullptr, kUninstAppLoc);
+        CheckDlgButton(hDlg, IDC_CHK_UNINST_APP_FILES, BST_CHECKED);
+
+        HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+        if (hList) {
+            ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+            std::wstring colApp = LoadLocString(IDS_COL_APPLICATION, L"Application");
+            std::wstring colVer = LoadLocString(IDS_COL_VERSION, L"Version");
+            std::wstring colLoc = LoadLocString(IDS_COL_LOCATION, L"Location");
+            LVCOLUMNW col = {};
+            col.mask = LVCF_TEXT | LVCF_WIDTH;
+            col.cx = 175;
+            col.pszText = const_cast<LPWSTR>(colApp.c_str());
+            ListView_InsertColumn(hList, 0, &col);
+            col.cx = 75;
+            col.pszText = const_cast<LPWSTR>(colVer.c_str());
+            ListView_InsertColumn(hList, 1, &col);
+            col.cx = 260;
+            col.pszText = const_cast<LPWSTR>(colLoc.c_str());
+            ListView_InsertColumn(hList, 2, &col);
+        }
+        return TRUE;
+    }
+    case WM_DESTROY:
+        if (st) {
+            delete st;
+            SetWindowLongPtrW(hDlg, DWLP_USER, 0);
+        }
+        break;
+    case WM_COMMAND:
+        if (!st) break;
+        if (LOWORD(wParam) == IDC_BTN_UNINST_APP_REFRESH) {
+            RefreshUninstallAppList(hDlg, st);
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDC_BTN_UNINST_APP_BROWSE) {
+            std::wstring title = LoadLocString(IDS_UNINST_APP_BROWSE_TITLE,
+                                               L"Select Uninstaller, App Exe, or .otvdm File");
+            std::wstring chosen = OpenFileDialog(
+                hDlg,
+                L"Executables & Playback Files (*.exe;*.otvdm)\0*.exe;*.otvdm\0All Files (*.*)\0*.*\0",
+                title.c_str());
+            if (chosen.empty()) return TRUE;
+
+            fs::path cp(chosen);
+            std::wstring ext = cp.extension().wstring();
+            for (wchar_t& c : ext) c = static_cast<wchar_t>(towlower(c));
+
+            if (ext == L".otvdm") {
+                OtvdmPlan plan;
+                std::string err;
+                if (!LoadOtvdmPlanFile(chosen, plan, err)) {
+                    MessageBoxW(hDlg, Utf8ToWide(err).c_str(),
+                                LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(), MB_OK | MB_ICONERROR);
+                    return TRUE;
+                }
+                for (const auto& app : plan.applications) {
+                    InstalledAppEntry e;
+                    e.displayName = Utf8ToWide(app.name);
+                    e.installDir = Utf8ToWide(app.targetDir);
+                    e.isoCopyDir = Utf8ToWide(app.isoCopyDir);
+                    e.uninstallCmd = FindUninstallerCommandInDir(e.installDir);
+                    st->entries.push_back(std::move(e));
+                }
+            } else {
+                InstalledAppEntry e;
+                std::wstring dir = cp.parent_path().wstring();
+                std::wstring fname = cp.filename().wstring();
+                std::wstring fnameLow = fname;
+                for (wchar_t& c : fnameLow) c = static_cast<wchar_t>(towlower(c));
+                e.installDir = dir;
+                if (fnameLow.rfind(L"unwise", 0) == 0 || fnameLow.rfind(L"uninst", 0) == 0) {
+                    e.displayName = cp.parent_path().filename().wstring();
+                    if (e.displayName.empty()) e.displayName = fname;
+                    if (fnameLow == L"unwise.exe" && fs::exists(cp.parent_path() / L"INSTALL.LOG")) {
+                        e.uninstallCmd = L"\"" + chosen + L"\" \"" + (cp.parent_path() / L"INSTALL.LOG").wstring() + L"\"";
+                    } else {
+                        e.uninstallCmd = L"\"" + chosen + L"\"";
+                    }
+                } else {
+                    e.displayName = cp.stem().wstring();
+                    e.uninstallCmd = FindUninstallerCommandInDir(dir);
+                }
+                st->entries.push_back(std::move(e));
+            }
+            PopulateUninstallAppListView(hDlg, st);
+            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+            if (hList && !st->entries.empty()) {
+                int last = static_cast<int>(st->entries.size()) - 1;
+                ListView_SetItemState(hList, last, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+                ListView_EnsureVisible(hList, last, FALSE);
+            }
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDC_BTN_UNINST_APP_NOW && st->wiz) {
+            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
+            if (sel < 0 || sel >= static_cast<int>(st->entries.size())) return TRUE;
+
+            bool deleteDirs = (IsDlgButtonChecked(hDlg, IDC_CHK_UNINST_APP_FILES) == BST_CHECKED);
+            std::wstring summary, err;
+            HWND hSheet = GetParent(hDlg);
+            bool ok = PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err);
+            SetForegroundWindow(hSheet);
+            if (ok) {
+                MessageBoxW(hDlg, summary.c_str(),
+                            LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall").c_str(), MB_OK | MB_ICONINFORMATION);
+                RefreshUninstallAppList(hDlg, st);
+            } else {
+                MessageBoxW(hDlg, err.c_str(),
+                            LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(), MB_OK | MB_ICONERROR);
+            }
+            return TRUE;
+        }
+        break;
+    case WM_NOTIFY: {
+        auto* nm = reinterpret_cast<NMHDR*>(lParam);
+        if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_ITEMCHANGED) {
+            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
+            EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), sel >= 0 ? TRUE : FALSE);
+            return TRUE;
+        }
+        if (nm->code == PSN_SETACTIVE && st) {
+            RefreshUninstallAppList(hDlg, st);
+            ApplyUniformWizardButtons(hDlg, PSWIZB_BACK | PSWIZB_FINISH,
+                                      LoadLocString(IDS_BTN_FINISHED, L"Finished"));
+            return TRUE;
+        }
+        if (nm->code == PSN_WIZBACK) {
+            SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_WELCOME);
+            return TRUE;
+        }
+        break;
+    }
+    }
+    return FALSE;
+}
+
 } // namespace
 
 int RunInstallerWizard(HINSTANCE hInstance, WizardContext& ctx) {
@@ -3312,12 +3533,13 @@ int RunInstallerWizard(HINSTANCE hInstance, WizardContext& ctx) {
         {IDD_PAGE_INI_EDITOR, IniEditorPageProc, IDS_WIZARD_INI_TITLE, IDS_WIZARD_INI_SUB},
         {IDD_PAGE_EXECUTE, ExecutePageProc, IDS_WIZARD_EXEC_TITLE, IDS_WIZARD_EXEC_SUB},
         {IDD_PAGE_UNINSTALL, UninstallPageProc, IDS_WIZARD_UNINST_TITLE, IDS_WIZARD_UNINST_SUB},
+        {IDD_PAGE_UNINSTALL_APP, UninstallAppPageProc, IDS_WIZARD_UNINST_APP_TITLE, IDS_WIZARD_UNINST_APP_SUB},
     };
 
-    std::wstring titles[5];
-    std::wstring subs[5];
-    PROPSHEETPAGEW pages[5] = {};
-    for (int i = 0; i < 5; ++i) {
+    std::wstring titles[6];
+    std::wstring subs[6];
+    PROPSHEETPAGEW pages[6] = {};
+    for (int i = 0; i < 6; ++i) {
         titles[i] = (defs[i].dlgId == IDD_PAGE_EXECUTE)
                         ? LoadLocString(IDS_WIZARD_INSTALL_PAGE_TITLE, L"Install")
                         : LoadLocString(defs[i].titleId, L"OTVDM Setup");
@@ -3339,7 +3561,7 @@ int RunInstallerWizard(HINSTANCE hInstance, WizardContext& ctx) {
     psh.hInstance = hInstance;
     psh.pszIcon = MAKEINTRESOURCEW(IDI_APP_ICON);
     psh.pszCaption = appTitle.c_str();
-    psh.nPages = 5;
+    psh.nPages = 6;
     psh.nStartPage = (ctx.action == WizardAction::Playback) ? 3 : 0;
     psh.ppsp = pages;
 

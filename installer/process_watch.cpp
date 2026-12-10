@@ -88,6 +88,7 @@ bool WatchedJob::Launch(const std::wstring& exePath,
     PROCESS_INFORMATION pi = {};
 
     const wchar_t* workDirPtr = workingDir.empty() ? nullptr : workingDir.c_str();
+    AllowSetForegroundWindow(ASFW_ANY);
     if (!CreateProcessW(nullptr, mutableCmd.data(), nullptr, nullptr, FALSE,
                         CREATE_SUSPENDED, nullptr, workDirPtr, &si, &pi)) {
         CloseHandles();
@@ -113,6 +114,50 @@ bool WatchedJob::Launch(const std::wstring& exePath,
     ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
+
+    stopFocus_.store(false);
+    focusThread_ = std::thread([this]() {
+        for (int i = 0; i < 100 && !stopFocus_.load(); ++i) {
+            std::set<DWORD> pids;
+            {
+                std::lock_guard<std::mutex> lock(mu_);
+                if (allExited_) break;
+                pids = activePids_;
+            }
+            struct FindCtx {
+                const std::set<DWORD>* pids;
+                HWND found = nullptr;
+            } ctx{&pids, nullptr};
+            EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
+                auto* c = reinterpret_cast<FindCtx*>(lp);
+                if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return TRUE;
+                if (GetWindow(hwnd, GW_OWNER) != nullptr) return TRUE;
+                DWORD wpid = 0;
+                GetWindowThreadProcessId(hwnd, &wpid);
+                if (c->pids->count(wpid) != 0) {
+                    c->found = hwnd;
+                    return FALSE;
+                }
+                return TRUE;
+            }, reinterpret_cast<LPARAM>(&ctx));
+            if (ctx.found) {
+                DWORD fgTid = GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+                DWORD targetTid = GetWindowThreadProcessId(ctx.found, nullptr);
+                DWORD curTid = GetCurrentThreadId();
+                if (fgTid != curTid) AttachThreadInput(curTid, fgTid, TRUE);
+                if (targetTid != curTid) AttachThreadInput(curTid, targetTid, TRUE);
+                SetWindowPos(ctx.found, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                SetForegroundWindow(ctx.found);
+                BringWindowToTop(ctx.found);
+                SetActiveWindow(ctx.found);
+                SetWindowPos(ctx.found, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                if (targetTid != curTid) AttachThreadInput(curTid, targetTid, FALSE);
+                if (fgTid != curTid) AttachThreadInput(curTid, fgTid, FALSE);
+                break;
+            }
+            Sleep(100);
+        }
+    });
     return true;
 }
 
@@ -178,6 +223,10 @@ bool WatchedJob::IsRunning() const {
 }
 
 void WatchedJob::CloseHandles() {
+    stopFocus_.store(true);
+    if (focusThread_.joinable()) {
+        focusThread_.join();
+    }
     if (hIocp_) {
         PostQueuedCompletionStatus(hIocp_, 0, 0, nullptr);
     }

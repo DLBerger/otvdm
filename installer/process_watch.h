@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <atomic>
 #include <mutex>
 #include <set>
 #include <string>
@@ -46,6 +47,8 @@ private:
     HANDLE hIocp_ = nullptr;
     HANDLE hAllExitedEvent_ = nullptr;
     std::thread monitorThread_;
+    std::thread focusThread_;
+    std::atomic<bool> stopFocus_{false};
 
     mutable std::mutex mu_;
     std::set<DWORD> activePids_;

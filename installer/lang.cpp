@@ -83,3 +83,20 @@ std::wstring LoadLocString(UINT id, const wchar_t* fallback) {
     }
     return fallback ? std::wstring(fallback) : L"";
 }
+
+std::wstring FormatLocString(UINT id, const wchar_t* fallback, const std::vector<std::wstring>& args) {
+    std::wstring fmt = LoadLocString(id, fallback);
+    if (args.empty()) return fmt;
+    std::vector<DWORD_PTR> ptrs;
+    ptrs.reserve(args.size());
+    for (const auto& a : args) ptrs.push_back(reinterpret_cast<DWORD_PTR>(a.c_str()));
+    LPWSTR buf = nullptr;
+    DWORD len = FormatMessageW(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ARGUMENT_ARRAY,
+        fmt.c_str(), 0, 0, reinterpret_cast<LPWSTR>(&buf), 0,
+        reinterpret_cast<va_list*>(ptrs.data()));
+    if (len == 0 || !buf) return fmt;
+    std::wstring res(buf, len);
+    LocalFree(buf);
+    return res;
+}

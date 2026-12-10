@@ -14,6 +14,7 @@
 #define IDD_PAGE_APPS           304
 #define IDD_PAGE_EXECUTE        305
 #define IDD_PAGE_UNINSTALL      306
+#define IDD_PAGE_UNINSTALL_APP  307
 
 // Modal Dialogs
 #define IDD_INI_EDITOR_MODAL    310
@@ -33,6 +34,7 @@
 #define IDC_EDIT_PLAY_FILE      1007
 #define IDC_BTN_BROWSE_PLAY     1008
 #define IDC_CHK_EDIT_PLAY       1009
+#define IDC_RAD_ACTION_UNINST_APP 1010
 
 // Install Options Page Controls
 #define IDC_EDIT_DIR            1020
@@ -132,6 +134,14 @@
 #define IDC_STATIC_ISO_DRIVE    1155
 #define IDC_COMBO_ISO_DRIVE     1156
 
+// Uninstall 16-bit App Page Controls
+#define IDC_LIST_UNINST_APPS       1160
+#define IDC_BTN_UNINST_APP_BROWSE  1161
+#define IDC_BTN_UNINST_APP_REFRESH 1162
+#define IDC_CHK_UNINST_APP_FILES   1163
+#define IDC_BTN_UNINST_APP_NOW     1164
+#define IDC_STATIC_UNINST_APP_INFO 1165
+
 // Static Label / Groupbox IDs for Localization
 #define IDC_LBL_WELCOME_STATUS_GRP 1200
 #define IDC_LBL_WELCOME_ACTION     1201
@@ -147,3 +157,4 @@
 #define IDC_LBL_APP_EXE            1211
 #define IDC_LBL_APP_ARGS           1212
 #define IDC_LBL_APP_TARGET         1213
+#define IDC_LBL_UNINST_APP_LIST    1214

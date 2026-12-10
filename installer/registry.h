@@ -44,7 +44,8 @@ UninstallSnapshot CaptureUninstallSnapshot();
 // system roots).
 int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                                     const std::wstring& otvdmDir = L"",
-                                    std::vector<std::wstring>* wrappedNamesOut = nullptr);
+                                    std::vector<std::wstring>* wrappedNamesOut = nullptr,
+                                    const std::wstring& isoCopyDir = L"");
 
 // Helpers exposed for unit testing command splitting and elevation wrapping.
 void SplitUninstallCommand(const std::wstring& cmd, std::wstring& outExe, std::wstring& outArgs);
@@ -55,3 +56,28 @@ std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
 // Executes an elevated app uninstall recorded by WrapNewUninstallStringsElevated
 // (argument format: "32:<subkey>" or "64:<subkey>").
 int RunWrappedAppUninstall(const std::wstring& spec);
+
+// Represents an uninstallable 16-bit or OTVDM-managed application discovered
+// from the Windows Uninstall registry or browsed manually by the user.
+struct InstalledAppEntry {
+    std::wstring displayName;
+    std::wstring displayVersion;
+    std::wstring installDir;
+    std::wstring isoCopyDir;
+    std::wstring uninstallCmd;
+    std::wstring regSubkey; // e.g. "32:<subkey>" or "64:<subkey>", empty if browsed
+    bool isOtvdmManaged = false;
+    bool is16BitUninstaller = false;
+};
+
+// Scans HKLM\...\Uninstall (32-bit and 64-bit views) for OTVDM-managed entries
+// and entries whose UninstallString targets a 16-bit NE executable.
+std::vector<InstalledAppEntry> DiscoverUninstallableApps(const std::wstring& otvdmDir = L"");
+
+// Runs the application's uninstaller (directly or via OTVDM) and optionally
+// cleans up leftover installDir / isoCopyDir and stale Uninstall registry key.
+bool PerformAppUninstall(const InstalledAppEntry& entry,
+                         const std::wstring& otvdmDir,
+                         bool deleteLeftoverDirs,
+                         std::wstring& summaryOut,
+                         std::wstring& errorOut);

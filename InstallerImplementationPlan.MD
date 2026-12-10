@@ -34,7 +34,7 @@ The upgraded `otvdm-setup.exe` will support:
 Currently implemented in `d:\GitHub\otvdm\installer\`:
 * `CMakeLists.txt` — builds `otvdm-setup.exe` (statically linked CRT, UAC `requireAdministrator`, embedded `otvdm-v<ver>.zip` `RCDATA` payload) and `otvdm-ini-merge-test.exe`.
 * `ini_merge.h` / `ini_merge.cpp` — comment-preserving smart merger for `otvdm.ini`.
-* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views and manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, and `Uninstall\OTVDM`.
+* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views, manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, `Uninstall\OTVDM`, `DisplayIcon` repair (using `otvdm-setup.exe,0` fallback), and 16-bit app uninstall discovery/execution.
 * `main.cpp` / `installer.rc` / `resource.h` / `installer.manifest` — current single-dialog GUI + CLI (`/install`, `/uninstall`, `/silent`, `/dir=`, etc.).
 
 ---
@@ -81,6 +81,7 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
      * **Modify Existing `otvdm.ini`** (jumps straight to Page 3, or Page 4 if also adding apps)
      * **Install / Record Applications Only** (uses existing `otvdm` installation, jumps to Page 4)
      * **Uninstall OTVDM** (jumps to Page 6)
+     * **Uninstall 16-bit Application** (jumps to `IDD_PAGE_UNINSTALL_APP`, discovers OTVDM-managed and 16-bit NE Uninstall entries or browses `.exe`/`.otvdm`)
      * **Load & Run Playback File (`.otvdm`)** (file picker -> jumps to Page 5 in playback mode)
 
 2. **Page 2 — OTVDM Install / Upgrade Options (`IDD_PAGE_INSTALL_OPTS`)**
@@ -190,7 +191,7 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
      * `SetCheck`: sends `BM_SETCHECK` / `BM_CLICK` if current state differs.
      * `ClickButton`: brings window to foreground and sends `BM_CLICK` (with `SendInput` click at control center for non-`Button` controls, or `IUIAutomation` fallback).
      * `ClickRelative` / `SendKeys`: translates percentage coordinates against current window rect and dispatches via `SendInput` (only used when neither child `HWND` nor UIA element exists).
-* Uses `ScopedAppIniLaunch` (`-ini=` + `OTVDM_INI`) before launching each installer when `perAppIniOverrides` (or `is32BitWith16BitInstaller` → `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%`, `EnableRegistryRedirection=0`) is configured, polls `WaitForAllExit` for cancellation (terminating and unwinding partial folders/ISOs on Cancel), unmounts/cleans up any mounted or temporary 2048-byte ISO, wraps any new `HKLM\...\Uninstall` entries via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with PowerShell fallback) for Windows 11 Installed Apps & Control Panel elevation + install-folder cleanup, and writes the per-app `otvdm.ini` via `WritePerAppOtvdmIni()` (requiring OTVDM to already be installed or installed as part of the plan).
+* Uses `ScopedAppIniLaunch` (`-ini=` + `OTVDM_INI`) before launching each installer when `perAppIniOverrides` (or `is32BitWith16BitInstaller` → `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%`, `EnableRegistryRedirection=0`) is configured, polls `WaitForAllExit` for cancellation (terminating and unwinding partial folders/ISOs on Cancel), unmounts/cleans up any mounted or temporary 2048-byte ISO, repairs missing/16-bit `DisplayIcon` and wraps any new `HKLM\...\Uninstall` entries via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with PowerShell fallback) for Windows 11 Installed Apps & Control Panel elevation + install/ISO-folder cleanup, and writes the per-app `otvdm.ini` via `WritePerAppOtvdmIni()` (requiring OTVDM to already be installed or installed as part of the plan).
 
 ---
 
