@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_HEBREW, SUBLANG_HEBREW_ISRAEL
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - הוסר."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - תיקיות שנותרו הוסרו."
     IDS_ERR_LAUNCH_UNINST         "הפעלת מסיר ההתקנה נכשלה: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "הפעל מחדש את סייר Windows"
-    IDS_PROMPT_RESTART_EXP_MSG    "יש להפעיל מחדש את סייר Windows כדי לטעון את שכבת הסמל של 16 סיביות.\n\nלהפעיל מחדש את סייר Windows כעת?"
+    IDS_EXEC_DONE                 "כל השלבים שנבחרו הושלמו."
+    IDS_EXEC_DONE_RESTART_EXP     "כל השלבים שנבחרו הושלמו.
+
+הפעל מחדש את סייר Windows (או צא והיכנס מחדש) כדי לטעון את שכבת הסמל של 16 סיביות."
 END
 

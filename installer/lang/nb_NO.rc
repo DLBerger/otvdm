@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_NORWEGIAN, SUBLANG_NORWEGIAN_BOKMAL
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - fjernet."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - gjenværende mapper fjernet."
     IDS_ERR_LAUNCH_UNINST         "Kunne ikke starte avinstalleringsprogrammet: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Start Windows Utforsker på nytt"
-    IDS_PROMPT_RESTART_EXP_MSG    "Windows Utforsker må startes på nytt for å laste 16-bits ikonoverlegget.\n\nStart Windows Utforsker på nytt nå?"
+    IDS_EXEC_DONE                 "Alle valgte trinn er fullført."
+    IDS_EXEC_DONE_RESTART_EXP     "Alle valgte trinn er fullført.
+
+Start Windows Utforsker på nytt (eller logg av og på igjen) for å laste 16-bits ikonoverlegget."
 END
 

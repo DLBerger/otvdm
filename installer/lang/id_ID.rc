@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_INDONESIAN, SUBLANG_INDONESIAN_INDONESIA
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - dihapus."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - direktori sisa dihapus."
     IDS_ERR_LAUNCH_UNINST         "Gagal menjalankan pencopot: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Mulai Ulang Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "Windows Explorer harus dimulai ulang untuk memuat hamparan ikon 16-bit.\n\nMulai ulang Windows Explorer sekarang?"
+    IDS_EXEC_DONE                 "Semua langkah yang dipilih selesai."
+    IDS_EXEC_DONE_RESTART_EXP     "Semua langkah yang dipilih selesai.
+
+Mulai ulang Windows Explorer (atau keluar lalu masuk kembali) untuk memuat overlay ikon 16-bit."
 END
 

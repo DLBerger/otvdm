@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_DUTCH, SUBLANG_DUTCH
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - verwijderd."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - achtergebleven mappen verwijderd."
     IDS_ERR_LAUNCH_UNINST         "Kan verwijderprogramma niet starten: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Windows Verkenner opnieuw opstarten"
-    IDS_PROMPT_RESTART_EXP_MSG    "Windows Verkenner moet opnieuw worden opgestart om de 16-bits pictogramoverlay te laden.\n\nNu opnieuw opstarten?"
+    IDS_EXEC_DONE                 "Alle geselecteerde stappen zijn voltooid."
+    IDS_EXEC_DONE_RESTART_EXP     "Alle geselecteerde stappen zijn voltooid.
+
+Start Windows Verkenner opnieuw (of meld u af en weer aan) om de 16-bits pictogramoverlay te laden."
 END
 

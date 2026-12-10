@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_LITHUANIAN, SUBLANG_LITHUANIAN
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - pašalinta."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - likę aplankai pašalinti."
     IDS_ERR_LAUNCH_UNINST         "Nepavyko paleisti šalinimo programos: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Iš naujo paleisti Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "Norint įkelti 16 bitų piktogramos ženkliuką, reikia iš naujo paleisti Windows Explorer.\n\nPaleisti iš naujo dabar?"
+    IDS_EXEC_DONE                 "Visi pasirinkti veiksmai atlikti."
+    IDS_EXEC_DONE_RESTART_EXP     "Visi pasirinkti veiksmai atlikti.
+
+Norėdami įkelti 16 bitų piktogramos perdangą, paleiskite „Windows Explorer“ iš naujo (arba atsijunkite ir vėl prisijunkite)."
 END
 

@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_VIETNAMESE, SUBLANG_VIETNAMESE_VIETNAM
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - đã xóa."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - đã xóa thư mục còn lại."
     IDS_ERR_LAUNCH_UNINST         "Không thể khởi chạy trình gỡ cài đặt: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Khởi động lại Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "Cần khởi động lại Windows Explorer để tải lớp phủ biểu tượng 16-bit.\n\nKhởi động lại ngay bây giờ?"
+    IDS_EXEC_DONE                 "Tất cả các bước đã chọn đã hoàn tất."
+    IDS_EXEC_DONE_RESTART_EXP     "Tất cả các bước đã chọn đã hoàn tất.
+
+Hãy khởi động lại Windows Explorer (hoặc đăng xuất rồi đăng nhập lại) để tải lớp phủ biểu tượng 16-bit."
 END
 

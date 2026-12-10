@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_SWEDISH, SUBLANG_SWEDISH
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - borttaget."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - kvarvarande mappar borttagna."
     IDS_ERR_LAUNCH_UNINST         "Det gick inte att starta avinstallationsprogrammet: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Starta om Utforskaren"
-    IDS_PROMPT_RESTART_EXP_MSG    "Utforskaren måste startas om för att ladda 16-bitars ikonöverlägget.\n\nStarta om Utforskaren nu?"
+    IDS_EXEC_DONE                 "Alla valda steg har slutförts."
+    IDS_EXEC_DONE_RESTART_EXP     "Alla valda steg har slutförts.
+
+Starta om Utforskaren (eller logga ut och in igen) för att ladda 16-bitars ikonöverlägget."
 END
 

@@ -161,8 +161,8 @@
 #define IDS_UNINST_APP_REMOVED      2241
 #define IDS_UNINST_APP_REMOVED_DIRS 2242
 #define IDS_ERR_LAUNCH_UNINST       2243
-#define IDS_PROMPT_RESTART_EXP_TITLE 2244
-#define IDS_PROMPT_RESTART_EXP_MSG   2245
+#define IDS_EXEC_DONE               2244
+#define IDS_EXEC_DONE_RESTART_EXP   2245
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_DANISH, SUBLANG_DANISH_DENMARK
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - fjernet."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - resterende mapper fjernet."
     IDS_ERR_LAUNCH_UNINST         "Kunne ikke starte afinstallationsprogrammet: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Genstart Windows Stifinder"
-    IDS_PROMPT_RESTART_EXP_MSG    "Windows Stifinder skal genstartes for at indlæse 16-bit ikonoverlægget.\n\nGenstart Windows Stifinder nu?"
+    IDS_EXEC_DONE                 "Alle valgte trin er fuldført."
+    IDS_EXEC_DONE_RESTART_EXP     "Alle valgte trin er fuldført.
+
+Genstart Windows Stifinder (eller log ud og ind igen) for at indlæse 16-bit ikonoverlægget."
 END
 

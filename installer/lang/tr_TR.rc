@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_TURKISH, SUBLANG_TURKISH_TURKEY
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - kaldırıldı."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - kalan klasörler silindi."
     IDS_ERR_LAUNCH_UNINST         "Kaldırıcı başlatılamadı: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Windows Gezgini'ni Yeniden Başlat"
-    IDS_PROMPT_RESTART_EXP_MSG    "16 bit simge kaplamasını yüklemek için Windows Gezgini yeniden başlatılmalıdır.\n\nŞimdi yeniden başlatılsın mı?"
+    IDS_EXEC_DONE                 "Seçilen tüm adımlar tamamlandı."
+    IDS_EXEC_DONE_RESTART_EXP     "Seçilen tüm adımlar tamamlandı.
+
+16 bit simge kaplamasını yüklemek için Windows Gezgini'ni yeniden başlatın (veya oturumu kapatıp yeniden açın)."
 END
 

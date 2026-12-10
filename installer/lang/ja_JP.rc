@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_JAPANESE, SUBLANG_JAPANESE_JAPAN
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - 削除しました。"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - 残存ディレクトリを削除しました。"
     IDS_ERR_LAUNCH_UNINST         "アンインストーラーを起動できませんでした: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Windows エクスプローラーの再起動"
-    IDS_PROMPT_RESTART_EXP_MSG    "16ビット アイコン オーバーレイを読み込むには、Windows エクスプローラーを再起動する必要があります。\n\n今すぐ再起動しますか？"
+    IDS_EXEC_DONE                 "選択したすべての手順が完了しました。"
+    IDS_EXEC_DONE_RESTART_EXP     "選択したすべての手順が完了しました。
+
+16ビットアイコンオーバーレイを読み込むには、エクスプローラーを再起動する（またはサインアウトしてサインインし直す）必要があります。"
 END
 

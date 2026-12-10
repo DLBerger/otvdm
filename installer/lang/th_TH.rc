@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_THAI, SUBLANG_THAI_THAILAND
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - ลบแล้ว"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - ลบโฟลเดอร์ที่เหลืออยู่แล้ว"
     IDS_ERR_LAUNCH_UNINST         "ไม่สามารถเปิดใช้ตัวถอนการติดตั้งได้: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "รีสตาร์ท Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "ต้องรีสตาร์ท Windows Explorer เพื่อโหลดป้ายไอคอน 16 บิต\n\nรีสตาร์ท Windows Explorer ตอนนี้หรือไม่?"
+    IDS_EXEC_DONE                 "ดำเนินการขั้นตอนที่เลือกทั้งหมดเสร็จสิ้นแล้ว"
+    IDS_EXEC_DONE_RESTART_EXP     "ดำเนินการขั้นตอนที่เลือกทั้งหมดเสร็จสิ้นแล้ว
+
+รีสตาร์ท Windows Explorer (หรือลงชื่อออกแล้วเข้าสู่ระบบใหม่) เพื่อโหลดป้ายไอคอน 16 บิต"
 END
 

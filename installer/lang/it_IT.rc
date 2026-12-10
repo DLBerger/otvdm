@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - rimosso."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - cartelle residue rimosse."
     IDS_ERR_LAUNCH_UNINST         "Impossibile avviare il programma di disinstallazione: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Riavvia Esplora risorse"
-    IDS_PROMPT_RESTART_EXP_MSG    "È necessario riavviare Esplora risorse per caricare il badge dell'icona a 16 bit.\n\nRiavviare Esplora risorse ora?"
+    IDS_EXEC_DONE                 "Tutti i passaggi selezionati sono stati completati."
+    IDS_EXEC_DONE_RESTART_EXP     "Tutti i passaggi selezionati sono stati completati.
+
+Riavvia Esplora file (o disconnettiti e accedi di nuovo) per caricare la sovrapposizione dell'icona a 16 bit."
 END
 

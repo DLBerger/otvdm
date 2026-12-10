@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_HUNGARIAN, SUBLANG_HUNGARIAN_HUNGARY
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - eltávolítva."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - visszamaradt mappák törölve."
     IDS_ERR_LAUNCH_UNINST         "Az eltávolító indítása sikertelen: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "A Windows Intéző újraindítása"
-    IDS_PROMPT_RESTART_EXP_MSG    "A 16 bites ikonjelvény betöltéséhez újra kell indítani a Windows Intézőt.\n\nÚjraindítja most a Windows Intézőt?"
+    IDS_EXEC_DONE                 "Minden kijelölt lépés befejeződött."
+    IDS_EXEC_DONE_RESTART_EXP     "Minden kijelölt lépés befejeződött.
+
+A 16 bites ikonfedvény betöltéséhez indítsa újra a Windows Intézőt (vagy jelentkezzen ki és vissza)."
 END
 

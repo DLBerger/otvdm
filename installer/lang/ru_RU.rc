@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_RUSSIAN, SUBLANG_RUSSIAN_RUSSIA
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - удалено."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - оставшиеся каталоги удалены."
     IDS_ERR_LAUNCH_UNINST         "Не удалось запустить деинсталлятор: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Перезапустить Проводник Windows"
-    IDS_PROMPT_RESTART_EXP_MSG    "Для загрузки 16-битного значка наложения необходимо перезапустить Проводник Windows.\n\nПерезапустить Проводник сейчас?"
+    IDS_EXEC_DONE                 "Все выбранные шаги выполнены."
+    IDS_EXEC_DONE_RESTART_EXP     "Все выбранные шаги выполнены.
+
+Перезапустите Проводник Windows (или выйдите и снова войдите в систему), чтобы загрузить 16-битный значок наложения."
 END
 

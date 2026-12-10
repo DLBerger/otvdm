@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_ESTONIAN, SUBLANG_ESTONIAN_ESTONIA
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - eemaldatud."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - jääkkaustad eemaldatud."
     IDS_ERR_LAUNCH_UNINST         "Desinstalleri käivitamine ebaõnnestus: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Taaskäivita Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "16-bitise ikoonikatte laadimiseks tuleb Windows Explorer taaskäivitada.\n\nKas taaskäivitada Windows Explorer kohe?"
+    IDS_EXEC_DONE                 "Kõik valitud toimingud on lõpetatud."
+    IDS_EXEC_DONE_RESTART_EXP     "Kõik valitud toimingud on lõpetatud.
+
+16-bitise ikoonikatte laadimiseks taaskäivitage Windows Explorer (või logige välja ja uuesti sisse)."
 END
 

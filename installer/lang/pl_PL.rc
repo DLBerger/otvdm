@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_POLISH, SUBLANG_POLISH_POLAND
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - usunięto."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - usunięto pozostałe katalogi."
     IDS_ERR_LAUNCH_UNINST         "Nie udało się uruchomić dezinstalatora: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Uruchom ponownie Eksplorator Windows"
-    IDS_PROMPT_RESTART_EXP_MSG    "Eksplorator Windows musi zostać uruchomiony ponownie, aby załadować 16-bitową nakładkę ikony.\n\nUruchomić ponownie teraz?"
+    IDS_EXEC_DONE                 "Wszystkie wybrane kroki zostały ukończone."
+    IDS_EXEC_DONE_RESTART_EXP     "Wszystkie wybrane kroki zostały ukończone.
+
+Uruchom ponownie Eksplorator Windows (lub wyloguj się i zaloguj ponownie), aby załadować 16-bitową nakładkę ikony."
 END
 

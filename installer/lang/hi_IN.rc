@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_HINDI, SUBLANG_HINDI_INDIA
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - हटाया गया।"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - बचे हुए फ़ोल्डर हटा दिए गए।"
     IDS_ERR_LAUNCH_UNINST         "अनइंस्टॉलर लॉन्च करने में विफल: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Windows Explorer पुनरारंभ करें"
-    IDS_PROMPT_RESTART_EXP_MSG    "16-बिट आइकन ओवरले लोड करने के लिए Windows Explorer को पुनरारंभ करना आवश्यक है।\n\nक्या अभी Windows Explorer पुनरारंभ करें?"
+    IDS_EXEC_DONE                 "सभी चयनित चरण पूरे हो गए।"
+    IDS_EXEC_DONE_RESTART_EXP     "सभी चयनित चरण पूरे हो गए।
+
+16-बिट आइकन ओवरले लोड करने के लिए Windows Explorer को पुनरारंभ करें (या साइन आउट करके पुनः साइन इन करें)।"
 END
 

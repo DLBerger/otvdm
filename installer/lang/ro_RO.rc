@@ -1,4 +1,4 @@
-#pragma code_page(65001)
+﻿#pragma code_page(65001)
 
 LANGUAGE LANG_ROMANIAN, SUBLANG_ROMANIAN_ROMANIA
 
@@ -248,7 +248,9 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - eliminat."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - directoarele rămase eliminate."
     IDS_ERR_LAUNCH_UNINST         "Nu s-a putut lansa programul de dezinstalare: %1"
-    IDS_PROMPT_RESTART_EXP_TITLE  "Repornire Windows Explorer"
-    IDS_PROMPT_RESTART_EXP_MSG    "Windows Explorer trebuie repornit pentru a încărca suprapunerea de pictogramă pe 16 biți.\n\nReporniți Windows Explorer acum?"
+    IDS_EXEC_DONE                 "Toți pașii selectați au fost finalizați."
+    IDS_EXEC_DONE_RESTART_EXP     "Toți pașii selectați au fost finalizați.
+
+Reporniți Windows Explorer (sau deconectați-vă și conectați-vă din nou) pentru a încărca suprapunerea de pictogramă pe 16 biți."
 END
 
