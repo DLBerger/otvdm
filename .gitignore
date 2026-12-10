@@ -196,3 +196,5 @@ ModelManifest.xml
 *16.asm
 *.i
 *.iso
+ole2/ifs.h.*
+ole2/widl.*

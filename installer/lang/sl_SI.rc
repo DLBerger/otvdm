@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_SLOVENIAN, SUBLANG_SLOVENIAN_SLOVENIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Namestitev OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Dobrodošli v namestitvi OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Namestite, nadgradite, nastavite otvdm.ini ali posnemite 16-bitne aplikacije."
+
+    IDS_WIZARD_INSTALL_TITLE    "Možnosti namestitve OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Izberite ciljno mapo in nastavitve integracije z Windows."
+
+    IDS_WIZARD_INI_TITLE        "Prilagodi otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurirajte globalne možnosti izvajanja OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Aplikacije in snemalnik"
+
+    IDS_WIZARD_APPS_SUB         "Dodajte 16-bitne aplikacije, priklopite ali kopirajte ISO ter snemajte."
+
+    IDS_WIZARD_EXEC_TITLE       "Shrani in zaženi"
+
+    IDS_WIZARD_EXEC_SUB         "Shranite datoteko .otvdm ali zaženite namestitev zdaj."
+
+    IDS_WIZARD_UNINST_TITLE     "Odstrani OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Odstranite integracijo OTVDM v Windows in izbirne datoteke."
+
+    IDS_STATUS_INSTALLED        "Nameščeno"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM trenutno ni nameščen v tem sistemu."
+
+    IDS_READY                   "Pripravljeno."
+
+    IDS_INSTALL_COMPLETE        "Namestitev končana."
+
+    IDS_UNINSTALL_COMPLETE      "Odstranitev končana."
+
+    IDS_RECORDING_ACTIVE        "Snemanje poteka..."
+
+    IDS_RECORDING_PAUSED        "Snemanje je začasno ustavljeno."
+
+    IDS_BTN_INSTALL             "Namesti"
+
+    IDS_BTN_FINISHED            "Končano"
+
+    IDS_BTN_OK                  "V redu"
+
+    IDS_BTN_CANCEL              "Prekliči"
+
+    IDS_BTN_BROWSE              "Prebrskaj..."
+
+    IDS_BTN_ADD                 "Dodaj..."
+
+    IDS_BTN_EDIT                "Uredi..."
+
+    IDS_BTN_REMOVE              "Odstrani"
+
+    IDS_BTN_MOVE_UP             "Premakni gor"
+
+    IDS_BTN_MOVE_DOWN           "Premakni dol"
+
+    IDS_BTN_SAVE                "Shrani"
+
+    IDS_STATUS_DETECTING        "Zaznavanje..."
+    IDS_BTN_NEXT                "Naprej"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Trenutno stanje sistema"
+
+    IDS_DLG_WELCOME_ACTION      "Izberite dejanje:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Namesti ali nadgradi OTVDM (z izbirnimi aplikacijami)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Spremeni obstoječo konfiguracijo otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Odstrani OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Namesti in posnemi 16-bitne aplikacije"
+
+    IDS_DLG_INSTALL_DIR         "Ciljna mapa OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Možnosti integracije && nadgradnje"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Skrij okno konzole (uporabi otvdmw.exe, priporočeno)"
+
+    IDS_DLG_CHK_MERGE_INI       "Pametno združi obstoječe nastavitve otvdm.ini (shrani otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Ohrani obstoječe datoteke mape WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Ustvari bližnjice v meniju Start"
+
+    IDS_DLG_INI_CAT             "Kategorija:"
+
+    IDS_DLG_INI_RESET_CUR       "Ponastavi trenutno"
+
+    IDS_DLG_INI_RESET_CAT       "Ponastavi kategorijo"
+
+    IDS_DLG_INI_LOAD            "Naloži INI..."
+
+    IDS_DLG_INI_SAVE            "Shrani INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Uredi izbrano >"
+
+    IDS_DLG_EXEC_ADD_APP        "Dodaj 16-bitno aplikacijo..."
+
+    IDS_DLG_EXEC_LOAD           "Naloži .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Shrani datoteko .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Namesti OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Nadgradi OTVDM"
+
+    IDS_STEP_TEST_16            "Preizkusi 16-bitno aplikacijo"
+
+    IDS_STEP_INSTALL_PREFIX     "Namesti "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Namesti"
+
+    IDS_DLG_UNINST_GRP          "Nameščen OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Izbriši nameščene datoteke programa z diska"
+
+    IDS_DLG_UNINST_NOW          "Odstrani OTVDM zdaj"
+
+    IDS_DLG_FIELD_CAP           "Uredi možnost otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Uporabi privzeto (zakomentirano v otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Črka pogona:"
+
+    IDS_DLG_APP_CAP             "Konfiguriraj 16-bitno aplikacijo"
+
+    IDS_DLG_APP_NAME            "Ime aplikacije:"
+
+    IDS_DLG_APP_SRC_TYPE        "Vrsta vira:"
+
+    IDS_DLG_APP_RAD_EXE         "Namestitveni program (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO slika diska (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Pot vira:"
+
+    IDS_DLG_APP_ISO_GRP         "Možnosti ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Neposredno priklopi ISO"
+
+    IDS_DLG_APP_ISO_COPY        "Kopiraj / Razširi ISO v mapo:"
+
+    IDS_DLG_APP_ISO_TEMP        "Začasno"
+
+    IDS_DLG_APP_AUTORUN         "Samodejno zaznaj AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Namestitveni EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Mapa aplikacije:"
+
+    IDS_DLG_APP_32BIT           "32-bitna aplikacija s 16-bitnim namestitvenim programom"
+
+    IDS_DLG_APP_EDIT_INI        "Uredi otvdm.ini aplikacije..."
+
+    IDS_DLG_APP_CLEAR_INI       "Počisti INI"
+
+    IDS_DLG_APP_RECORD          "Zaženi && Posnemi..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Počisti korake"
+
+    IDS_DLG_APP_STEPS_INIT      "Posneti koraki: 0"
+
+    IDS_DLG_REC_CAP             "Snemanje namestitve aplikacije"
+
+    IDS_DLG_REC_COUNT_INIT      "Zajeti koraki: 0"
+
+    IDS_DLG_REC_PAUSE           "Premor"
+
+    IDS_DLG_REC_FINISH          "Dokončaj && Shrani"
+
+    IDS_DLG_ISO_CAP             "Zaznana nestandardna velikost sektorja ISO"
+
+    IDS_DLG_ISO_TEMP            "Ustvari začasni 2048-bajtni ISO za namestitev (samodejni izbris)"
+
+    IDS_DLG_ISO_CONVERT         "Pretvori && shrani nov 2048-bajtni ISO zdaj..."
+
+    IDS_DLG_ISO_COPYMODE        "Namesto tega preklopi v način Kopiraj / Razširi"
+
+    IDS_DLG_ISOPROG_CAP         "Obdelava slike ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Obdelava..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Nameščeno (v%1) v: %2"
+    IDS_STATUS_INSTALLED_AT      "Nameščeno v: %1"
+    IDS_STATUS_NONE_DETECTED    "Aktivna namestitev OTVDM ni zaznana."
+    IDS_UNINSTALL_TITLE         "Odstranitev OTVDM"
+    IDS_UNINSTALL_ERROR         "Napaka pri odstranitvi"
+    IDS_DLG_REC_RESUME          "Nadaljuj"
+    IDS_ERR_LOAD_INI            "Datoteke INI ni bilo mogoče odpreti."
+    IDS_ERR_LOAD_INI_TITLE      "Napaka pri nalaganju INI"
+    IDS_ERR_ISO_CONV_TITLE      "Napaka pretvorbe ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Napaka namestitve OTVDM"
+    IDS_ERR_ISO_TITLE           "Napaka ISO"
+    IDS_ERR_REC_NO_EXE          "Izvedljive datoteke namestitvenega programa ni mogoče najti."
+    IDS_ERR_REC_TITLE           "Napaka snemanja"
+    IDS_ERR_APP_INI_TITLE       "Napaka otvdm.ini aplikacije"
+    IDS_ERR_LAUNCH_TITLE        "Napaka zagona"
+    IDS_ERR_LOAD_TITLE          "Napaka nalaganja"
+    IDS_STATUS_INSTALLED_VER     "Nameščeno (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Shrani INI"
+    IDS_DLG_SAVED_INI_MSG        "Datoteka INI shranjena:"
+    IDS_ERR_SAVE_INI_TITLE       "Napaka pri shranjevanju INI"
+    IDS_ERR_SAVE_INI_MSG         "Datoteke INI ni bilo mogoče shraniti:"
+    IDS_DLG_SAVED_PLAN_MSG       "Datoteka za predvajanje shranjena:"
+    IDS_ERR_SAVE_TITLE           "Napaka pri shranjevanju"
+    IDS_ERR_SAVE_PLAN_MSG        "Datoteke za predvajanje ni bilo mogoče shraniti:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Datoteke za predvajanje ni bilo mogoče shraniti (%1):"
+    IDS_BROWSE_DIR               "Izberite imenik:"
+    IDS_BROWSE_ISO_COPY_DIR      "Izberite mapo za razpakiranje/kopiranje vsebine ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Izberite namestitveno mapo aplikacije:"
+    IDS_BROWSE_OTVDM_DIR         "Izberite namestitveno mapo OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Potreben je OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM še ni nameščen v ciljni mapi. Ali želite zdaj namestiti OTVDM za snemanje aplikacije?"
+END
+

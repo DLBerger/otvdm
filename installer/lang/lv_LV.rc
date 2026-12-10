@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_LATVIAN, SUBLANG_LATVIAN_LATVIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM iestatīšana"
+
+    IDS_WIZARD_WELCOME_TITLE    "Laipni lūdzam OTVDM iestatīšanā"
+
+    IDS_WIZARD_WELCOME_SUB      "Instalējiet, atjauniniet, konfigurējiet otvdm.ini vai ierakstiet 16 bitu lietotnes."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM instalēšanas opcijas"
+
+    IDS_WIZARD_INSTALL_SUB      "Izvēlieties mērķa mapi un Windows integrācijas iestatījumus."
+
+    IDS_WIZARD_INI_TITLE        "Pielāgot otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurējiet globālās OTVDM izpildlaika opcijas."
+
+    IDS_WIZARD_APPS_TITLE       "Lietojumprogrammas un ierakstītājs"
+
+    IDS_WIZARD_APPS_SUB         "Pievienojiet 16 bitu lietotnes, pievienojiet vai kopējiet ISO un ierakstiet."
+
+    IDS_WIZARD_EXEC_TITLE       "Saglabāt un izpildīt"
+
+    IDS_WIZARD_EXEC_SUB         "Saglabājiet .otvdm failu vai palaidiet instalēšanu tūlīt."
+
+    IDS_WIZARD_UNINST_TITLE     "Atinstalēt OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Noņemiet OTVDM Windows integrāciju un papildu programmas failus."
+
+    IDS_STATUS_INSTALLED        "Instalēts"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM pašlaik nav instalēts šajā sistēmā."
+
+    IDS_READY                   "Gatavs."
+
+    IDS_INSTALL_COMPLETE        "Instalēšana pabeigta."
+
+    IDS_UNINSTALL_COMPLETE      "Atinstalēšana pabeigta."
+
+    IDS_RECORDING_ACTIVE        "Notiek ierakstīšana..."
+
+    IDS_RECORDING_PAUSED        "Ierakstīšana apturēta."
+
+    IDS_BTN_INSTALL             "Instalēt"
+
+    IDS_BTN_FINISHED            "Pabeigts"
+
+    IDS_BTN_OK                  "Labi"
+
+    IDS_BTN_CANCEL              "Atcelt"
+
+    IDS_BTN_BROWSE              "Pārlūkot..."
+
+    IDS_BTN_ADD                 "Pievienot..."
+
+    IDS_BTN_EDIT                "Rediģēt..."
+
+    IDS_BTN_REMOVE              "Noņemt"
+
+    IDS_BTN_MOVE_UP             "Uz augšu"
+
+    IDS_BTN_MOVE_DOWN           "Uz leju"
+
+    IDS_BTN_SAVE                "Saglabāt"
+
+    IDS_STATUS_DETECTING        "Nosaka..."
+    IDS_BTN_NEXT                "Tālāk"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Pašreizējais sistēmas statuss"
+
+    IDS_DLG_WELCOME_ACTION      "Izvēlieties darbību:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Instalēt vai jaunināt OTVDM (ar papildu lietotnēm)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Mainīt esošo otvdm.ini konfigurāciju"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Atinstalēt OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Instalēt un ierakstīt 16 bitu lietojumprogrammas"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM mērķa mape:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrācijas && jaunināšanas opcijas"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Paslēpt konsoles logu (izmantot otvdmw.exe, ieteicams)"
+
+    IDS_DLG_CHK_MERGE_INI       "Gudri apvienot esošos otvdm.ini iestatījumus (saglabā otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Saglabāt esošos WINDOWS mapes failus (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Izveidot saīsnes izvēlnē Sākt"
+
+    IDS_DLG_INI_CAT             "Kategorija:"
+
+    IDS_DLG_INI_RESET_CUR       "Atiestatīt pašreizējo"
+
+    IDS_DLG_INI_RESET_CAT       "Atiestatīt kategoriju"
+
+    IDS_DLG_INI_LOAD            "Ielādēt INI..."
+
+    IDS_DLG_INI_SAVE            "Saglabāt INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Rediģēt atlasīto >"
+
+    IDS_DLG_EXEC_ADD_APP        "Pievienot 16 bitu lietotni..."
+
+    IDS_DLG_EXEC_LOAD           "Ielādēt .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Saglabāt .otvdm failu..."
+
+    IDS_STEP_INSTALL_OTVDM      "Instalēt OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Jaunināt OTVDM"
+
+    IDS_STEP_TEST_16            "Testēt 16 bitu lietotni"
+
+    IDS_STEP_INSTALL_PREFIX     "Instalēt "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Instalēt"
+
+    IDS_DLG_UNINST_GRP          "Instalētais OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Dzēst instalētos programmas failus no diska"
+
+    IDS_DLG_UNINST_NOW          "Atinstalēt OTVDM tūlīt"
+
+    IDS_DLG_FIELD_CAP           "Rediģēt otvdm.ini opciju"
+
+    IDS_DLG_FIELD_DEFAULT       "Izmantot noklusējumu (komentēts otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Diska burts:"
+
+    IDS_DLG_APP_CAP             "Konfigurēt 16 bitu lietojumprogrammu"
+
+    IDS_DLG_APP_NAME            "Lietotnes nosaukums:"
+
+    IDS_DLG_APP_SRC_TYPE        "Avota tips:"
+
+    IDS_DLG_APP_RAD_EXE         "Instalētāja izpildfails (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO diska attēls (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Avota ceļš:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO opcijas"
+
+    IDS_DLG_APP_ISO_MOUNT       "Pievienot ISO tieši"
+
+    IDS_DLG_APP_ISO_COPY        "Kopēt / Izvilkt ISO mapē:"
+
+    IDS_DLG_APP_ISO_TEMP        "Pagaidu"
+
+    IDS_DLG_APP_AUTORUN         "Automātiski noteikt AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Instalētāja EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Lietotnes mape:"
+
+    IDS_DLG_APP_32BIT           "32 bitu lietotne ar 16 bitu instalētāju"
+
+    IDS_DLG_APP_EDIT_INI        "Rediģēt lietotnes otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Notīrīt INI"
+
+    IDS_DLG_APP_RECORD          "Palaist && Ierakstīt..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Notīrīt darbības"
+
+    IDS_DLG_APP_STEPS_INIT      "Ierakstītās darbības: 0"
+
+    IDS_DLG_REC_CAP             "Lietotnes instalēšanas ierakstīšana"
+
+    IDS_DLG_REC_COUNT_INIT      "Tvertās darbības: 0"
+
+    IDS_DLG_REC_PAUSE           "Pauze"
+
+    IDS_DLG_REC_FINISH          "Pabeigt && Saglabāt"
+
+    IDS_DLG_ISO_CAP             "Noteikts nestandarta ISO sektora izmērs"
+
+    IDS_DLG_ISO_TEMP            "Izveidot pagaidu 2048 baitu ISO instalēšanai (automātiski dzēst)"
+
+    IDS_DLG_ISO_CONVERT         "Konvertēt && saglabāt jaunu 2048 baitu ISO tūlīt..."
+
+    IDS_DLG_ISO_COPYMODE        "Tā vietā pārslēgties uz Kopēšanas / Izvilkšanas režīmu"
+
+    IDS_DLG_ISOPROG_CAP         "Apstrādā ISO attēlu..."
+
+    IDS_DLG_ISOPROG_WORK        "Strādā..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Instalēts (v%1) šeit: %2"
+    IDS_STATUS_INSTALLED_AT      "Instalēts šeit: %1"
+    IDS_STATUS_NONE_DETECTED    "Nav atrasta aktīva OTVDM instalācija."
+    IDS_UNINSTALL_TITLE         "OTVDM atinstalēšana"
+    IDS_UNINSTALL_ERROR         "Atinstalēšanas kļūda"
+    IDS_DLG_REC_RESUME          "Atsākt"
+    IDS_ERR_LOAD_INI            "Neizdevās atvērt INI failu."
+    IDS_ERR_LOAD_INI_TITLE      "INI ielādes kļūda"
+    IDS_ERR_ISO_CONV_TITLE      "ISO konvertēšanas kļūda"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM instalēšanas kļūda"
+    IDS_ERR_ISO_TITLE           "ISO kļūda"
+    IDS_ERR_REC_NO_EXE          "Instalētāja izpildfails nav atrasts."
+    IDS_ERR_REC_TITLE           "Ieraksta kļūda"
+    IDS_ERR_APP_INI_TITLE       "Lietotnes otvdm.ini kļūda"
+    IDS_ERR_LAUNCH_TITLE        "Palaišanas kļūda"
+    IDS_ERR_LOAD_TITLE          "Ielādes kļūda"
+    IDS_STATUS_INSTALLED_VER     "Instalēts (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Saglabāt INI"
+    IDS_DLG_SAVED_INI_MSG        "INI fails saglabāts:"
+    IDS_ERR_SAVE_INI_TITLE       "INI saglabāšanas kļūda"
+    IDS_ERR_SAVE_INI_MSG         "Neizdevās saglabāt INI failu:"
+    IDS_DLG_SAVED_PLAN_MSG       "Atskaņošanas fails saglabāts:"
+    IDS_ERR_SAVE_TITLE           "Saglabāšanas kļūda"
+    IDS_ERR_SAVE_PLAN_MSG        "Neizdevās saglabāt atskaņošanas failu:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Neizdevās saglabāt atskaņošanas failu (%1):"
+    IDS_BROWSE_DIR               "Atlasiet direktoriju:"
+    IDS_BROWSE_ISO_COPY_DIR      "Atlasiet mapi ISO satura izvilkšanai/kopēšanai:"
+    IDS_BROWSE_APP_TARGET_DIR    "Atlasiet lietotnes instalēšanas mapi:"
+    IDS_BROWSE_OTVDM_DIR         "Atlasiet OTVDM instalēšanas mapi:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Nepieciešams OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM vēl nav instalēts mērķa mapē. Vai instalēt OTVDM tūlīt, lai varētu ierakstīt lietotni?"
+END
+

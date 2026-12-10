@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "!v*-*"
   workflow_dispatch:
     inputs:
       tag:
@@ -46,7 +47,16 @@ jobs:
 
       - name: Configure CMake (Win32)
         shell: pwsh
-        run: cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = if ($env:INPUT_TAG) { $env:INPUT_TAG } else { $env:REF_NAME }
+          $suffixArg = @()
+          if ($tag -match '^v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?(-.+)$') {
+            $suffixArg = @("-DOTVDM_VERSION_SUFFIX=$($Matches[1])")
+          }
+          cmake -G "Visual Studio 18 2026" -A Win32 @suffixArg -S . -B build
 
       - name: Build Release and package zip
         shell: pwsh
@@ -63,15 +73,22 @@ jobs:
           if (-not ($tag -match '^v')) {
             throw "Release tag must start with 'v' (got '$tag')."
           }
-          $zipPath = "build/otvdm-$tag.zip"
-          if (-not (Test-Path $zipPath)) {
-            throw "Expected $zipPath was not produced."
+          $zipFile = Get-ChildItem -Path "build" -Filter "otvdm-v*.zip" | Select-Object -First 1
+          $setupFile = Get-ChildItem -Path "build" -Filter "otvdm-setup-v*.exe" | Select-Object -First 1
+          if (-not $zipFile -or -not $setupFile) {
+            throw "Expected build/otvdm-v*.zip and build/otvdm-setup-v*.exe were not produced."
           }
+          $isPrerelease = ($tag -match '-')
           $exists = $false
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) { $exists = $true }
           if ($exists) {
-            gh release upload $tag $zipPath --clobber
+            gh release upload $tag $zipFile.FullName $setupFile.FullName --clobber
+          } elseif ($isPrerelease) {
+            gh release create $tag $zipFile.FullName $setupFile.FullName --title $tag --prerelease --generate-notes
           } else {
-            gh release create $tag $zipPath --title $tag --generate-notes
+            gh release create $tag $zipFile.FullName $setupFile.FullName --title $tag --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) {
+            throw "gh release command failed with exit code $LASTEXITCODE"
           }

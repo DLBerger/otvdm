@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_THAI, SUBLANG_THAI_THAILAND
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "การติดตั้ง OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "ยินดีต้อนรับสู่การติดตั้ง OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "ติดตั้ง อัปเกรด กำหนดค่า otvdm.ini หรือบันทึกแอป 16 บิต"
+
+    IDS_WIZARD_INSTALL_TITLE    "ตัวเลือกการติดตั้ง OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "เลือกโฟลเดอร์ปลายทางและการตั้งค่าการรวมกับ Windows"
+
+    IDS_WIZARD_INI_TITLE        "ปรับแต่ง otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "กำหนดค่าตัวเลือกรันไทม์ OTVDM ส่วนกลาง"
+
+    IDS_WIZARD_APPS_TITLE       "แอปพลิเคชันและตัวบันทึก"
+
+    IDS_WIZARD_APPS_SUB         "เพิ่มแอป 16 บิต เมานต์หรือคัดลอก ISO และบันทึกการติดตั้ง"
+
+    IDS_WIZARD_EXEC_TITLE       "บันทึกและดำเนินการ"
+
+    IDS_WIZARD_EXEC_SUB         "บันทึกไฟล์ .otvdm หรือเริ่มการติดตั้งทันที"
+
+    IDS_WIZARD_UNINST_TITLE     "ถอนการติดตั้ง OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "ลบการรวม OTVDM ใน Windows และไฟล์โปรแกรมเพิ่มเติม"
+
+    IDS_STATUS_INSTALLED        "ติดตั้งแล้ว"
+
+    IDS_STATUS_NOT_INSTALLED    "ขณะนี้ยังไม่ได้ติดตั้ง OTVDM บนระบบนี้"
+
+    IDS_READY                   "พร้อม"
+
+    IDS_INSTALL_COMPLETE        "การติดตั้งเสร็จสมบูรณ์"
+
+    IDS_UNINSTALL_COMPLETE      "การถอนการติดตั้งเสร็จสมบูรณ์"
+
+    IDS_RECORDING_ACTIVE        "กำลังบันทึก..."
+
+    IDS_RECORDING_PAUSED        "หยุดบันทึกชั่วคราว"
+
+    IDS_BTN_INSTALL             "ติดตั้ง"
+
+    IDS_BTN_FINISHED            "เสร็จสิ้น"
+
+    IDS_BTN_OK                  "ตกลง"
+
+    IDS_BTN_CANCEL              "ยกเลิก"
+
+    IDS_BTN_BROWSE              "เรียกดู..."
+
+    IDS_BTN_ADD                 "เพิ่ม..."
+
+    IDS_BTN_EDIT                "แก้ไข..."
+
+    IDS_BTN_REMOVE              "ลบ"
+
+    IDS_BTN_MOVE_UP             "เลื่อนขึ้น"
+
+    IDS_BTN_MOVE_DOWN           "เลื่อนลง"
+
+    IDS_BTN_SAVE                "บันทึก"
+
+    IDS_STATUS_DETECTING        "กำลังตรวจหา..."
+    IDS_BTN_NEXT                "ถัดไป"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "สถานะระบบปัจจุบัน"
+
+    IDS_DLG_WELCOME_ACTION      "เลือกการทำงาน:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "ติดตั้งหรืออัปเกรด OTVDM (พร้อมแอปเพิ่มเติม)"
+
+    IDS_DLG_WELCOME_RAD_INI     "แก้ไขการกำหนดค่า otvdm.ini ที่มีอยู่"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "ถอนการติดตั้ง OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "ติดตั้งและบันทึกแอปพลิเคชัน 16 บิต"
+
+    IDS_DLG_INSTALL_DIR         "โฟลเดอร์ปลายทาง OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "ตัวเลือกการรวม && อัปเกรด"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "ซ่อนหน้าต่างคอนโซล (ใช้ otvdmw.exe แนะนำ)"
+
+    IDS_DLG_CHK_MERGE_INI       "ผสานการตั้งค่า otvdm.ini ที่มีอยู่ (บันทึก otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "เก็บไฟล์โฟลเดอร์ WINDOWS ที่มีอยู่ (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "สร้างทางลัดในเมนูเริ่ม"
+
+    IDS_DLG_INI_CAT             "หมวดหมู่:"
+
+    IDS_DLG_INI_RESET_CUR       "รีเซ็ตปัจจุบัน"
+
+    IDS_DLG_INI_RESET_CAT       "รีเซ็ตหมวดหมู่"
+
+    IDS_DLG_INI_LOAD            "โหลด INI..."
+
+    IDS_DLG_INI_SAVE            "บันทึก INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "แก้ไขที่เลือก >"
+
+    IDS_DLG_EXEC_ADD_APP        "เพิ่มแอป 16 บิต..."
+
+    IDS_DLG_EXEC_LOAD           "โหลด .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "บันทึกไฟล์ .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "ติดตั้ง OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "อัปเกรด OTVDM"
+
+    IDS_STEP_TEST_16            "ทดสอบแอป 16 บิต"
+
+    IDS_STEP_INSTALL_PREFIX     "ติดตั้ง "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "ติดตั้ง"
+
+    IDS_DLG_UNINST_GRP          "OTVDM ที่ติดตั้งแล้ว"
+
+    IDS_DLG_UNINST_DEL_FILES    "ลบไฟล์โปรแกรมที่ติดตั้งออกจากดิสก์"
+
+    IDS_DLG_UNINST_NOW          "ถอนการติดตั้ง OTVDM ทันที"
+
+    IDS_DLG_FIELD_CAP           "แก้ไขตัวเลือก otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "ใช้ค่าเริ่มต้น (ใส่คอมเมนต์ใน otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "อักษรไดรฟ์:"
+
+    IDS_DLG_APP_CAP             "กำหนดค่าแอปพลิเคชัน 16 บิต"
+
+    IDS_DLG_APP_NAME            "ชื่อแอป:"
+
+    IDS_DLG_APP_SRC_TYPE        "ประเภทแหล่งที่มา:"
+
+    IDS_DLG_APP_RAD_EXE         "ไฟล์ติดตั้ง (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "อิมเมจดิสก์ ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "เส้นทาง:"
+
+    IDS_DLG_APP_ISO_GRP         "ตัวเลือก ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "เมานต์ ISO โดยตรง"
+
+    IDS_DLG_APP_ISO_COPY        "คัดลอก / แยก ISO ไปยังโฟลเดอร์:"
+
+    IDS_DLG_APP_ISO_TEMP        "ชั่วคราว"
+
+    IDS_DLG_APP_AUTORUN         "ตรวจจับ AUTORUN.INF / SETUP.EXE อัตโนมัติ"
+
+    IDS_DLG_APP_EXE             "EXE ติดตั้ง:"
+
+    IDS_DLG_APP_ARGS            "อาร์กิวเมนต์:"
+
+    IDS_DLG_APP_TARGET          "โฟลเดอร์แอป:"
+
+    IDS_DLG_APP_32BIT           "แอป 32 บิตพร้อมตัวติดตั้ง 16 บิต"
+
+    IDS_DLG_APP_EDIT_INI        "แก้ไข otvdm.ini ของแอป..."
+
+    IDS_DLG_APP_CLEAR_INI       "ล้าง INI"
+
+    IDS_DLG_APP_RECORD          "เปิด && บันทึก..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "ล้างขั้นตอน"
+
+    IDS_DLG_APP_STEPS_INIT      "ขั้นตอนที่บันทึก: 0"
+
+    IDS_DLG_REC_CAP             "กำลังบันทึกการติดตั้งแอป"
+
+    IDS_DLG_REC_COUNT_INIT      "ขั้นตอนที่จับได้: 0"
+
+    IDS_DLG_REC_PAUSE           "หยุดชั่วคราว"
+
+    IDS_DLG_REC_FINISH          "เสร็จสิ้น && บันทึก"
+
+    IDS_DLG_ISO_CAP             "พบขนาดเซกเตอร์ ISO ที่ไม่เป็นมาตรฐาน"
+
+    IDS_DLG_ISO_TEMP            "สร้าง ISO ชั่วคราว 2048 ไบต์สำหรับติดตั้ง (ลบอัตโนมัติ)"
+
+    IDS_DLG_ISO_CONVERT         "แปลง && บันทึก ISO 2048 ไบต์ใหม่ตอนนี้..."
+
+    IDS_DLG_ISO_COPYMODE        "สลับไปใช้โหมดคัดลอก / แยกแทน"
+
+    IDS_DLG_ISOPROG_CAP         "กำลังประมวลผลภาพ ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "กำลังทำงาน..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "ติดตั้งแล้ว (v%1) ที่: %2"
+    IDS_STATUS_INSTALLED_AT      "ติดตั้งแล้วที่: %1"
+    IDS_STATUS_NONE_DETECTED    "ไม่พบการติดตั้ง OTVDM ที่ใช้งานอยู่"
+    IDS_UNINSTALL_TITLE         "ถอนการติดตั้ง OTVDM"
+    IDS_UNINSTALL_ERROR         "ข้อผิดพลาดในการถอนการติดตั้ง"
+    IDS_DLG_REC_RESUME          "ทำต่อ"
+    IDS_ERR_LOAD_INI            "ไม่สามารถเปิดไฟล์ INI ได้"
+    IDS_ERR_LOAD_INI_TITLE      "ข้อผิดพลาดในการโหลด INI"
+    IDS_ERR_ISO_CONV_TITLE      "ข้อผิดพลาดในการแปลง ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "ข้อผิดพลาดในการติดตั้ง OTVDM"
+    IDS_ERR_ISO_TITLE           "ข้อผิดพลาด ISO"
+    IDS_ERR_REC_NO_EXE          "ไม่พบไฟล์ติดตั้ง"
+    IDS_ERR_REC_TITLE           "ข้อผิดพลาดในการบันทึก"
+    IDS_ERR_APP_INI_TITLE       "ข้อผิดพลาด otvdm.ini ของแอป"
+    IDS_ERR_LAUNCH_TITLE        "ข้อผิดพลาดในการเปิดใช้งาน"
+    IDS_ERR_LOAD_TITLE          "ข้อผิดพลาดในการโหลด"
+    IDS_STATUS_INSTALLED_VER     "ติดตั้งแล้ว (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "บันทึก INI"
+    IDS_DLG_SAVED_INI_MSG        "บันทึกไฟล์ INI แล้ว:"
+    IDS_ERR_SAVE_INI_TITLE       "ข้อผิดพลาดในการบันทึก INI"
+    IDS_ERR_SAVE_INI_MSG         "ไม่สามารถบันทึกไฟล์ INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "บันทึกไฟล์การเล่นแล้ว:"
+    IDS_ERR_SAVE_TITLE           "ข้อผิดพลาดในการบันทึก"
+    IDS_ERR_SAVE_PLAN_MSG        "ไม่สามารถบันทึกไฟล์การเล่น:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "ไม่สามารถบันทึกไฟล์การเล่น (%1):"
+    IDS_BROWSE_DIR               "เลือกไดเรกทอรี:"
+    IDS_BROWSE_ISO_COPY_DIR      "เลือกโฟลเดอร์สำหรับแตก/คัดลอกเนื้อหา ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "เลือกโฟลเดอร์ติดตั้งแอปพลิเคชัน:"
+    IDS_BROWSE_OTVDM_DIR         "เลือกโฟลเดอร์ติดตั้ง OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "จำเป็นต้องมี OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "ยังไม่ได้ติดตั้ง OTVDM ในโฟลเดอร์เป้าหมาย ต้องการติดตั้ง OTVDM ตอนนี้เพื่อบันทึกแอปหรือไม่?"
+END
+

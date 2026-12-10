@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_ITALIAN, SUBLANG_ITALIAN
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Installazione di OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Benvenuti nell'installazione di OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Installa, aggiorna, configura otvdm.ini o registra app a 16 bit."
+
+    IDS_WIZARD_INSTALL_TITLE    "Opzioni di installazione OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Scegli la cartella di destinazione e l'integrazione Windows."
+
+    IDS_WIZARD_INI_TITLE        "Personalizza otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Configura le opzioni globali di esecuzione di OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Applicazioni e registratore"
+
+    IDS_WIZARD_APPS_SUB         "Aggiungi app a 16 bit, monta o copia ISO e registra."
+
+    IDS_WIZARD_EXEC_TITLE       "Salva ed esegui"
+
+    IDS_WIZARD_EXEC_SUB         "Salva il file .otvdm o avvia subito l'installazione."
+
+    IDS_WIZARD_UNINST_TITLE     "Disinstalla OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Rimuovi l'integrazione Windows di OTVDM e i file opzionali."
+
+    IDS_STATUS_INSTALLED        "Installato"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM non è attualmente installato su questo sistema."
+
+    IDS_READY                   "Pronto."
+
+    IDS_INSTALL_COMPLETE        "Installazione completata."
+
+    IDS_UNINSTALL_COMPLETE      "Disinstallazione completata."
+
+    IDS_RECORDING_ACTIVE        "Registrazione attiva..."
+
+    IDS_RECORDING_PAUSED        "Registrazione in pausa."
+
+    IDS_BTN_INSTALL             "Installa"
+
+    IDS_BTN_FINISHED            "Fine"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Annulla"
+
+    IDS_BTN_BROWSE              "Sfoglia..."
+
+    IDS_BTN_ADD                 "Aggiungi..."
+
+    IDS_BTN_EDIT                "Modifica..."
+
+    IDS_BTN_REMOVE              "Rimuovi"
+
+    IDS_BTN_MOVE_UP             "Sposta su"
+
+    IDS_BTN_MOVE_DOWN           "Sposta giù"
+
+    IDS_BTN_SAVE                "Salva"
+
+    IDS_STATUS_DETECTING        "Rilevamento..."
+    IDS_BTN_NEXT                "Avanti"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Stato attuale del sistema"
+
+    IDS_DLG_WELCOME_ACTION      "Scegli un'azione:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Installa o aggiorna OTVDM (con app opzionali)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Modifica configurazione otvdm.ini esistente"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Disinstalla OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Installa e registra applicazioni a 16 bit"
+
+    IDS_DLG_INSTALL_DIR         "Cartella di destinazione OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Opzioni di integrazione && aggiornamento"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Nascondi finestra console (usa otvdmw.exe, consigliato)"
+
+    IDS_DLG_CHK_MERGE_INI       "Unisci impostazioni otvdm.ini esistenti (salva otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Mantieni i file della cartella WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Crea collegamenti nel menu Start"
+
+    IDS_DLG_INI_CAT             "Categoria:"
+
+    IDS_DLG_INI_RESET_CUR       "Ripristina corrente"
+
+    IDS_DLG_INI_RESET_CAT       "Ripristina categoria"
+
+    IDS_DLG_INI_LOAD            "Carica INI..."
+
+    IDS_DLG_INI_SAVE            "Salva INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Modifica selezione >"
+
+    IDS_DLG_EXEC_ADD_APP        "Aggiungi app a 16 bit..."
+
+    IDS_DLG_EXEC_LOAD           "Carica .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Salva file .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Installa OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Aggiorna OTVDM"
+
+    IDS_STEP_TEST_16            "Testa app a 16 bit"
+
+    IDS_STEP_INSTALL_PREFIX     "Installa "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installa"
+
+    IDS_DLG_UNINST_GRP          "OTVDM installato"
+
+    IDS_DLG_UNINST_DEL_FILES    "Elimina i file del programma installati dal disco"
+
+    IDS_DLG_UNINST_NOW          "Disinstalla OTVDM ora"
+
+    IDS_DLG_FIELD_CAP           "Modifica opzione otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Usa predefinito (commentato in otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Lettera unità:"
+
+    IDS_DLG_APP_CAP             "Configura applicazione a 16 bit"
+
+    IDS_DLG_APP_NAME            "Nome app:"
+
+    IDS_DLG_APP_SRC_TYPE        "Tipo origine:"
+
+    IDS_DLG_APP_RAD_EXE         "Eseguibile di installazione (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Immagine disco ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Percorso:"
+
+    IDS_DLG_APP_ISO_GRP         "Opzioni ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Monta ISO direttamente"
+
+    IDS_DLG_APP_ISO_COPY        "Copia / Estrai ISO nella cartella:"
+
+    IDS_DLG_APP_ISO_TEMP        "Temporaneo"
+
+    IDS_DLG_APP_AUTORUN         "Rileva automaticamente AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE setup:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Cartella app:"
+
+    IDS_DLG_APP_32BIT           "Applicazione a 32 bit con programma di installazione a 16 bit"
+
+    IDS_DLG_APP_EDIT_INI        "Modifica otvdm.ini app..."
+
+    IDS_DLG_APP_CLEAR_INI       "Pulisci INI app"
+
+    IDS_DLG_APP_RECORD          "Avvia && Registra..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Cancella passaggi"
+
+    IDS_DLG_APP_STEPS_INIT      "Passaggi registrati: 0"
+
+    IDS_DLG_REC_CAP             "Registrazione installazione app"
+
+    IDS_DLG_REC_COUNT_INIT      "Passaggi acquisiti: 0"
+
+    IDS_DLG_REC_PAUSE           "Pausa"
+
+    IDS_DLG_REC_FINISH          "Fine && Salva"
+
+    IDS_DLG_ISO_CAP             "Rilevata dimensione settore ISO non standard"
+
+    IDS_DLG_ISO_TEMP            "Crea ISO temporanea da 2048 byte per installare (auto-elimina)"
+
+    IDS_DLG_ISO_CONVERT         "Converti && salva nuova ISO da 2048 byte ora..."
+
+    IDS_DLG_ISO_COPYMODE        "Passa invece alla modalità Copia / Estrai"
+
+    IDS_DLG_ISOPROG_CAP         "Elaborazione immagine ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Elaborazione..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Installato (v%1) in: %2"
+    IDS_STATUS_INSTALLED_AT      "Installato in: %1"
+    IDS_STATUS_NONE_DETECTED    "Nessuna installazione attiva di OTVDM rilevata."
+    IDS_UNINSTALL_TITLE         "Disinstallazione di OTVDM"
+    IDS_UNINSTALL_ERROR         "Errore di disinstallazione"
+    IDS_DLG_REC_RESUME          "Riprendi"
+    IDS_ERR_LOAD_INI            "Impossibile aprire il file INI."
+    IDS_ERR_LOAD_INI_TITLE      "Errore di caricamento INI"
+    IDS_ERR_ISO_CONV_TITLE      "Errore di conversione ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Errore di installazione OTVDM"
+    IDS_ERR_ISO_TITLE           "Errore ISO"
+    IDS_ERR_REC_NO_EXE          "Eseguibile del programma di installazione non trovato."
+    IDS_ERR_REC_TITLE           "Errore di registrazione"
+    IDS_ERR_APP_INI_TITLE       "Errore otvdm.ini dell'applicazione"
+    IDS_ERR_LAUNCH_TITLE        "Errore di avvio"
+    IDS_ERR_LOAD_TITLE          "Errore di caricamento"
+    IDS_STATUS_INSTALLED_VER     "Installato (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Salva INI"
+    IDS_DLG_SAVED_INI_MSG        "File INI salvato:"
+    IDS_ERR_SAVE_INI_TITLE       "Errore di salvataggio INI"
+    IDS_ERR_SAVE_INI_MSG         "Impossibile salvare il file INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "File di riproduzione salvato:"
+    IDS_ERR_SAVE_TITLE           "Errore di salvataggio"
+    IDS_ERR_SAVE_PLAN_MSG        "Impossibile salvare il file di riproduzione:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Impossibile salvare il file di riproduzione (%1):"
+    IDS_BROWSE_DIR               "Seleziona directory:"
+    IDS_BROWSE_ISO_COPY_DIR      "Seleziona la cartella in cui estrarre/copiare il contenuto ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Seleziona la cartella di installazione dell'applicazione:"
+    IDS_BROWSE_OTVDM_DIR         "Seleziona la cartella di installazione di OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM richiesto"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM non è ancora installato nella cartella di destinazione. Installare OTVDM ora per poter registrare l'applicazione?"
+END
+

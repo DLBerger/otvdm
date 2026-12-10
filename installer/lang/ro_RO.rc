@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_ROMANIAN, SUBLANG_ROMANIAN_ROMANIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Instalare OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Bun venit la instalarea OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Instalați, actualizați, configurați otvdm.ini sau înregistrați aplicații pe 16 biți."
+
+    IDS_WIZARD_INSTALL_TITLE    "Opțiuni de instalare OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Alegeți folderul de destinație și setările de integrare Windows."
+
+    IDS_WIZARD_INI_TITLE        "Personalizare otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Configurați opțiunile globale de rulare OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Aplicații și înregistrator"
+
+    IDS_WIZARD_APPS_SUB         "Adăugați aplicații pe 16 biți, montați sau copiați ISO-uri și înregistrați."
+
+    IDS_WIZARD_EXEC_TITLE       "Salvare și executare"
+
+    IDS_WIZARD_EXEC_SUB         "Salvați fișierul .otvdm sau rulați instalarea acum."
+
+    IDS_WIZARD_UNINST_TITLE     "Dezinstalare OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Eliminați integrarea OTVDM în Windows și fișierele opționale."
+
+    IDS_STATUS_INSTALLED        "Instalat"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM nu este instalat în prezent pe acest sistem."
+
+    IDS_READY                   "Pregătit."
+
+    IDS_INSTALL_COMPLETE        "Instalare finalizată."
+
+    IDS_UNINSTALL_COMPLETE      "Dezinstalare finalizată."
+
+    IDS_RECORDING_ACTIVE        "Înregistrare activă..."
+
+    IDS_RECORDING_PAUSED        "Înregistrare întreruptă."
+
+    IDS_BTN_INSTALL             "Instalare"
+
+    IDS_BTN_FINISHED            "Finalizat"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Anulare"
+
+    IDS_BTN_BROWSE              "Răsfoire..."
+
+    IDS_BTN_ADD                 "Adăugare..."
+
+    IDS_BTN_EDIT                "Editare..."
+
+    IDS_BTN_REMOVE              "Eliminare"
+
+    IDS_BTN_MOVE_UP             "Mutare în sus"
+
+    IDS_BTN_MOVE_DOWN           "Mutare în jos"
+
+    IDS_BTN_SAVE                "Salvare"
+
+    IDS_STATUS_DETECTING        "Se detectează..."
+    IDS_BTN_NEXT                "Următorul"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Starea curentă a sistemului"
+
+    IDS_DLG_WELCOME_ACTION      "Alegeți o acțiune:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Instalare sau actualizare OTVDM (cu aplicații opționale)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Modificare configurație otvdm.ini existentă"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Dezinstalare OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Instalare și înregistrare aplicații pe 16 biți"
+
+    IDS_DLG_INSTALL_DIR         "Folder destinație OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Opțiuni de integrare && actualizare"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Ascundere fereastră consolă (folosește otvdmw.exe, recomandat)"
+
+    IDS_DLG_CHK_MERGE_INI       "Îmbinare inteligentă a setărilor otvdm.ini (salvează otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Păstrare fișiere existente din folderul WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Creare comenzi rapide în meniul Start"
+
+    IDS_DLG_INI_CAT             "Categorie:"
+
+    IDS_DLG_INI_RESET_CUR       "Resetare curentă"
+
+    IDS_DLG_INI_RESET_CAT       "Resetare categorie"
+
+    IDS_DLG_INI_LOAD            "Încărcare INI..."
+
+    IDS_DLG_INI_SAVE            "Salvare INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Editare selecție >"
+
+    IDS_DLG_EXEC_ADD_APP        "Adăugare aplicație 16 biți..."
+
+    IDS_DLG_EXEC_LOAD           "Încărcare .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Salvare fișier .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Instalare OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Actualizare OTVDM"
+
+    IDS_STEP_TEST_16            "Testare aplicație 16 biți"
+
+    IDS_STEP_INSTALL_PREFIX     "Instalare "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Instalare"
+
+    IDS_DLG_UNINST_GRP          "OTVDM instalat"
+
+    IDS_DLG_UNINST_DEL_FILES    "Ștergere fișiere program instalate de pe disc"
+
+    IDS_DLG_UNINST_NOW          "Dezinstalare OTVDM acum"
+
+    IDS_DLG_FIELD_CAP           "Editare opțiune otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Utilizare implicită (comentată în otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Literă unitate:"
+
+    IDS_DLG_APP_CAP             "Configurare aplicație pe 16 biți"
+
+    IDS_DLG_APP_NAME            "Nume aplicație:"
+
+    IDS_DLG_APP_SRC_TYPE        "Tip sursă:"
+
+    IDS_DLG_APP_RAD_EXE         "Executabil instalator (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Imagine disc ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Cale sursă:"
+
+    IDS_DLG_APP_ISO_GRP         "Opțiuni ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Montare ISO direct"
+
+    IDS_DLG_APP_ISO_COPY        "Copiere / Extragere ISO în folder:"
+
+    IDS_DLG_APP_ISO_TEMP        "Temporar"
+
+    IDS_DLG_APP_AUTORUN         "Detectare automată AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE instalator:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Folder aplicație:"
+
+    IDS_DLG_APP_32BIT           "Aplicație pe 32 de biți cu instalator pe 16 biți"
+
+    IDS_DLG_APP_EDIT_INI        "Editare otvdm.ini aplicație..."
+
+    IDS_DLG_APP_CLEAR_INI       "Ștergere INI"
+
+    IDS_DLG_APP_RECORD          "Lansare && Înregistrare..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Ștergere pași"
+
+    IDS_DLG_APP_STEPS_INIT      "Pași înregistrați: 0"
+
+    IDS_DLG_REC_CAP             "Înregistrare instalare aplicație"
+
+    IDS_DLG_REC_COUNT_INIT      "Pași capturați: 0"
+
+    IDS_DLG_REC_PAUSE           "Pauză"
+
+    IDS_DLG_REC_FINISH          "Finalizare && Salvare"
+
+    IDS_DLG_ISO_CAP             "Dimensiune sector ISO nestandard detectată"
+
+    IDS_DLG_ISO_TEMP            "Creare ISO temporar de 2048 octeți pentru instalare (auto-ștergere)"
+
+    IDS_DLG_ISO_CONVERT         "Conversie && salvare ISO nou de 2048 octeți acum..."
+
+    IDS_DLG_ISO_COPYMODE        "Comutare la modul Copiere / Extragere"
+
+    IDS_DLG_ISOPROG_CAP         "Procesare imagine ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Se procesează..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Instalat (v%1) la: %2"
+    IDS_STATUS_INSTALLED_AT      "Instalat la: %1"
+    IDS_STATUS_NONE_DETECTED    "Nu a fost detectată nicio instalare activă OTVDM."
+    IDS_UNINSTALL_TITLE         "Dezinstalare OTVDM"
+    IDS_UNINSTALL_ERROR         "Eroare la dezinstalare"
+    IDS_DLG_REC_RESUME          "Reluare"
+    IDS_ERR_LOAD_INI            "Nu s-a putut deschide fișierul INI."
+    IDS_ERR_LOAD_INI_TITLE      "Eroare la încărcarea INI"
+    IDS_ERR_ISO_CONV_TITLE      "Eroare de conversie ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Eroare de instalare OTVDM"
+    IDS_ERR_ISO_TITLE           "Eroare ISO"
+    IDS_ERR_REC_NO_EXE          "Executabilul programului de instalare nu a fost găsit."
+    IDS_ERR_REC_TITLE           "Eroare de înregistrare"
+    IDS_ERR_APP_INI_TITLE       "Eroare otvdm.ini aplicație"
+    IDS_ERR_LAUNCH_TITLE        "Eroare la lansare"
+    IDS_ERR_LOAD_TITLE          "Eroare la încărcare"
+    IDS_STATUS_INSTALLED_VER     "Instalat (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Salvare INI"
+    IDS_DLG_SAVED_INI_MSG        "Fișier INI salvat:"
+    IDS_ERR_SAVE_INI_TITLE       "Eroare salvare INI"
+    IDS_ERR_SAVE_INI_MSG         "Nu s-a putut salva fișierul INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Fișier de redare salvat:"
+    IDS_ERR_SAVE_TITLE           "Eroare la salvare"
+    IDS_ERR_SAVE_PLAN_MSG        "Nu s-a putut salva fișierul de redare:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Nu s-a putut salva fișierul de redare (%1):"
+    IDS_BROWSE_DIR               "Selectați directorul:"
+    IDS_BROWSE_ISO_COPY_DIR      "Selectați folderul pentru extragerea/copierea conținutului ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Selectați folderul de instalare a aplicației:"
+    IDS_BROWSE_OTVDM_DIR         "Selectați folderul de instalare OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM necesar"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM nu este încă instalat în folderul țintă. Instalați OTVDM acum pentru a putea înregistra aplicația?"
+END
+

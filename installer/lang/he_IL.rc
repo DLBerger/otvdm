@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_HEBREW, SUBLANG_HEBREW_ISRAEL
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "התקנת OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "ברוך הבא להתקנת OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "התקן, שדרג, הגדר את otvdm.ini או הקלט יישומי 16-סיביות."
+
+    IDS_WIZARD_INSTALL_TITLE    "אפשרויות התקנה של OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "בחר תיקיית יעד והגדרות שילוב עם Windows."
+
+    IDS_WIZARD_INI_TITLE        "התאמה אישית של otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "הגדר אפשרויות ריצה גלובליות של OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "יישומים ומקליט חי"
+
+    IDS_WIZARD_APPS_SUB         "הוסף יישומי 16-סיביות, טען או העתק קבצי ISO והקלט."
+
+    IDS_WIZARD_EXEC_TITLE       "שמור והפעל"
+
+    IDS_WIZARD_EXEC_SUB         "שמור את קובץ ה-.otvdm או הפעל את ההתקנה כעת."
+
+    IDS_WIZARD_UNINST_TITLE     "הסרת התקנת OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "הסר את שילוב OTVDM ב-Windows וקבצי תוכנית אופציונליים."
+
+    IDS_STATUS_INSTALLED        "מותקן"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM אינו מותקן כרגע במערכת זו."
+
+    IDS_READY                   "מוכן."
+
+    IDS_INSTALL_COMPLETE        "ההתקנה הושלמה."
+
+    IDS_UNINSTALL_COMPLETE      "הסרת ההתקנה הושלמה."
+
+    IDS_RECORDING_ACTIVE        "ההקלטה פעילה..."
+
+    IDS_RECORDING_PAUSED        "ההקלטה מושהית."
+
+    IDS_BTN_INSTALL             "התקן"
+
+    IDS_BTN_FINISHED            "הסתיים"
+
+    IDS_BTN_OK                  "אישור"
+
+    IDS_BTN_CANCEL              "ביטול"
+
+    IDS_BTN_BROWSE              "עיון..."
+
+    IDS_BTN_ADD                 "הוסף..."
+
+    IDS_BTN_EDIT                "ערוך..."
+
+    IDS_BTN_REMOVE              "הסר"
+
+    IDS_BTN_MOVE_UP             "הזז למעלה"
+
+    IDS_BTN_MOVE_DOWN           "הזז למטה"
+
+    IDS_BTN_SAVE                "שמור"
+
+    IDS_STATUS_DETECTING        "מזהה..."
+    IDS_BTN_NEXT                "הבא"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "מצב מערכת נוכחי"
+
+    IDS_DLG_WELCOME_ACTION      "בחר פעולה:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "התקן או שדרג OTVDM (עם יישומים אופציונליים)"
+
+    IDS_DLG_WELCOME_RAD_INI     "שנה תצורת otvdm.ini קיימת"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "הסר התקנת OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "התקן והקלט יישומי 16-סיביות"
+
+    IDS_DLG_INSTALL_DIR         "תיקיית יעד של OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "אפשרויות שילוב && שדרוג"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "הסתר חלון מסוף (השתמש ב-otvdmw.exe, מומלץ)"
+
+    IDS_DLG_CHK_MERGE_INI       "מזג הגדרות otvdm.ini קיימות (שומר otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "שמור קבצים קיימים בתיקיית WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "צור קיצורי דרך בתפריט התחל"
+
+    IDS_DLG_INI_CAT             "קטגוריה:"
+
+    IDS_DLG_INI_RESET_CUR       "אפס נוכחי"
+
+    IDS_DLG_INI_RESET_CAT       "אפס קטגוריה"
+
+    IDS_DLG_INI_LOAD            "טען INI..."
+
+    IDS_DLG_INI_SAVE            "שמור INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "ערוך נבחר >"
+
+    IDS_DLG_EXEC_ADD_APP        "הוסף יישום 16-סיביות..."
+
+    IDS_DLG_EXEC_LOAD           "טען .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "שמור קובץ .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "התקן OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "שדרג OTVDM"
+
+    IDS_STEP_TEST_16            "בדוק יישום 16-סיביות"
+
+    IDS_STEP_INSTALL_PREFIX     "התקן "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "התקן"
+
+    IDS_DLG_UNINST_GRP          "OTVDM מותקן"
+
+    IDS_DLG_UNINST_DEL_FILES    "מחק קבצי תוכנית מותקנים מהדיסק"
+
+    IDS_DLG_UNINST_NOW          "הסר OTVDM כעת"
+
+    IDS_DLG_FIELD_CAP           "ערוך אפשרות otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "השתמש בברירת מחדל (מוער ב-otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "אות כונן:"
+
+    IDS_DLG_APP_CAP             "הגדר יישום 16-סיביות"
+
+    IDS_DLG_APP_NAME            "שם יישום:"
+
+    IDS_DLG_APP_SRC_TYPE        "סוג מקור:"
+
+    IDS_DLG_APP_RAD_EXE         "קובץ התקנה (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "תמונת דיסק ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "נתיב מקור:"
+
+    IDS_DLG_APP_ISO_GRP         "אפשרויות ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "טען ISO ישירות"
+
+    IDS_DLG_APP_ISO_COPY        "העתק / חלץ ISO לתיקייה:"
+
+    IDS_DLG_APP_ISO_TEMP        "זמני"
+
+    IDS_DLG_APP_AUTORUN         "זיהוי אוטומטי של AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE התקנה:"
+
+    IDS_DLG_APP_ARGS            "ארג.:"
+
+    IDS_DLG_APP_TARGET          "תיקיית יישום:"
+
+    IDS_DLG_APP_32BIT           "יישום 32-סיביות עם מתקין 16-סיביות"
+
+    IDS_DLG_APP_EDIT_INI        "ערוך otvdm.ini ליישום..."
+
+    IDS_DLG_APP_CLEAR_INI       "נקה INI"
+
+    IDS_DLG_APP_RECORD          "הפעל && הקלט..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "נקה שלבים"
+
+    IDS_DLG_APP_STEPS_INIT      "שלבים מוקלטים: 0"
+
+    IDS_DLG_REC_CAP             "מקליט התקנת יישום"
+
+    IDS_DLG_REC_COUNT_INIT      "שלבים שנקלטו: 0"
+
+    IDS_DLG_REC_PAUSE           "השהה"
+
+    IDS_DLG_REC_FINISH          "סיים && שמור"
+
+    IDS_DLG_ISO_CAP             "זוהה גודל סקטור ISO לא סטנדרטי"
+
+    IDS_DLG_ISO_TEMP            "צור ISO זמני של 2048 בתים להתקנה (מחיקה אוטומטית)"
+
+    IDS_DLG_ISO_CONVERT         "המר && שמור ISO חדש של 2048 בתים כעת..."
+
+    IDS_DLG_ISO_COPYMODE        "עבור למצב העתקה / חילוץ במקום זאת"
+
+    IDS_DLG_ISOPROG_CAP         "מעבד תמונת ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "מעבד..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "מותקן (v%1) ב: %2"
+    IDS_STATUS_INSTALLED_AT      "מותקן ב: %1"
+    IDS_STATUS_NONE_DETECTED    "לא זוהתה התקנה פעילה של OTVDM."
+    IDS_UNINSTALL_TITLE         "הסרת התקנת OTVDM"
+    IDS_UNINSTALL_ERROR         "שגיאת הסרה"
+    IDS_DLG_REC_RESUME          "המשך"
+    IDS_ERR_LOAD_INI            "פתיחת קובץ ה-INI נכשלה."
+    IDS_ERR_LOAD_INI_TITLE      "שגיאת טעינת INI"
+    IDS_ERR_ISO_CONV_TITLE      "שגיאת המרת ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "שגיאת התקנת OTVDM"
+    IDS_ERR_ISO_TITLE           "שגיאת ISO"
+    IDS_ERR_REC_NO_EXE          "קובץ ההתקנה לא נמצא."
+    IDS_ERR_REC_TITLE           "שגיאת הקלטה"
+    IDS_ERR_APP_INI_TITLE       "שגיאת otvdm.ini של היישום"
+    IDS_ERR_LAUNCH_TITLE        "שגיאת הפעלה"
+    IDS_ERR_LOAD_TITLE          "שגיאת טעינה"
+    IDS_STATUS_INSTALLED_VER     "מותקן (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "שמור INI"
+    IDS_DLG_SAVED_INI_MSG        "קובץ INI נשמר:"
+    IDS_ERR_SAVE_INI_TITLE       "שגיאת שמירת INI"
+    IDS_ERR_SAVE_INI_MSG         "שמירת קובץ ה-INI נכשלה:"
+    IDS_DLG_SAVED_PLAN_MSG       "קובץ ההפעלה נשמר:"
+    IDS_ERR_SAVE_TITLE           "שגיאת שמירה"
+    IDS_ERR_SAVE_PLAN_MSG        "שמירת קובץ ההפעלה נכשלה:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "שמירת קובץ ההפעלה נכשלה (%1):"
+    IDS_BROWSE_DIR               "בחר ספרייה:"
+    IDS_BROWSE_ISO_COPY_DIR      "בחר תיקייה לחילוץ/העתקת תוכן ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "בחר תיקיית התקנה ליישום:"
+    IDS_BROWSE_OTVDM_DIR         "בחר תיקיית התקנה של OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "נדרש OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM עדיין לא מותקן בתיקיית היעד. להתקין את OTVDM כעת כדי שניתן יהיה להקליט את היישום?"
+END
+

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_ESTONIAN, SUBLANG_ESTONIAN_ESTONIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-i häälestus"
+
+    IDS_WIZARD_WELCOME_TITLE    "Tere tulemast OTVDM-i häälestusse"
+
+    IDS_WIZARD_WELCOME_SUB      "Installige, uuendage, seadistage otvdm.ini või salvestage 16-bitised rakendused."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM-i installivalikud"
+
+    IDS_WIZARD_INSTALL_SUB      "Valige sihtkaust ja Windowsi integreerimise seaded."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini kohandamine"
+
+    IDS_WIZARD_INI_SUB          "Seadistage globaalsed OTVDM-i käitussuvandid."
+
+    IDS_WIZARD_APPS_TITLE       "Rakendused ja salvesti"
+
+    IDS_WIZARD_APPS_SUB         "Lisage 16-bitiseid rakendusi, ühendage või kopeerige ISO-sid ja salvestage."
+
+    IDS_WIZARD_EXEC_TITLE       "Salvesta ja käivita"
+
+    IDS_WIZARD_EXEC_SUB         "Salvestage .otvdm-fail või käivitage installimine kohe."
+
+    IDS_WIZARD_UNINST_TITLE     "Desinstalli OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Eemaldage OTVDM-i Windowsi integratsioon ja valikulised programmifailid."
+
+    IDS_STATUS_INSTALLED        "Installitud"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM ei ole praegu sellesse süsteemi installitud."
+
+    IDS_READY                   "Valmis."
+
+    IDS_INSTALL_COMPLETE        "Installimine lõpetatud."
+
+    IDS_UNINSTALL_COMPLETE      "Desinstallimine lõpetatud."
+
+    IDS_RECORDING_ACTIVE        "Salvestamine aktiivne..."
+
+    IDS_RECORDING_PAUSED        "Salvestamine peatatud."
+
+    IDS_BTN_INSTALL             "Installi"
+
+    IDS_BTN_FINISHED            "Valmis"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Loobu"
+
+    IDS_BTN_BROWSE              "Sirvi..."
+
+    IDS_BTN_ADD                 "Lisa..."
+
+    IDS_BTN_EDIT                "Muuda..."
+
+    IDS_BTN_REMOVE              "Eemalda"
+
+    IDS_BTN_MOVE_UP             "Üles"
+
+    IDS_BTN_MOVE_DOWN           "Alla"
+
+    IDS_BTN_SAVE                "Salvesta"
+
+    IDS_STATUS_DETECTING        "Tuvastamine..."
+    IDS_BTN_NEXT                "Edasi"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Praegune süsteemi olek"
+
+    IDS_DLG_WELCOME_ACTION      "Valige toiming:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Installi või uuenda OTVDM (valikuliste rakendustega)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Muuda olemasolevat otvdm.ini seadistust"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Desinstalli OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Installi ja salvesta 16-bitised rakendused"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM-i sihtkaust:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integreerimise && uuendamise valikud"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Peida konsooliaken (kasuta otvdmw.exe, soovitatav)"
+
+    IDS_DLG_CHK_MERGE_INI       "Ühenda olemasolevad otvdm.ini seaded (salvestab otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Säilita olemasolevad WINDOWS kausta failid (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Loo otseteed menüüsse Start"
+
+    IDS_DLG_INI_CAT             "Kategooria:"
+
+    IDS_DLG_INI_RESET_CUR       "Lähtesta praegune"
+
+    IDS_DLG_INI_RESET_CAT       "Lähtesta kategooria"
+
+    IDS_DLG_INI_LOAD            "Laadi INI..."
+
+    IDS_DLG_INI_SAVE            "Salvesta INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Muuda valitud >"
+
+    IDS_DLG_EXEC_ADD_APP        "Lisa 16-bitine rakendus..."
+
+    IDS_DLG_EXEC_LOAD           "Laadi .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Salvesta .otvdm-fail..."
+
+    IDS_STEP_INSTALL_OTVDM      "Installi OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Uuenda OTVDM"
+
+    IDS_STEP_TEST_16            "Testi 16-bitist rakendust"
+
+    IDS_STEP_INSTALL_PREFIX     "Installi "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installi"
+
+    IDS_DLG_UNINST_GRP          "Installitud OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Kustuta installitud programmifailid kettalt"
+
+    IDS_DLG_UNINST_NOW          "Desinstalli OTVDM kohe"
+
+    IDS_DLG_FIELD_CAP           "Muuda otvdm.ini valikut"
+
+    IDS_DLG_FIELD_DEFAULT       "Kasuta vaikeväärtust (otvdm.ini-s kommenteeritud)"
+
+    IDS_DLG_FIELD_DRIVE         "Kettatähis:"
+
+    IDS_DLG_APP_CAP             "Seadista 16-bitine rakendus"
+
+    IDS_DLG_APP_NAME            "Rakenduse nimi:"
+
+    IDS_DLG_APP_SRC_TYPE        "Allika tüüp:"
+
+    IDS_DLG_APP_RAD_EXE         "Installifail (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-kettatõmmis (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Allika tee:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO valikud"
+
+    IDS_DLG_APP_ISO_MOUNT       "Ühenda ISO otse"
+
+    IDS_DLG_APP_ISO_COPY        "Kopeeri / Paki ISO kausta:"
+
+    IDS_DLG_APP_ISO_TEMP        "Ajutine"
+
+    IDS_DLG_APP_AUTORUN         "Tuvasta AUTORUN.INF / SETUP.EXE automaatselt"
+
+    IDS_DLG_APP_EXE             "Installi-EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Rakenduse kaust:"
+
+    IDS_DLG_APP_32BIT           "32-bitine rakendus 16-bitise installeriga"
+
+    IDS_DLG_APP_EDIT_INI        "Muuda rakenduse otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Tühjenda INI"
+
+    IDS_DLG_APP_RECORD          "Käivita && Salvesta..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Tühjenda sammud"
+
+    IDS_DLG_APP_STEPS_INIT      "Salvestatud sammud: 0"
+
+    IDS_DLG_REC_CAP             "Rakenduse installi salvestamine"
+
+    IDS_DLG_REC_COUNT_INIT      "Jäädvustatud sammud: 0"
+
+    IDS_DLG_REC_PAUSE           "Peata"
+
+    IDS_DLG_REC_FINISH          "Lõpeta && Salvesta"
+
+    IDS_DLG_ISO_CAP             "Tuvastati mittestandardne ISO sektorisuurus"
+
+    IDS_DLG_ISO_TEMP            "Loo installimiseks ajutine 2048-baidine ISO (kustutatakse automaatselt)"
+
+    IDS_DLG_ISO_CONVERT         "Teisenda && salvesta uus 2048-baidine ISO kohe..."
+
+    IDS_DLG_ISO_COPYMODE        "Lülitu hoopis Kopeeri / Paki lahti režiimi"
+
+    IDS_DLG_ISOPROG_CAP         "ISO-tõmmise töötlemine..."
+
+    IDS_DLG_ISOPROG_WORK        "Töötlemine..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Installitud (v%1) asukohta: %2"
+    IDS_STATUS_INSTALLED_AT      "Installitud asukohta: %1"
+    IDS_STATUS_NONE_DETECTED    "Aktiivset OTVDM installatsiooni ei tuvastatud."
+    IDS_UNINSTALL_TITLE         "OTVDM desinstallimine"
+    IDS_UNINSTALL_ERROR         "Desinstallimise viga"
+    IDS_DLG_REC_RESUME          "Jätka"
+    IDS_ERR_LOAD_INI            "INI-faili avamine ebaõnnestus."
+    IDS_ERR_LOAD_INI_TITLE      "INI laadimise viga"
+    IDS_ERR_ISO_CONV_TITLE      "ISO teisendamise viga"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM installimise viga"
+    IDS_ERR_ISO_TITLE           "ISO viga"
+    IDS_ERR_REC_NO_EXE          "Installeri käivitusfaili ei leitud."
+    IDS_ERR_REC_TITLE           "Salvestamise viga"
+    IDS_ERR_APP_INI_TITLE       "Rakenduse otvdm.ini viga"
+    IDS_ERR_LAUNCH_TITLE        "Käivitamise viga"
+    IDS_ERR_LOAD_TITLE          "Laadimise viga"
+    IDS_STATUS_INSTALLED_VER     "Installitud (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Salvesta INI"
+    IDS_DLG_SAVED_INI_MSG        "INI-fail salvestatud:"
+    IDS_ERR_SAVE_INI_TITLE       "INI salvestamise viga"
+    IDS_ERR_SAVE_INI_MSG         "INI-faili salvestamine ebaõnnestus:"
+    IDS_DLG_SAVED_PLAN_MSG       "Taasesitusfail salvestatud:"
+    IDS_ERR_SAVE_TITLE           "Salvestamise viga"
+    IDS_ERR_SAVE_PLAN_MSG        "Taasesitusfaili salvestamine ebaõnnestus:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Taasesitusfaili salvestamine ebaõnnestus (%1):"
+    IDS_BROWSE_DIR               "Valige kataloog:"
+    IDS_BROWSE_ISO_COPY_DIR      "Valige kaust ISO sisu lahtipakkimiseks/kopeerimiseks:"
+    IDS_BROWSE_APP_TARGET_DIR    "Valige rakenduse installikaust:"
+    IDS_BROWSE_OTVDM_DIR         "Valige OTVDM installikaust:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM on nõutav"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole veel sihtkausta installitud. Kas installida OTVDM kohe, et rakendust salvestada?"
+END
+

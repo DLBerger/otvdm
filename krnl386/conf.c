@@ -387,33 +387,107 @@ static int collect_iso_specs(char out_specs[OTVDM_MAX_ISOS][MAX_PATH], const cha
     }
 
     const OTVDM_OPTION_DEF *opt = find_option(OTVDM_OPT_ISO);
-    char raw[MAX_PATH * 4];
-    const char *source = NULL;
-    if (!opt || !resolve_option_value(opt, raw, sizeof(raw), &source) || !raw[0])
-        return 0;
+    if (!opt) return 0;
 
-    const char *p = raw;
-    while (*p)
+    char raw_lines[OTVDM_MAX_ISOS][MAX_PATH * 4];
+    int raw_count = 0;
+    const char *source = NULL;
+
+    if (opt->cli_set)
     {
-        const char *semi = strchr(p, ';');
-        size_t len = semi ? (size_t)(semi - p) : strlen(p);
-        while (len > 0 && (*p == ' ' || *p == '\t')) { p++; len--; }
-        while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t')) len--;
-        if (len > 0)
+        snprintf(raw_lines[0], sizeof(raw_lines[0]), "%s", opt->cli_value);
+        raw_count = 1;
+        source = "command line";
+    }
+    else
+    {
+        char env_buf[MAX_PATH * 4];
+        DWORD len = GetEnvironmentVariableA(opt->env_name, env_buf, sizeof(env_buf));
+        if (len > 0 && len < sizeof(env_buf))
         {
-            if (count >= OTVDM_MAX_ISOS)
-            {
-                if (errbuf) snprintf(errbuf, errbuf_size, "Too many ISOs specified (maximum is %d).", OTVDM_MAX_ISOS);
-                return -1;
-            }
-            if (len >= MAX_PATH) len = MAX_PATH - 1;
-            memcpy(out_specs[count], p, len);
-            out_specs[count][len] = '\0';
-            if (sources) sources[count] = source;
-            count++;
+            snprintf(raw_lines[0], sizeof(raw_lines[0]), "%s", env_buf);
+            raw_count = 1;
+            source = opt->env_name;
         }
-        if (!semi) break;
-        p = semi + 1;
+        else
+        {
+            const char *inis[3] = { explicit_ini_path, app_ini_path, otvdm_ini_path };
+            for (int ii = 0; ii < 3 && raw_count == 0; ii++)
+            {
+                const char *ini_path = inis[ii];
+                FILE *fp;
+                char line[MAX_PATH * 4];
+                BOOL in_otvdm = FALSE;
+                if (!ini_path || !ini_path[0]) continue;
+                fp = fopen(ini_path, "r");
+                if (!fp) continue;
+                while (fgets(line, sizeof(line), fp))
+                {
+                    char *s = line;
+                    char *eq;
+                    char *end;
+                    while (*s == ' ' || *s == '\t') s++;
+                    if (*s == ';' || *s == '#' || *s == '\r' || *s == '\n' || !*s) continue;
+                    if (*s == '[')
+                    {
+                        char *rb = strchr(s + 1, ']');
+                        if (rb)
+                        {
+                            *rb = '\0';
+                            in_otvdm = (!_stricmp(s + 1, "otvdm"));
+                        }
+                        continue;
+                    }
+                    if (!in_otvdm) continue;
+                    eq = strchr(s, '=');
+                    if (!eq) continue;
+                    end = eq;
+                    while (end > s && (end[-1] == ' ' || end[-1] == '\t')) end--;
+                    if ((size_t)(end - s) == strlen(OTVDM_OPT_ISO) && !_strnicmp(s, OTVDM_OPT_ISO, strlen(OTVDM_OPT_ISO)))
+                    {
+                        char *val = eq + 1;
+                        size_t vlen = strlen(val);
+                        while (vlen > 0 && (val[vlen - 1] == '\r' || val[vlen - 1] == '\n' || val[vlen - 1] == ' ' || val[vlen - 1] == '\t'))
+                            val[--vlen] = '\0';
+                        while (*val == ' ' || *val == '\t') val++;
+                        if (*val && raw_count < OTVDM_MAX_ISOS)
+                        {
+                            snprintf(raw_lines[raw_count], sizeof(raw_lines[raw_count]), "%s", val);
+                            raw_count++;
+                            source = ini_path;
+                        }
+                    }
+                }
+                fclose(fp);
+            }
+        }
+    }
+
+    for (int ri = 0; ri < raw_count; ri++)
+    {
+        const char *p = raw_lines[ri];
+        while (*p)
+        {
+            const char *semi = strchr(p, ';');
+            size_t len = semi ? (size_t)(semi - p) : strlen(p);
+            while (len > 0 && (*p == ' ' || *p == '\t')) { p++; len--; }
+            while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t')) len--;
+            if (len > 0)
+            {
+                if (count >= OTVDM_MAX_ISOS)
+                {
+                    if (errbuf) snprintf(errbuf, errbuf_size, "Too many ISOs specified (maximum is %d).", OTVDM_MAX_ISOS);
+                    return -1;
+                }
+                if (len >= MAX_PATH) len = MAX_PATH - 1;
+                memcpy(out_specs[count], p, len);
+                out_specs[count][len] = '\0';
+                if (sources) sources[count] = source;
+                count++;
+            }
+            if (!semi) break;
+            p = semi + 1;
+        }
     }
     return count;
 }
@@ -857,6 +931,24 @@ DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, 
         if (size > 0) ret[0] = '\0';
         LeaveCriticalSection(&critical_section);
         return 0;
+    }
+
+    if (strchr(val, '%'))
+    {
+        char exp_val[MAX_PATH] = "";
+        DWORD exp_len = ExpandEnvironmentStringsA(val, exp_val, sizeof(exp_val));
+        if (exp_len > 0 && exp_len < sizeof(exp_val))
+        {
+            snprintf(val, sizeof(val), "%s", exp_val);
+        }
+        if (!_stricmp(val, "%windir%"))
+        {
+            char win_dir[MAX_PATH] = "";
+            if (GetWindowsDirectoryA(win_dir, sizeof(win_dir)) > 0)
+            {
+                snprintf(val, sizeof(val), "%s", win_dir);
+            }
+        }
     }
 
     if (!PathIsRelativeA(val))

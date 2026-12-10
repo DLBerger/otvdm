@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_LITHUANIAN, SUBLANG_LITHUANIAN
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM sąranka"
+
+    IDS_WIZARD_WELCOME_TITLE    "Sveiki atvykę į OTVDM sąranką"
+
+    IDS_WIZARD_WELCOME_SUB      "Įdiekite, atnaujinkite, konfigūruokite otvdm.ini arba įrašykite 16 bitų programas."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM diegimo parinktys"
+
+    IDS_WIZARD_INSTALL_SUB      "Pasirinkite paskirties aplanką ir Windows integravimo nustatymus."
+
+    IDS_WIZARD_INI_TITLE        "Tinkinti otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigūruokite visuotines OTVDM vykdymo parinktis."
+
+    IDS_WIZARD_APPS_TITLE       "Programos ir įrašymo įrankis"
+
+    IDS_WIZARD_APPS_SUB         "Pridėkite 16 bitų programas, prijunkite arba nukopijuokite ISO ir įrašykite."
+
+    IDS_WIZARD_EXEC_TITLE       "Įrašyti ir vykdyti"
+
+    IDS_WIZARD_EXEC_SUB         "Išsaugokite .otvdm failą arba paleiskite diegimą dabar."
+
+    IDS_WIZARD_UNINST_TITLE     "Pašalinti OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Pašalinkite OTVDM Windows integraciją ir pasirenkamus programos failus."
+
+    IDS_STATUS_INSTALLED        "Įdiegta"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM šiuo metu nėra įdiegtas šioje sistemoje."
+
+    IDS_READY                   "Paruošta."
+
+    IDS_INSTALL_COMPLETE        "Diegimas baigtas."
+
+    IDS_UNINSTALL_COMPLETE      "Pašalinimas baigtas."
+
+    IDS_RECORDING_ACTIVE        "Vyksta įrašymas..."
+
+    IDS_RECORDING_PAUSED        "Įrašymas pristabdytas."
+
+    IDS_BTN_INSTALL             "Įdiegti"
+
+    IDS_BTN_FINISHED            "Baigta"
+
+    IDS_BTN_OK                  "Gerai"
+
+    IDS_BTN_CANCEL              "Atšaukti"
+
+    IDS_BTN_BROWSE              "Naršyti..."
+
+    IDS_BTN_ADD                 "Pridėti..."
+
+    IDS_BTN_EDIT                "Redaguoti..."
+
+    IDS_BTN_REMOVE              "Pašalinti"
+
+    IDS_BTN_MOVE_UP             "Aukštyn"
+
+    IDS_BTN_MOVE_DOWN           "Žemyn"
+
+    IDS_BTN_SAVE                "Išsaugoti"
+
+    IDS_STATUS_DETECTING        "Aptinkama..."
+    IDS_BTN_NEXT                "Toliau"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Dabartinė sistemos būsena"
+
+    IDS_DLG_WELCOME_ACTION      "Pasirinkite veiksmą:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Įdiegti arba atnaujinti OTVDM (su pasirenkamomis programomis)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Keisti esamą otvdm.ini konfigūraciją"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Pašalinti OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Įdiegti ir įrašyti 16 bitų programas"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM paskirties aplankas:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integravimo && atnaujinimo parinktys"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Slėpti konsolės langą (naudoti otvdmw.exe, rekomenduojama)"
+
+    IDS_DLG_CHK_MERGE_INI       "Išmaniai sujungti esamus otvdm.ini nustatymus (išsaugo otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Išsaugoti esamus WINDOWS aplanko failus (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Sukurti nuorodas meniu Pradėti"
+
+    IDS_DLG_INI_CAT             "Kategorija:"
+
+    IDS_DLG_INI_RESET_CUR       "Atstatyti esamą"
+
+    IDS_DLG_INI_RESET_CAT       "Atstatyti kategoriją"
+
+    IDS_DLG_INI_LOAD            "Įkelti INI..."
+
+    IDS_DLG_INI_SAVE            "Išsaugoti INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Redaguoti pažymėtą >"
+
+    IDS_DLG_EXEC_ADD_APP        "Pridėti 16 bitų programą..."
+
+    IDS_DLG_EXEC_LOAD           "Įkelti .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Išsaugoti .otvdm failą..."
+
+    IDS_STEP_INSTALL_OTVDM      "Įdiegti OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Atnaujinti OTVDM"
+
+    IDS_STEP_TEST_16            "Išbandyti 16 bitų programą"
+
+    IDS_STEP_INSTALL_PREFIX     "Įdiegti "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Įdiegti"
+
+    IDS_DLG_UNINST_GRP          "Įdiegtas OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Ištrinti įdiegtus programos failus iš disko"
+
+    IDS_DLG_UNINST_NOW          "Pašalinti OTVDM dabar"
+
+    IDS_DLG_FIELD_CAP           "Redaguoti otvdm.ini parinktį"
+
+    IDS_DLG_FIELD_DEFAULT       "Naudoti numatytąjį (užkomentuota otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Disko raidė:"
+
+    IDS_DLG_APP_CAP             "Konfigūruoti 16 bitų programą"
+
+    IDS_DLG_APP_NAME            "Programos pavadinimas:"
+
+    IDS_DLG_APP_SRC_TYPE        "Šaltinio tipas:"
+
+    IDS_DLG_APP_RAD_EXE         "Diegimo vykdomasis failas (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO disko atvaizdas (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Šaltinio kelias:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO parinktys"
+
+    IDS_DLG_APP_ISO_MOUNT       "Prijungti ISO tiesiogiai"
+
+    IDS_DLG_APP_ISO_COPY        "Kopijuoti / Išskleisti ISO į aplanką:"
+
+    IDS_DLG_APP_ISO_TEMP        "Laikinas"
+
+    IDS_DLG_APP_AUTORUN         "Automatiškai aptikti AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Diegimo EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Programos aplankas:"
+
+    IDS_DLG_APP_32BIT           "32 bitų programa su 16 bitų diegimo programa"
+
+    IDS_DLG_APP_EDIT_INI        "Redaguoti programos otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Išvalyti INI"
+
+    IDS_DLG_APP_RECORD          "Paleisti && Įrašyti..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Išvalyti veiksmus"
+
+    IDS_DLG_APP_STEPS_INIT      "Įrašyti veiksmai: 0"
+
+    IDS_DLG_REC_CAP             "Įrašomas programos diegimas"
+
+    IDS_DLG_REC_COUNT_INIT      "Užfiksuoti veiksmai: 0"
+
+    IDS_DLG_REC_PAUSE           "Pristabdyti"
+
+    IDS_DLG_REC_FINISH          "Baigti && Išsaugoti"
+
+    IDS_DLG_ISO_CAP             "Aptiktas nestandartinis ISO sektoriaus dydis"
+
+    IDS_DLG_ISO_TEMP            "Sukurti laikiną 2048 baitų ISO diegimui (automatiškai ištrinti)"
+
+    IDS_DLG_ISO_CONVERT         "Konvertuoti && išsaugoti naują 2048 baitų ISO dabar..."
+
+    IDS_DLG_ISO_COPYMODE        "Vietoj to perjungti į Kopijavimo / Išskleidimo režimą"
+
+    IDS_DLG_ISOPROG_CAP         "Apdorojamas ISO atvaizdas..."
+
+    IDS_DLG_ISOPROG_WORK        "Vykdoma..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Įdiegta (v%1): %2"
+    IDS_STATUS_INSTALLED_AT      "Įdiegta: %1"
+    IDS_STATUS_NONE_DETECTED    "Aktyvaus OTVDM diegimo nerasta."
+    IDS_UNINSTALL_TITLE         "OTVDM šalinimas"
+    IDS_UNINSTALL_ERROR         "Šalinimo klaida"
+    IDS_DLG_REC_RESUME          "Tęsti"
+    IDS_ERR_LOAD_INI            "Nepavyko atidaryti INI failo."
+    IDS_ERR_LOAD_INI_TITLE      "INI įkėlimo klaida"
+    IDS_ERR_ISO_CONV_TITLE      "ISO konvertavimo klaida"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM diegimo klaida"
+    IDS_ERR_ISO_TITLE           "ISO klaida"
+    IDS_ERR_REC_NO_EXE          "Diegimo programos vykdomasis failas nerastas."
+    IDS_ERR_REC_TITLE           "Įrašymo klaida"
+    IDS_ERR_APP_INI_TITLE       "Programos otvdm.ini klaida"
+    IDS_ERR_LAUNCH_TITLE        "Paleidimo klaida"
+    IDS_ERR_LOAD_TITLE          "Įkėlimo klaida"
+    IDS_STATUS_INSTALLED_VER     "Įdiegta (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Įrašyti INI"
+    IDS_DLG_SAVED_INI_MSG        "INI failas įrašytas:"
+    IDS_ERR_SAVE_INI_TITLE       "INI įrašymo klaida"
+    IDS_ERR_SAVE_INI_MSG         "Nepavyko įrašyti INI failo:"
+    IDS_DLG_SAVED_PLAN_MSG       "Atkūrimo failas įrašytas:"
+    IDS_ERR_SAVE_TITLE           "Įrašymo klaida"
+    IDS_ERR_SAVE_PLAN_MSG        "Nepavyko įrašyti atkūrimo failo:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Nepavyko įrašyti atkūrimo failo (%1):"
+    IDS_BROWSE_DIR               "Pasirinkite katalogą:"
+    IDS_BROWSE_ISO_COPY_DIR      "Pasirinkite aplanką ISO turiniui išskleisti/kopijuoti:"
+    IDS_BROWSE_APP_TARGET_DIR    "Pasirinkite programos diegimo aplanką:"
+    IDS_BROWSE_OTVDM_DIR         "Pasirinkite OTVDM diegimo aplanką:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Reikalingas OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM dar neįdiegtas paskirties aplanke. Įdiegti OTVDM dabar, kad būtų galima įrašyti programą?"
+END
+

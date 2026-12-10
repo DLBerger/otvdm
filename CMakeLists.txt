@@ -92,9 +92,10 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
 endif()
 
 #-Dinline=__inline
-project(winevdm VERSION 1.0.1)
+project(otvdm VERSION 2.0.0)
 
 set(OTVDM_BUILD_NUMBER "" CACHE STRING "Optional override for 4th version component")
+set(OTVDM_VERSION_SUFFIX "" CACHE STRING "Optional override for branch/pre-release suffix")
 if (OTVDM_BUILD_NUMBER STREQUAL "")
   find_package(Git QUIET)
   if (GIT_FOUND)
@@ -104,6 +105,21 @@ if (OTVDM_BUILD_NUMBER STREQUAL "")
       OUTPUT_VARIABLE _WINEVDM_GIT_COUNT
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET)
+    if (OTVDM_VERSION_SUFFIX STREQUAL "")
+      execute_process(
+        COMMAND "${GIT_EXECUTABLE}" rev-parse --abbrev-ref HEAD
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        OUTPUT_VARIABLE _WINEVDM_GIT_BRANCH
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET)
+      if (_WINEVDM_GIT_BRANCH AND
+          NOT _WINEVDM_GIT_BRANCH STREQUAL "master" AND
+          NOT _WINEVDM_GIT_BRANCH STREQUAL "main" AND
+          NOT _WINEVDM_GIT_BRANCH STREQUAL "HEAD")
+        string(REGEX REPLACE "[^A-Za-z0-9._-]" "-" _WINEVDM_GIT_BRANCH_SAFE "${_WINEVDM_GIT_BRANCH}")
+        set(OTVDM_VERSION_SUFFIX "-${_WINEVDM_GIT_BRANCH_SAFE}")
+      endif()
+    endif()
   endif()
   if (_WINEVDM_GIT_COUNT MATCHES "^[0-9]+$")
     set(OTVDM_BUILD_NUMBER "${_WINEVDM_GIT_COUNT}")
@@ -112,7 +128,8 @@ if (OTVDM_BUILD_NUMBER STREQUAL "")
   endif()
 endif()
 set(OTVDM_VERSION_FULL "${PROJECT_VERSION}.${OTVDM_BUILD_NUMBER}")
-message(STATUS "winevdm: version      : ${OTVDM_VERSION_FULL}")
+set(OTVDM_VERSION_DISPLAY "${OTVDM_VERSION_FULL}${OTVDM_VERSION_SUFFIX}")
+message(STATUS "winevdm: version      : ${OTVDM_VERSION_DISPLAY}")
 
 if (MSVC)
   add_compile_options($<$<CONFIG:Release>:/Zi> $<$<CONFIG:Release>:/GL>)
@@ -133,7 +150,24 @@ elseif (WIN32)
         "See the top of CMakeLists.txt for how to select cl.exe.")
 endif() # compiler report
 
-set(ASM_TOOL_DIR )
+if (NOT DEFINED ASM_TOOL_DIR OR ASM_TOOL_DIR STREQUAL "")
+    find_program(_WINEVDM_FOUND_AS
+        NAMES as as.exe
+        HINTS
+            "C:/msys64/mingw32/bin"
+            "C:/msys64/ucrt64/bin"
+            "C:/msys64/mingw64/bin"
+            "C:/mingw32/bin"
+            "C:/MinGW/bin"
+    )
+    if (_WINEVDM_FOUND_AS)
+        get_filename_component(_WINEVDM_ASM_DIR "${_WINEVDM_FOUND_AS}" DIRECTORY)
+        set(ASM_TOOL_DIR "${_WINEVDM_ASM_DIR}/")
+        message(STATUS "winevdm: ASM_TOOL_DIR : ${ASM_TOOL_DIR}")
+    else()
+        set(ASM_TOOL_DIR "")
+    endif()
+endif()
 
 # ---------------------------------------------------------------------------
 # WINEVDM_SUPPRESS_MSVC_WARNINGS (default ON)
@@ -585,8 +619,14 @@ endif()
 if (WIN32)
   set(_WINEVDM_AS_EXE "${ASM_TOOL_DIR}as.exe")
   set(_WINEVDM_OBJCOPY_EXE "${ASM_TOOL_DIR}objcopy.exe")
+  add_executable(notepad_stub WIN32 tools/notepad_stub.c tools/notepad_stub.rc)
+  set_target_properties(notepad_stub PROPERTIES
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+  )
+  target_link_libraries(notepad_stub PRIVATE user32 shell32)
+
   set(_WINEVDM_PORTABLE_DEPS
-    otvdm otvdmw winhlp32 convspec libwine vm86 wow32 krnl386 user gdi win87em shell
+    otvdm otvdmw winhlp32 notepad_stub convspec libwine vm86 wow32 krnl386 user gdi win87em shell
     avifile comm commctrl commdlg compobj ctl3d ctl3dv2 ddeml dispdib display keyboard
     lzexpand mmsystem mouse msacm msvideo nddeapi ole2 ole2conv ole2disp ole2nls ole2prox
     ole2thk olecli olesvr regedit rmpatch sound storage system timer toolhelp typelib ver
@@ -602,6 +642,30 @@ if (WIN32)
   if (ENABLE_WHPXVM AND HAVE_WINHVPLATFORM_H AND HAVE_WHPX_TYPES)
     list(APPEND _WINEVDM_PORTABLE_DEPS whpxvm)
   endif()
+  set(_WINEVDM_CRT_DIR "")
+  if (MSVC AND CMAKE_C_COMPILER)
+    get_filename_component(_MSVC_BIN_X86 "${CMAKE_C_COMPILER}" DIRECTORY)
+    get_filename_component(_MSVC_BIN_HOST "${_MSVC_BIN_X86}" DIRECTORY)
+    get_filename_component(_MSVC_BIN_DIR "${_MSVC_BIN_HOST}" DIRECTORY)
+    get_filename_component(_MSVC_VER_DIR "${_MSVC_BIN_DIR}" DIRECTORY)
+    get_filename_component(_MSVC_TOOL_VER "${_MSVC_VER_DIR}" NAME)
+    get_filename_component(_MSVC_TOOLS_MSVC "${_MSVC_VER_DIR}" DIRECTORY)
+    get_filename_component(_MSVC_TOOLS_DIR "${_MSVC_TOOLS_MSVC}" DIRECTORY)
+    get_filename_component(_MSVC_VC_DIR "${_MSVC_TOOLS_DIR}" DIRECTORY)
+    set(_CRT_CANDIDATE "${_MSVC_VC_DIR}/Redist/MSVC/${_MSVC_TOOL_VER}/x86/Microsoft.VC${MSVC_TOOLSET_VERSION}.CRT")
+    if (EXISTS "${_CRT_CANDIDATE}")
+      set(_WINEVDM_CRT_DIR "${_CRT_CANDIDATE}")
+    else()
+      file(GLOB _CRT_GLOB "${_MSVC_VC_DIR}/Redist/MSVC/*/x86/Microsoft.VC*.CRT")
+      if (_CRT_GLOB)
+        list(SORT _CRT_GLOB)
+        list(GET _CRT_GLOB -1 _WINEVDM_CRT_DIR)
+      endif()
+    endif()
+    if (_WINEVDM_CRT_DIR)
+      message(STATUS "otvdm: x86 CRT dir   : ${_WINEVDM_CRT_DIR}")
+    endif()
+  endif()
   add_custom_target(portable_layout ALL
     COMMAND ${CMAKE_COMMAND} -E remove_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>"
     COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_SOURCE_DIR}/tools/package.ps1"
@@ -610,14 +674,15 @@ if (WIN32)
       -dst "${CMAKE_BINARY_DIR}/portable-$<CONFIG>"
       -objcopy "${_WINEVDM_OBJCOPY_EXE}"
       -as "${_WINEVDM_AS_EXE}"
-      -ver "${OTVDM_VERSION_FULL}"
+      -ver "${OTVDM_VERSION_DISPLAY}"
+      -crtDir "$<$<NOT:$<CONFIG:Debug>>:${_WINEVDM_CRT_DIR}>"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/WINDOWS" "$<TARGET_FILE_DIR:otvdm>/WINDOWS"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_BINARY_DIR}/portable-$<CONFIG>/dummydll" "$<TARGET_FILE_DIR:otvdm>/dummydll"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/otvdm.ini" "$<TARGET_FILE_DIR:otvdm>/otvdm.ini"
-    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_BINARY_DIR}/portable-$<CONFIG>" ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/otvdm-v${OTVDM_VERSION_FULL}.zip" --format=zip -- .
+    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_BINARY_DIR}/portable-$<CONFIG>" ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/otvdm-v${OTVDM_VERSION_DISPLAY}.zip" --format=zip -- .
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     DEPENDS ${_WINEVDM_PORTABLE_DEPS}
-    COMMENT "Creating portable otvdm layout, otvdm-v${OTVDM_VERSION_FULL}.zip, and populating WINDOWS/ and dummydll/ in output directory"
+    COMMENT "Creating portable otvdm layout, otvdm-v${OTVDM_VERSION_DISPLAY}.zip, and populating WINDOWS/ and dummydll/ in output directory"
   )
   add_subdirectory(installer)
 endif()

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_GREEK, SUBLANG_GREEK_GREECE
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Εγκατάσταση OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Καλώς ορίσατε στην εγκατάσταση OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Εγκαταστήστε, αναβαθμίστε, ρυθμίστε το otvdm.ini ή καταγράψτε εφαρμογές 16-bit."
+
+    IDS_WIZARD_INSTALL_TITLE    "Επιλογές εγκατάστασης OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Επιλέξτε φάκελο προορισμού και ρυθμίσεις ενσωμάτωσης Windows."
+
+    IDS_WIZARD_INI_TITLE        "Προσαρμογή otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Διαμορφώστε τις καθολικές επιλογές εκτέλεσης OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Εφαρμογές & Καταγραφέας"
+
+    IDS_WIZARD_APPS_SUB         "Προσθέστε εφαρμογές 16-bit, προσαρτήστε ή αντιγράψτε ISO και καταγράψτε."
+
+    IDS_WIZARD_EXEC_TITLE       "Αποθήκευση & Εκτέλεση"
+
+    IDS_WIZARD_EXEC_SUB         "Αποθηκεύστε το αρχείο .otvdm ή εκτελέστε την εγκατάσταση τώρα."
+
+    IDS_WIZARD_UNINST_TITLE     "Απεγκατάσταση OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Καταργήστε την ενσωμάτωση Windows και τα προαιρετικά αρχεία."
+
+    IDS_STATUS_INSTALLED        "Εγκατεστημένο"
+
+    IDS_STATUS_NOT_INSTALLED    "Το OTVDM δεν είναι εγκατεστημένο σε αυτό το σύστημα."
+
+    IDS_READY                   "Έτοιμο."
+
+    IDS_INSTALL_COMPLETE        "Η εγκατάσταση ολοκληρώθηκε."
+
+    IDS_UNINSTALL_COMPLETE      "Η απεγκατάσταση ολοκληρώθηκε."
+
+    IDS_RECORDING_ACTIVE        "Εγγραφή ενεργή..."
+
+    IDS_RECORDING_PAUSED        "Εγγραφή σε παύση."
+
+    IDS_BTN_INSTALL             "Εγκατάσταση"
+
+    IDS_BTN_FINISHED            "Ολοκληρώθηκε"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Άκυρο"
+
+    IDS_BTN_BROWSE              "Αναζήτηση..."
+
+    IDS_BTN_ADD                 "Προσθήκη..."
+
+    IDS_BTN_EDIT                "Επεξεργασία..."
+
+    IDS_BTN_REMOVE              "Αφαίρεση"
+
+    IDS_BTN_MOVE_UP             "Πάνω"
+
+    IDS_BTN_MOVE_DOWN           "Κάτω"
+
+    IDS_BTN_SAVE                "Αποθήκευση"
+
+    IDS_STATUS_DETECTING        "Εντοπισμός..."
+    IDS_BTN_NEXT                "Επόμενο"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Τρέχουσα κατάσταση συστήματος"
+
+    IDS_DLG_WELCOME_ACTION      "Επιλέξτε ενέργεια:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Εγκατάσταση ή αναβάθμιση OTVDM (με προαιρετικές εφαρμογές)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Τροποποίηση υπάρχουσας διαμόρφωσης otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Απεγκατάσταση OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Εγκατάσταση και καταγραφή εφαρμογών 16-bit"
+
+    IDS_DLG_INSTALL_DIR         "Φάκελος προορισμού OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Επιλογές ενσωμάτωσης && αναβάθμισης"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Απόκρυψη παραθύρου κονσόλας (otvdmw.exe, συνιστάται)"
+
+    IDS_DLG_CHK_MERGE_INI       "Έξυπνη συγχώνευση otvdm.ini (αποθηκεύει otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Διατήρηση αρχείων φακέλου WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Δημιουργία συντομεύσεων στο μενού Έναρξη"
+
+    IDS_DLG_INI_CAT             "Κατηγορία:"
+
+    IDS_DLG_INI_RESET_CUR       "Επαναφορά τρέχοντος"
+
+    IDS_DLG_INI_RESET_CAT       "Επαναφορά κατηγορίας"
+
+    IDS_DLG_INI_LOAD            "Φόρτωση INI..."
+
+    IDS_DLG_INI_SAVE            "Αποθήκευση INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Επεξεργασία επιλογής >"
+
+    IDS_DLG_EXEC_ADD_APP        "Προσθήκη εφαρμογής 16-bit..."
+
+    IDS_DLG_EXEC_LOAD           "Φόρτωση .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Αποθήκευση αρχείου .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Εγκατάσταση OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Αναβάθμιση OTVDM"
+
+    IDS_STEP_TEST_16            "Δοκιμή εφαρμογής 16-bit"
+
+    IDS_STEP_INSTALL_PREFIX     "Εγκατάσταση "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Εγκατάσταση"
+
+    IDS_DLG_UNINST_GRP          "Εγκατεστημένο OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Διαγραφή εγκατεστημένων αρχείων από το δίσκο"
+
+    IDS_DLG_UNINST_NOW          "Απεγκατάσταση OTVDM τώρα"
+
+    IDS_DLG_FIELD_CAP           "Επεξεργασία επιλογής otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Προεπιλογή (σχολιασμένο στο otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Γράμμα δίσκου:"
+
+    IDS_DLG_APP_CAP             "Ρύθμιση εφαρμογής 16-bit"
+
+    IDS_DLG_APP_NAME            "Όνομα:"
+
+    IDS_DLG_APP_SRC_TYPE        "Τύπος πηγής:"
+
+    IDS_DLG_APP_RAD_EXE         "Εκτελέσιμο εγκατάστασης (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Εικόνα δίσκου ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Διαδρομή:"
+
+    IDS_DLG_APP_ISO_GRP         "Επιλογές ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Άμεση προσάρτηση ISO"
+
+    IDS_DLG_APP_ISO_COPY        "Αντιγραφή / Εξαγωγή ISO σε φάκελο:"
+
+    IDS_DLG_APP_ISO_TEMP        "Προσωρινό"
+
+    IDS_DLG_APP_AUTORUN         "Αυτόματος εντοπισμός AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE εγκατάστασης:"
+
+    IDS_DLG_APP_ARGS            "Ορίσμ.:"
+
+    IDS_DLG_APP_TARGET          "Φάκελος:"
+
+    IDS_DLG_APP_32BIT           "Εφαρμογή 32-bit με πρόγραμμα εγκατάστασης 16-bit"
+
+    IDS_DLG_APP_EDIT_INI        "Επεξεργασία otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Εκκαθάριση INI"
+
+    IDS_DLG_APP_RECORD          "Εκκίνηση && Εγγραφή..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Εκκαθάριση βημάτων"
+
+    IDS_DLG_APP_STEPS_INIT      "Καταγεγραμμένα βήματα: 0"
+
+    IDS_DLG_REC_CAP             "Καταγραφή εγκατάστασης εφαρμογής"
+
+    IDS_DLG_REC_COUNT_INIT      "Βήματα: 0"
+
+    IDS_DLG_REC_PAUSE           "Παύση"
+
+    IDS_DLG_REC_FINISH          "Τέλος && Αποθήκευση"
+
+    IDS_DLG_ISO_CAP             "Εντοπίστηκε μη τυπικό μέγεθος τομέα ISO"
+
+    IDS_DLG_ISO_TEMP            "Δημιουργία προσωρινού ISO 2048 byte για εγκατάσταση (αυτόματη διαγραφή)"
+
+    IDS_DLG_ISO_CONVERT         "Μετατροπή && αποθήκευση νέου ISO 2048 byte τώρα..."
+
+    IDS_DLG_ISO_COPYMODE        "Εναλλαγή σε λειτουργία Αντιγραφής / Εξαγωγής"
+
+    IDS_DLG_ISOPROG_CAP         "Επεξεργασία εικόνας ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Εκτέλεση..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Εγκατεστημένο (v%1) στο: %2"
+    IDS_STATUS_INSTALLED_AT      "Εγκατεστημένο στο: %1"
+    IDS_STATUS_NONE_DETECTED    "Δεν εντοπίστηκε ενεργή εγκατάσταση OTVDM."
+    IDS_UNINSTALL_TITLE         "Απεγκατάσταση OTVDM"
+    IDS_UNINSTALL_ERROR         "Σφάλμα απεγκατάστασης"
+    IDS_DLG_REC_RESUME          "Συνέχιση"
+    IDS_ERR_LOAD_INI            "Αποτυχία ανοίγματος αρχείου INI."
+    IDS_ERR_LOAD_INI_TITLE      "Σφάλμα φόρτωσης INI"
+    IDS_ERR_ISO_CONV_TITLE      "Σφάλμα μετατροπής ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Σφάλμα εγκατάστασης OTVDM"
+    IDS_ERR_ISO_TITLE           "Σφάλμα ISO"
+    IDS_ERR_REC_NO_EXE          "Δεν βρέθηκε το εκτελέσιμο αρχείο εγκατάστασης."
+    IDS_ERR_REC_TITLE           "Σφάλμα εγγραφής"
+    IDS_ERR_APP_INI_TITLE       "Σφάλμα otvdm.ini εφαρμογής"
+    IDS_ERR_LAUNCH_TITLE        "Σφάλμα εκκίνησης"
+    IDS_ERR_LOAD_TITLE          "Σφάλμα φόρτωσης"
+    IDS_STATUS_INSTALLED_VER     "Εγκατεστημένο (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Αποθήκευση INI"
+    IDS_DLG_SAVED_INI_MSG        "Το αρχείο INI αποθηκεύτηκε:"
+    IDS_ERR_SAVE_INI_TITLE       "Σφάλμα αποθήκευσης INI"
+    IDS_ERR_SAVE_INI_MSG         "Αποτυχία αποθήκευσης αρχείου INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Το αρχείο αναπαραγωγής αποθηκεύτηκε:"
+    IDS_ERR_SAVE_TITLE           "Σφάλμα αποθήκευσης"
+    IDS_ERR_SAVE_PLAN_MSG        "Αποτυχία αποθήκευσης αρχείου αναπαραγωγής:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Αποτυχία αποθήκευσης αρχείου αναπαραγωγής (%1):"
+    IDS_BROWSE_DIR               "Επιλέξτε κατάλογο:"
+    IDS_BROWSE_ISO_COPY_DIR      "Επιλέξτε φάκελο για εξαγωγή/αντιγραφή περιεχομένων ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Επιλέξτε φάκελο εγκατάστασης εφαρμογής:"
+    IDS_BROWSE_OTVDM_DIR         "Επιλέξτε φάκελο εγκατάστασης OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Απαιτείται OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "Το OTVDM δεν είναι εγκατεστημένο στον φάκελο προορισμού. Να εγκατασταθεί το OTVDM τώρα για να καταγραφεί η εφαρμογή;"
+END
+

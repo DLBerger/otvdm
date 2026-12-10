@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_HUNGARIAN, SUBLANG_HUNGARIAN_HUNGARY
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM Telepítő"
+
+    IDS_WIZARD_WELCOME_TITLE    "Üdvözli az OTVDM Telepítő"
+
+    IDS_WIZARD_WELCOME_SUB      "Telepítse, frissítse, konfigurálja az otvdm.ini-t vagy rögzítsen 16 bites appokat."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM telepítési beállítások"
+
+    IDS_WIZARD_INSTALL_SUB      "Válassza ki a célmappát és a Windows-integrációs beállításokat."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini testreszabása"
+
+    IDS_WIZARD_INI_SUB          "Globális OTVDM futásidejű beállítások konfigurálása."
+
+    IDS_WIZARD_APPS_TITLE       "Alkalmazások és élő rögzítő"
+
+    IDS_WIZARD_APPS_SUB         "Adjon hozzá 16 bites appokat, csatoljon vagy másoljon ISO-t és rögzítsen."
+
+    IDS_WIZARD_EXEC_TITLE       "Mentés és futtatás"
+
+    IDS_WIZARD_EXEC_SUB         "Mentse az .otvdm fájlt, vagy futtassa a telepítést most."
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM eltávolítása"
+
+    IDS_WIZARD_UNINST_SUB       "Távolítsa el az OTVDM Windows-integrációt és a választható programfájlokat."
+
+    IDS_STATUS_INSTALLED        "Telepítve"
+
+    IDS_STATUS_NOT_INSTALLED    "Az OTVDM jelenleg nincs telepítve ezen a rendszeren."
+
+    IDS_READY                   "Kész."
+
+    IDS_INSTALL_COMPLETE        "A telepítés befejeződött."
+
+    IDS_UNINSTALL_COMPLETE      "Az eltávolítás befejeződött."
+
+    IDS_RECORDING_ACTIVE        "Rögzítés aktív..."
+
+    IDS_RECORDING_PAUSED        "Rögzítés szüneteltetve."
+
+    IDS_BTN_INSTALL             "Telepítés"
+
+    IDS_BTN_FINISHED            "Befejezve"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Mégse"
+
+    IDS_BTN_BROWSE              "Tallózás..."
+
+    IDS_BTN_ADD                 "Hozzáadás..."
+
+    IDS_BTN_EDIT                "Szerkesztés..."
+
+    IDS_BTN_REMOVE              "Eltávolítás"
+
+    IDS_BTN_MOVE_UP             "Feljebb"
+
+    IDS_BTN_MOVE_DOWN           "Lejjebb"
+
+    IDS_BTN_SAVE                "Mentés"
+
+    IDS_STATUS_DETECTING        "Észlelés..."
+    IDS_BTN_NEXT                "Tovább"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Jelenlegi rendszerállapot"
+
+    IDS_DLG_WELCOME_ACTION      "Válasszon műveletet:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM telepítése vagy frissítése (opcionális appokkal)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Meglévő otvdm.ini konfiguráció módosítása"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM eltávolítása"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16 bites alkalmazások telepítése és rögzítése"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM célmappa:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrációs && frissítési beállítások"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Konzolablak elrejtése (otvdmw.exe használata, ajánlott)"
+
+    IDS_DLG_CHK_MERGE_INI       "Meglévő otvdm.ini beállítások összefésülése (otvdm.ini.bak mentése)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Meglévő WINDOWS mappa fájljainak megőrzése (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Parancsikonok létrehozása a Start menüben"
+
+    IDS_DLG_INI_CAT             "Kategória:"
+
+    IDS_DLG_INI_RESET_CUR       "Aktuális visszaállítása"
+
+    IDS_DLG_INI_RESET_CAT       "Kategória visszaállítása"
+
+    IDS_DLG_INI_LOAD            "INI betöltése..."
+
+    IDS_DLG_INI_SAVE            "INI mentése..."
+
+    IDS_DLG_INI_EDIT_SEL        "Kijelölt szerkesztése >"
+
+    IDS_DLG_EXEC_ADD_APP        "16 bites app hozzáadása..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm betöltése..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm fájl mentése..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM telepítése"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM frissítése"
+
+    IDS_STEP_TEST_16            "16 bites app tesztelése"
+
+    IDS_STEP_INSTALL_PREFIX     "Telepítés: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Telepítés"
+
+    IDS_DLG_UNINST_GRP          "Telepített OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Telepített programfájlok törlése a lemezről"
+
+    IDS_DLG_UNINST_NOW          "OTVDM eltávolítása most"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini beállítás szerkesztése"
+
+    IDS_DLG_FIELD_DEFAULT       "Alapértelmezett használata (megjegyzésként az otvdm.ini-ben)"
+
+    IDS_DLG_FIELD_DRIVE         "Meghajtóbetűjel:"
+
+    IDS_DLG_APP_CAP             "16 bites alkalmazás konfigurálása"
+
+    IDS_DLG_APP_NAME            "App neve:"
+
+    IDS_DLG_APP_SRC_TYPE        "Forrás típusa:"
+
+    IDS_DLG_APP_RAD_EXE         "Telepítőfájl (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO lemezkép (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Forrás útvonala:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO beállítások"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO közvetlen csatolása"
+
+    IDS_DLG_APP_ISO_COPY        "ISO másolása / kibontása mappába:"
+
+    IDS_DLG_APP_ISO_TEMP        "Ideiglenes"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE automatikus észlelése"
+
+    IDS_DLG_APP_EXE             "Telepítő EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "App mappa:"
+
+    IDS_DLG_APP_32BIT           "32 bites alkalmazás 16 bites telepítővel"
+
+    IDS_DLG_APP_EDIT_INI        "App otvdm.ini szerkesztése..."
+
+    IDS_DLG_APP_CLEAR_INI       "App INI törlése"
+
+    IDS_DLG_APP_RECORD          "Indítás && Rögzítés..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Lépések törlése"
+
+    IDS_DLG_APP_STEPS_INIT      "Rögzített lépések: 0"
+
+    IDS_DLG_REC_CAP             "Alkalmazástelepítés rögzítése"
+
+    IDS_DLG_REC_COUNT_INIT      "Rögzített lépések: 0"
+
+    IDS_DLG_REC_PAUSE           "Szünet"
+
+    IDS_DLG_REC_FINISH          "Befejezés && Mentés"
+
+    IDS_DLG_ISO_CAP             "Nem szabványos ISO szektorméret észlelve"
+
+    IDS_DLG_ISO_TEMP            "Ideiglenes 2048 bájtos ISO létrehozása telepítéshez (automatikus törlés)"
+
+    IDS_DLG_ISO_CONVERT         "Konvertálás && új 2048 bájtos ISO mentése most..."
+
+    IDS_DLG_ISO_COPYMODE        "Váltás Másolás / Kibontás módra"
+
+    IDS_DLG_ISOPROG_CAP         "ISO lemezkép feldolgozása..."
+
+    IDS_DLG_ISOPROG_WORK        "Feldolgozás..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Telepítve (v%1) ide: %2"
+    IDS_STATUS_INSTALLED_AT      "Telepítve ide: %1"
+    IDS_STATUS_NONE_DETECTED    "Nem található aktív OTVDM telepítés."
+    IDS_UNINSTALL_TITLE         "OTVDM eltávolítása"
+    IDS_UNINSTALL_ERROR         "Eltávolítási hiba"
+    IDS_DLG_REC_RESUME          "Folytatás"
+    IDS_ERR_LOAD_INI            "Az INI-fájl megnyitása sikertelen."
+    IDS_ERR_LOAD_INI_TITLE      "INI betöltési hiba"
+    IDS_ERR_ISO_CONV_TITLE      "ISO konvertálási hiba"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM telepítési hiba"
+    IDS_ERR_ISO_TITLE           "ISO hiba"
+    IDS_ERR_REC_NO_EXE          "A telepítő végrehajtható fájlja nem található."
+    IDS_ERR_REC_TITLE           "Rögzítési hiba"
+    IDS_ERR_APP_INI_TITLE       "Alkalmazás otvdm.ini hiba"
+    IDS_ERR_LAUNCH_TITLE        "Indítási hiba"
+    IDS_ERR_LOAD_TITLE          "Betöltési hiba"
+    IDS_STATUS_INSTALLED_VER     "Telepítve (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI mentése"
+    IDS_DLG_SAVED_INI_MSG        "INI-fájl elmentve:"
+    IDS_ERR_SAVE_INI_TITLE       "INI mentési hiba"
+    IDS_ERR_SAVE_INI_MSG         "Az INI-fájl mentése sikertelen:"
+    IDS_DLG_SAVED_PLAN_MSG       "Lejátszási fájl elmentve:"
+    IDS_ERR_SAVE_TITLE           "Mentési hiba"
+    IDS_ERR_SAVE_PLAN_MSG        "A lejátszási fájl mentése sikertelen:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "A lejátszási fájl mentése sikertelen (%1):"
+    IDS_BROWSE_DIR               "Válasszon könyvtárat:"
+    IDS_BROWSE_ISO_COPY_DIR      "Válasszon mappát az ISO-tartalom kibontásához/másolásához:"
+    IDS_BROWSE_APP_TARGET_DIR    "Válassza ki az alkalmazás telepítési mappáját:"
+    IDS_BROWSE_OTVDM_DIR         "Válassza ki az OTVDM telepítési mappáját:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM szükséges"
+    IDS_PROMPT_OTVDM_REQ_MSG     "Az OTVDM még nincs telepítve a célmappába. Telepíti most az OTVDM-et az alkalmazás rögzítéséhez?"
+END
+

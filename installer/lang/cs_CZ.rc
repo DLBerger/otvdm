@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_CZECH, SUBLANG_CZECH_CZECH_REPUBLIC
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Instalace OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Vítejte v instalaci OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Nainstalujte, aktualizujte, nastavte otvdm.ini nebo zaznamenejte 16bitové aplikace."
+
+    IDS_WIZARD_INSTALL_TITLE    "Možnosti instalace OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Vyberte cílovou složku a nastavení integrace se systémem Windows."
+
+    IDS_WIZARD_INI_TITLE        "Přizpůsobit otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Nakonfigurujte globální možnosti běhu OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Aplikace a záznamník"
+
+    IDS_WIZARD_APPS_SUB         "Přidejte 16bitové aplikace, připojte nebo zkopírujte ISO a nahrávejte."
+
+    IDS_WIZARD_EXEC_TITLE       "Uložit a spustit"
+
+    IDS_WIZARD_EXEC_SUB         "Uložte soubor .otvdm nebo spusťte instalaci nyní."
+
+    IDS_WIZARD_UNINST_TITLE     "Odinstalovat OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Odeberte integraci OTVDM ve Windows a volitelné soubory programu."
+
+    IDS_STATUS_INSTALLED        "Nainstalováno"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM není v tomto systému aktuálně nainstalován."
+
+    IDS_READY                   "Připraveno."
+
+    IDS_INSTALL_COMPLETE        "Instalace dokončena."
+
+    IDS_UNINSTALL_COMPLETE      "Odinstalace dokončena."
+
+    IDS_RECORDING_ACTIVE        "Probíhá záznam..."
+
+    IDS_RECORDING_PAUSED        "Záznam pozastaven."
+
+    IDS_BTN_INSTALL             "Instalovat"
+
+    IDS_BTN_FINISHED            "Dokončeno"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Storno"
+
+    IDS_BTN_BROWSE              "Procházet..."
+
+    IDS_BTN_ADD                 "Přidat..."
+
+    IDS_BTN_EDIT                "Upravit..."
+
+    IDS_BTN_REMOVE              "Odebrat"
+
+    IDS_BTN_MOVE_UP             "Nahoru"
+
+    IDS_BTN_MOVE_DOWN           "Dolů"
+
+    IDS_BTN_SAVE                "Uložit"
+
+    IDS_STATUS_DETECTING        "Zjišťování..."
+    IDS_BTN_NEXT                "Další"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Aktuální stav systému"
+
+    IDS_DLG_WELCOME_ACTION      "Vyberte akci:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Nainstalovat nebo aktualizovat OTVDM (s volitelnými aplikacemi)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Upravit stávající konfiguraci otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Odinstalovat OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Nainstalovat a zaznamenat 16bitové aplikace"
+
+    IDS_DLG_INSTALL_DIR         "Cílová složka OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Možnosti integrace && aktualizace"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Skrýt okno konzoly (použít otvdmw.exe, doporučeno)"
+
+    IDS_DLG_CHK_MERGE_INI       "Chytře sloučit stávající nastavení otvdm.ini (uloží otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Zachovat stávající soubory složky WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Vytvořit zástupce v nabídce Start"
+
+    IDS_DLG_INI_CAT             "Kategorie:"
+
+    IDS_DLG_INI_RESET_CUR       "Obnovit aktuální"
+
+    IDS_DLG_INI_RESET_CAT       "Obnovit kategorii"
+
+    IDS_DLG_INI_LOAD            "Načíst INI..."
+
+    IDS_DLG_INI_SAVE            "Uložit INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Upravit vybrané >"
+
+    IDS_DLG_EXEC_ADD_APP        "Přidat 16bitovou aplikaci..."
+
+    IDS_DLG_EXEC_LOAD           "Načíst .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Uložit soubor .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Instalovat OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Aktualizovat OTVDM"
+
+    IDS_STEP_TEST_16            "Otestovat 16bitovou aplikaci"
+
+    IDS_STEP_INSTALL_PREFIX     "Instalovat "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Instalovat"
+
+    IDS_DLG_UNINST_GRP          "Nainstalovaný OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Odstranit nainstalované soubory programu z disku"
+
+    IDS_DLG_UNINST_NOW          "Odinstalovat OTVDM nyní"
+
+    IDS_DLG_FIELD_CAP           "Upravit volbu otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Použít výchozí (zakomentováno v otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Písmeno jednotky:"
+
+    IDS_DLG_APP_CAP             "Konfigurovat 16bitovou aplikaci"
+
+    IDS_DLG_APP_NAME            "Název aplikace:"
+
+    IDS_DLG_APP_SRC_TYPE        "Typ zdroje:"
+
+    IDS_DLG_APP_RAD_EXE         "Instalační program (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Obraz disku ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Cesta ke zdroji:"
+
+    IDS_DLG_APP_ISO_GRP         "Možnosti ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Připojit ISO přímo"
+
+    IDS_DLG_APP_ISO_COPY        "Kopírovat / Rozbalit ISO do složky:"
+
+    IDS_DLG_APP_ISO_TEMP        "Dočasná"
+
+    IDS_DLG_APP_AUTORUN         "Automaticky rozpoznat AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Instalační EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Složka aplikace:"
+
+    IDS_DLG_APP_32BIT           "32bitová aplikace s 16bitovým instalátorem"
+
+    IDS_DLG_APP_EDIT_INI        "Upravit otvdm.ini aplikace..."
+
+    IDS_DLG_APP_CLEAR_INI       "Vymazat INI"
+
+    IDS_DLG_APP_RECORD          "Spustit && Nahrát..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Vymazat kroky"
+
+    IDS_DLG_APP_STEPS_INIT      "Nahrané kroky: 0"
+
+    IDS_DLG_REC_CAP             "Záznam instalace aplikace"
+
+    IDS_DLG_REC_COUNT_INIT      "Zachycené kroky: 0"
+
+    IDS_DLG_REC_PAUSE           "Pozastavit"
+
+    IDS_DLG_REC_FINISH          "Dokončit && Uložit"
+
+    IDS_DLG_ISO_CAP             "Zjištěna nestandardní velikost sektoru ISO"
+
+    IDS_DLG_ISO_TEMP            "Vytvořit dočasné 2048B ISO pro instalaci (automaticky odstranit)"
+
+    IDS_DLG_ISO_CONVERT         "Převést && uložit nové 2048B ISO nyní..."
+
+    IDS_DLG_ISO_COPYMODE        "Místo toho přepnout do režimu Kopírovat / Rozbalit"
+
+    IDS_DLG_ISOPROG_CAP         "Zpracování obrazu ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Pracuji..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Nainstalováno (v%1) v: %2"
+    IDS_STATUS_INSTALLED_AT      "Nainstalováno v: %1"
+    IDS_STATUS_NONE_DETECTED    "Nebyla zjištěna žádná aktivní instalace OTVDM."
+    IDS_UNINSTALL_TITLE         "Odinstalace OTVDM"
+    IDS_UNINSTALL_ERROR         "Chyba odinstalace"
+    IDS_DLG_REC_RESUME          "Pokračovat"
+    IDS_ERR_LOAD_INI            "Nepodařilo se otevřít soubor INI."
+    IDS_ERR_LOAD_INI_TITLE      "Chyba načtení INI"
+    IDS_ERR_ISO_CONV_TITLE      "Chyba převodu ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Chyba instalace OTVDM"
+    IDS_ERR_ISO_TITLE           "Chyba ISO"
+    IDS_ERR_REC_NO_EXE          "Spustitelný soubor instalátoru nebyl nalezen."
+    IDS_ERR_REC_TITLE           "Chyba záznamu"
+    IDS_ERR_APP_INI_TITLE       "Chyba otvdm.ini aplikace"
+    IDS_ERR_LAUNCH_TITLE        "Chyba spuštění"
+    IDS_ERR_LOAD_TITLE          "Chyba načtení"
+    IDS_STATUS_INSTALLED_VER     "Nainstalováno (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Uložit INI"
+    IDS_DLG_SAVED_INI_MSG        "Soubor INI uložen:"
+    IDS_ERR_SAVE_INI_TITLE       "Chyba uložení INI"
+    IDS_ERR_SAVE_INI_MSG         "Nepodařilo se uložit soubor INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Soubor přehrávání uložen:"
+    IDS_ERR_SAVE_TITLE           "Chyba uložení"
+    IDS_ERR_SAVE_PLAN_MSG        "Nepodařilo se uložit soubor přehrávání:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Nepodařilo se uložit soubor přehrávání (%1):"
+    IDS_BROWSE_DIR               "Vyberte adresář:"
+    IDS_BROWSE_ISO_COPY_DIR      "Vyberte složku pro extrakci/kopírování obsahu ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Vyberte instalační složku aplikace:"
+    IDS_BROWSE_OTVDM_DIR         "Vyberte instalační složku OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Je vyžadován OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ještě není v cílové složce nainstalován. Nainstalovat OTVDM nyní, aby bylo možné aplikaci zaznamenat?"
+END
+

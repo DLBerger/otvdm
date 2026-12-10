@@ -1,0 +1,209 @@
+# OTVDM Setup & Automation Manual (`otvdm-setup.exe`)
+
+`otvdm-setup.exe` is the standalone installer, configuration manager, and application-deployment automation tool for **OTVDM** on **Windows 10 and Windows 11+**.
+
+---
+
+## 1. Requirements & Privileges
+
+* **Operating System:** Windows 10 or Windows 11 (x64 or x86).
+* **Privileges:** Administrator privileges are required (the executable automatically prompts for UAC elevation) in order to:
+  * Install files into `%ProgramFiles(x86)%\otvdm`.
+  * Register 16-bit Windows integration (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64\0OTVDM`).
+  * Register **OTVDM (16-bit Windows Emulator)** in Windows **Settings → Apps → Installed apps**.
+  * Mount ISO images when deploying applications.
+
+---
+
+## 2. Quick Start
+
+* **Interactive Wizard:** Double-click `otvdm-setup.exe` (or `otvdm-setup-v<version>.exe`).
+* **Unattended Playback:** Run:
+  ```bat
+  otvdm-setup.exe /play="C:\path\to\my-setup.otvdm" /silent
+  ```
+  *(Passing a `.otvdm` file directly as the first argument also loads it into the installer.)*
+
+---
+
+## 3. Interactive Wizard Guide
+
+### Step 1: Welcome & Action Selection
+On launch, `otvdm-setup.exe` detects whether OTVDM is already installed (including previous `install.inf` / `installw.inf` installations) and offers four actions:
+
+1. **Install or Upgrade OTVDM** — Install OTVDM to a new system or upgrade an existing installation, customize `otvdm.ini`, and optionally install/record 16-bit applications.
+2. **Modify `otvdm.ini` Configuration** — Pre-loads the existing `otvdm.ini` from your OTVDM installation directory, opens the visual `otvdm.ini` editor, and saves changes back to the OTVDM installation directory (backing up `otvdm.ini.bak`).
+3. **Uninstall OTVDM** — Remove OTVDM Windows integration, Start Menu shortcuts, and optionally delete installed files.
+4. **Install and Record 16-bit Applications** — Goes directly to the **Install** step list to add, load (`.otvdm`), record, or run 16-bit application installations (requiring OTVDM to already be installed or checked in Step 1).
+
+---
+
+### Step 2: OTVDM Install / Upgrade Options
+* **Install Folder:** Defaults to your existing OTVDM folder (if upgrading) or `%SystemDrive%\otvdm` (for example, `C:\otvdm`).
+* **Hide console window (`otvdmw.exe`):** Recommended for normal desktop use. Uncheck to use `otvdm.exe` with a visible console window for diagnostic logs.
+* **Smart-merge existing `otvdm.ini` settings:** Preserves your active settings, custom keys, and custom sections (such as `[EnumFontLimitation]`) while updating `otvdm.ini` with newly added options and comments. A backup is always saved to `otvdm.ini.bak`.
+* **Preserve existing `WINDOWS` folder files:** Keeps existing `WINDOWS\WIN.INI`, `WINDOWS\SYSTEM.INI`, and `WINDOWS\SYSTEM\MIDIMAP.CFG` during upgrades.
+* **Create Start Menu shortcuts:** Adds shortcuts under **Start Menu → OTVDM** for `otvdm.ini`, `README.txt`, and `Uninstall OTVDM`.
+
+---
+
+### Step 3: Customizing `otvdm.ini`
+The visual `otvdm.ini` editor organizes settings by category:
+* **Display & Windowing:** `EnableVisualStyle`, `DisableAero`, `FixScreenSize`, `WindowMode`, `AdjustDPI`, `DWMDesktopDCFix`, `ForceFontQuality`, `EnableFontAntialias`, `DIBPalette`
+* **VM & CPU:** `vm` (`vm86.dll`, `haxmvm.dll`, `gvm.dll`, `whpxvm.dll`), `ForceSingleProcessor`, `PeekMessageSleep`, `VDMDOSVER`, `WINVER`, `IAmNotNT`
+* **Directories & Redirection:** `WINDIR`, `INIDir`, `EnableRegistryRedirection`, `SeparateTaskbar`, `SeparateWOWVDM`, `EnvironmentVariableLimitation`
+* **Fonts & Compatibility:** `EnumFontLimitation`, `[EnumFontLimitation]` font rules, `ElevationShim`, `dosemu`
+* **Debug & ISO:** `WineDebug`, `WINEDEBUG_LOG`, `ISO`, `UnmountISO`
+
+Each option is displayed in a scrollable, wide-row panel (auto-sized to the widest option and resizable in the per-application modal) with its setting name, a clickable circled **`i`** info button, and an inline editor on the right:
+* **Inline dropdown** for boolean/enum options: switch directly between `Default` and available choices.
+* **Inline integer text box** for numeric options (e.g. `AdjustDPI`, `PeekMessageSleep`, `DWMDesktopDCFixBackgroundColorR/G/B`): type a number directly (press **Enter** or move focus to commit with min/max range clamping) or leave blank for `Default`.
+* **Edit icon button** for complex or multi-value options (paths, strings, or `ISO` which supports multiple `ISO=` lines in order): opens the detail sub-panel (with **OK** focused by default, plus an ordered list editor and a **Drive Letter** dropdown defaulting to **Next available** and showing only drive letters not already allocated to other ISO entries). Use **Reset Current**, **Reset Category** (resets all visible options in the selected category, or all options when **All Categories** is chosen), **Load INI...**, and **Save INI...** to manage overrides while preserving all documentation comments in `otvdm.ini`.
+
+---
+
+### Step 4: Installing & Recording Applications (`0..N` Apps)
+You can queue any number of 16-bit applications to be installed as part of your setup or saved into a playback file:
+
+1. Click **Add Application**.
+2. Choose the **Installer Source**:
+   * **ISO Image (`.iso`):** Select an `.iso` file and choose how to handle it:
+     * **Mount directly:** Mounts the ISO in Windows, checks `AUTORUN.INF` for the launch command (falling back to `SETUP.EXE` / `INSTALL.EXE` or letting you pick an `.exe`), and unmounts it when finished.
+     * **Non-2048-Byte Sector ISOs:** `otvdm-setup.exe` automatically analyzes ISO sector geometry (`2048`, `1024`, `512`, `2352`, `2336`, `2448`-byte layouts). If Windows cannot mount the ISO directly, a dialog offers to:
+       1. **Create a temporary 2048-byte ISO** for the install (auto-deleted when done or aborted),
+       2. **Convert & save a permanent 2048-byte ISO** now (preserving the original CD volume label and current timestamps) and mount/use it, or
+       3. **Switch to Copy / Extract mode**.
+     * **Copy / Extract to local folder:** Extracts/copies the ISO contents using the built-in ISO9660/Joliet extractor (with a live progress bar modal) and runs `AUTORUN.INF` / `SETUP.EXE` from that folder. Leave **Temporary** checked (default) to delete the copied folder after installation finishes, or uncheck it to keep the files on disk.
+   * **Executable (`.exe`):** Select a `SETUP.EXE` or installer `.exe` directly on disk.
+3. *(Optional)* **32-bit application with 16-bit installer:**
+   * Check **32-bit application with 16-bit installer** when a 16-bit installer installs a 32-bit main application.
+   * Automatically sets `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%` (both expanded at launch), and `EnableRegistryRedirection=0` for the installer; requires OTVDM to already be installed or included in the installation plan.
+4. *(Optional)* **Per-Application `otvdm.ini`:**
+   * Click **Edit App `otvdm.ini`...** to set app-specific overrides or load/save an `.ini` file (for example, `AdjustDPI=120`, `ForceSingleProcessor=1`, or `EnableRegistryRedirection=1`), or click **Clear App INI** to remove all per-app overrides.
+   * Overrides are activated **before** launching the 16-bit installer (via `-ini=<file>` and `OTVDM_INI`) and also written to `otvdm.ini` in the application's installed folder afterward.
+5. **Live Capture ("Launch & Record"):**
+   * Click **Launch & Record** to run the 16-bit installer under OTVDM while `otvdm-setup.exe` watches the full process tree (including InstallShield child processes).
+   * Complete the application's setup normally—enter destination paths, names, serial keys, checkboxes, and button clicks (or click **Finish & Save** if the installer stays open after finishing).
+   * Captured steps record `controlId`, `caption`, deterministic `childIndex`, and UI Automation (`IUIAutomation`) identifiers so playback does not rely on screen resolution.
+   * When the installer exits, `otvdm-setup.exe` displays the captured steps and any newly created application directory (where the optional per-app `otvdm.ini` is written).
+   * During plan execution, `otvdm-setup.exe` also detects any newly registered `HKLM\...\Uninstall` entries (such as legacy `UNWISE.EXE` or 16-bit uninstallers without a UAC manifest) and wraps their `UninstallString` via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with a PowerShell `Start-Process -Verb RunAs -Wait` fallback if `otvdm-setup.exe` is unavailable) so Windows 11 Installed Apps and Control Panel both prompt for Administrator rights and remove any leftover application install folder (including copied ISO files) once the uninstaller exits.
+
+---
+
+### Step 4: Install (Steps, `.otvdm` Load/Save, & Execute)
+The **Install** page replaces the old Applications and Save/Execute pages with a single scrolling, borderless step checklist:
+* **Step 1 (`Install OTVDM` / `Upgrade OTVDM`):** Checked by default when installing/upgrading OTVDM; uncheck to skip OTVDM installation. Click **Edit...** to return to OTVDM Install Options and `otvdm.ini`.
+* **Step 2 (`Test 16-bit App`):** Unchecked by default; check to launch `WINDOWS\TEST16.EXE` on top of other windows during execution.
+* **Steps 3+ (`Install <application name>`):** One row per queued application with **Edit...**, **`-`** (delete), **`↑`**, and **`↓`** (reorder within application steps).
+* **Toolbar:** Use **Add 16-bit Application...** to add an app at any time, **Load `.otvdm`...** to load a playback file, and **Save `.otvdm` File...** to export the plan.
+* **Install / Finished & Cancel:** The wizard's primary button reads **Install** whenever any step is checked, unchecking each step as it completes and switching to **Finished** once all steps are unchecked. The wizard **Cancel** button is always active—normally exiting the installer, or aborting and unwinding the active step (terminating the installer process tree and cleaning up partial folders/ISOs) if clicked while running.
+
+---
+
+### Step 6: Uninstalling OTVDM
+* Removes `NtVdm64\0OTVDM` and legacy `NtVdm64\OTVDM` registry keys from both 32-bit and 64-bit registry views.
+* Removes **OTVDM (16-bit Windows Emulator)** from **Installed apps** and cleans up Start Menu shortcuts.
+* If **Delete installed program files from disk** is checked, removes all files in the OTVDM folder (scheduling self-deletion of `otvdm-setup.exe` on exit if run from inside that folder).
+
+---
+
+## 4. Command-Line Reference
+
+```text
+otvdm-setup.exe [options]
+```
+
+| Flag | Description |
+|------|-------------|
+| `/play=<file>` | Load and run a `.otvdm` playback file (or pass `<file.otvdm>` directly). |
+| `/install` | Install or upgrade OTVDM using CLI options (no wizard). |
+| `/uninstall` | Uninstall existing OTVDM installation. |
+| `/silent` (or `/quiet`, `/S`) | Run unattended with no message boxes or UI prompts. |
+| `/dir=<path>` | Target OTVDM installation directory. |
+| `/noconsole` | Register `otvdmw.exe` (hide console window, default). |
+| `/console` | Register `otvdm.exe` (show console window). |
+| `/nomerge` | Overwrite `otvdm.ini` instead of smart-merging (still creates `otvdm.ini.bak`). |
+| `/ini=<path>` | Explicit existing `otvdm.ini` path to merge from. |
+| `/nopreservewin` | Overwrite `WINDOWS\WIN.INI`, `SYSTEM.INI`, and `MIDIMAP.CFG`. |
+| `/noshortcuts` | Skip creating Start Menu shortcuts. |
+| `/keepfiles` | Keep installed files on disk during `/uninstall`. |
+| `/lang=<tag>` | Override the installer UI language (e.g., `en-US`, `fr-CA`, `ja-JP`, `de-DE`, `he-IL`, `ar-SA`, `th-TH`). |
+| `/?` (or `/help`) | Show command-line usage help. |
+
+### Examples
+
+* **Silent OTVDM install to `C:\otvdm` merging an existing INI:**
+  ```bat
+  otvdm-setup.exe /install /silent /dir="C:\otvdm" /ini="D:\backup\otvdm.ini"
+  ```
+* **Silent full replay of OTVDM + custom INI + multiple apps:**
+  ```bat
+  otvdm-setup.exe /play="D:\Deploy\win16-suite.otvdm" /silent
+  ```
+* **Silent uninstall keeping files on disk:**
+  ```bat
+  otvdm-setup.exe /uninstall /silent /keepfiles
+  ```
+
+---
+
+## 5. Playback File Format (`.otvdm`)
+
+Playback files use UTF-8 JSON. Relative paths are resolved relative to the `.otvdm` file's directory, making it easy to distribute a `.otvdm` file alongside ISO images or installers on a USB drive or network share.
+
+```json
+{
+  "schemaVersion": 1,
+  "otvdm": {
+    "action": "install",
+    "installDir": "C:\\otvdm",
+    "hideConsole": true,
+    "mergeIni": true,
+    "preserveWindows": true,
+    "createShortcuts": true
+  },
+  "mainIniOverrides": {
+    "otvdm": {
+      "FixScreenSize": "1",
+      "WindowMode": "normal"
+    }
+  },
+  "applications": [
+    {
+      "name": "Example Win16 App",
+      "sourceType": "iso",
+      "isoPath": ".\\isos\\example_app.iso",
+      "isoMode": "copy",
+      "isoCopyDir": "C:\\otvdm\\sources\\ExampleApp",
+      "cleanupIsoCopy": false,
+      "useAutorun": true,
+      "exePath": "SETUP.EXE",
+      "exeArgs": "",
+      "targetDir": "C:\\EXAMPLE",
+      "is32BitWith16BitInstaller": false,
+      "perAppIniOverrides": {
+        "otvdm": {
+          "AdjustDPI": "120",
+          "ForceSingleProcessor": "1"
+        }
+      },
+      "steps": [
+        { "type": "WaitWindow", "title": "Example Setup", "timeoutMs": 30000 },
+        { "type": "ClickButton", "controlId": 1, "childIndex": 2, "caption": "&Next >" },
+        { "type": "SetText", "controlId": 1001, "childIndex": 0, "text": "C:\\EXAMPLE" },
+        { "type": "ClickButton", "controlId": 1, "childIndex": 3, "caption": "&Finish" }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 6. Troubleshooting & Tips
+
+* **`otvdm.ini` Precedence:** OTVDM resolves settings in this order (highest to lowest): CLI flags → `OTVDM_*` environment variables → `-ini=<file>` / `OTVDM_INI` → `<app_dir>\otvdm.ini` → `<otvdm_dir>\otvdm.ini`.
+* **Custom-Drawn 16-bit Installers:** `otvdm-setup.exe` identifies controls by `controlId`, `caption`, deterministic `childIndex` (including nested panels/groupboxes), and UI Automation (`IUIAutomation`) before falling back to `ClickRelative` (`xPercent`, `yPercent`) and keystrokes (`SendKeys`).
+* **`notepad.exe readme.txt` on Windows 11:** `WINDOWS\notepad.exe` (`notepad_stub.exe`) probes native `Sysnative\notepad.exe`, `Windows\notepad.exe`, `System32\notepad.exe`, and `%LOCALAPPDATA%\Microsoft\WindowsApps\notepad.exe` with `ShellExecuteExW` fallback so installers that launch Notepad at completion succeed on Windows 11.
+* **Antivirus / UAC:** Always run playback scripts from a trusted local or network location; UAC elevation is required once at launch for `otvdm-setup.exe`.
+* **Stuck ISO Mount:** If a playback run is aborted mid-install, any mounted ISO can be ejected from File Explorer or via PowerShell (`Dismount-DiskImage`).

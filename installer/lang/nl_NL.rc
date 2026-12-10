@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_DUTCH, SUBLANG_DUTCH
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-installatie"
+
+    IDS_WIZARD_WELCOME_TITLE    "Welkom bij OTVDM Setup"
+
+    IDS_WIZARD_WELCOME_SUB      "Installeer, upgrade of configureer otvdm.ini, of neem 16-bits apps op."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM-installatieopties"
+
+    IDS_WIZARD_INSTALL_SUB      "Kies de doelmap en Windows-integratieopties."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini aanpassen"
+
+    IDS_WIZARD_INI_SUB          "Algemene OTVDM-runtime-opties configureren."
+
+    IDS_WIZARD_APPS_TITLE       "Toepassingen & Live-recorder"
+
+    IDS_WIZARD_APPS_SUB         "Voeg 16-bits apps toe, koppel of kopieer ISO's en neem op."
+
+    IDS_WIZARD_EXEC_TITLE       "Opslaan & Uitvoeren"
+
+    IDS_WIZARD_EXEC_SUB         "Sla uw .otvdm-bestand op of voer de installatie nu uit."
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM verwijderen"
+
+    IDS_WIZARD_UNINST_SUB       "Verwijder OTVDM Windows-integratie en optionele programmabestanden."
+
+    IDS_STATUS_INSTALLED        "Geïnstalleerd"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM is momenteel niet op dit systeem geïnstalleerd."
+
+    IDS_READY                   "Gereed."
+
+    IDS_INSTALL_COMPLETE        "Installatie voltooid."
+
+    IDS_UNINSTALL_COMPLETE      "Verwijdering voltooid."
+
+    IDS_RECORDING_ACTIVE        "Opname actief..."
+
+    IDS_RECORDING_PAUSED        "Opname gepauzeerd."
+
+    IDS_BTN_INSTALL             "Installeren"
+
+    IDS_BTN_FINISHED            "Voltooid"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Annuleren"
+
+    IDS_BTN_BROWSE              "Bladeren..."
+
+    IDS_BTN_ADD                 "Toevoegen..."
+
+    IDS_BTN_EDIT                "Bewerken..."
+
+    IDS_BTN_REMOVE              "Verwijderen"
+
+    IDS_BTN_MOVE_UP             "Omhoog"
+
+    IDS_BTN_MOVE_DOWN           "Omlaag"
+
+    IDS_BTN_SAVE                "Opslaan"
+
+    IDS_STATUS_DETECTING        "Detecteren..."
+    IDS_BTN_NEXT                "Volgende"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Huidige systeemstatus"
+
+    IDS_DLG_WELCOME_ACTION      "Kies een actie:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM installeren of upgraden (met optionele apps)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Bestaande otvdm.ini-configuratie wijzigen"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM verwijderen"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16-bits toepassingen installeren en opnemen"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM-doelmap:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integratie- && upgrade-opties"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Consolevenster verbergen (otvdmw.exe gebruiken, aanbevolen)"
+
+    IDS_DLG_CHK_MERGE_INI       "Bestaande otvdm.ini-instellingen slim samenvoegen (bewaart otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Bestaande bestanden in map WINDOWS behouden (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Snelkoppelingen in Startmenu maken"
+
+    IDS_DLG_INI_CAT             "Categorie:"
+
+    IDS_DLG_INI_RESET_CUR       "Huidige herstellen"
+
+    IDS_DLG_INI_RESET_CAT       "Categorie herstellen"
+
+    IDS_DLG_INI_LOAD            "INI laden..."
+
+    IDS_DLG_INI_SAVE            "INI opslaan..."
+
+    IDS_DLG_INI_EDIT_SEL        "Selectie bewerken >"
+
+    IDS_DLG_EXEC_ADD_APP        "16-bits app toevoegen..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm laden..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm-bestand opslaan..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM installeren"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM upgraden"
+
+    IDS_STEP_TEST_16            "16-bits app testen"
+
+    IDS_STEP_INSTALL_PREFIX     "Installeren: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installeren"
+
+    IDS_DLG_UNINST_GRP          "Geïnstalleerde OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Geïnstalleerde programmabestanden van schijf verwijderen"
+
+    IDS_DLG_UNINST_NOW          "OTVDM nu verwijderen"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini-optie bewerken"
+
+    IDS_DLG_FIELD_DEFAULT       "Standaard gebruiken (uitgecommentarieerd in otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Stationsletter:"
+
+    IDS_DLG_APP_CAP             "16-bits toepassing configureren"
+
+    IDS_DLG_APP_NAME            "App-naam:"
+
+    IDS_DLG_APP_SRC_TYPE        "Brontype:"
+
+    IDS_DLG_APP_RAD_EXE         "Installatiebestand (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-schijfkopie (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Bronpad:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO-opties"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO direct koppelen"
+
+    IDS_DLG_APP_ISO_COPY        "ISO kopiëren / uitpakken naar map:"
+
+    IDS_DLG_APP_ISO_TEMP        "Tijdelijk"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE automatisch detecteren"
+
+    IDS_DLG_APP_EXE             "Setup-EXE:"
+
+    IDS_DLG_APP_ARGS            "Args:"
+
+    IDS_DLG_APP_TARGET          "App-map:"
+
+    IDS_DLG_APP_32BIT           "32-bits toepassing met 16-bits installatieprogramma"
+
+    IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bewerken..."
+
+    IDS_DLG_APP_CLEAR_INI       "App-INI wissen"
+
+    IDS_DLG_APP_RECORD          "Starten && Opnemen..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Stappen wissen"
+
+    IDS_DLG_APP_STEPS_INIT      "Opgenomen stappen: 0"
+
+    IDS_DLG_REC_CAP             "App-installatie opnemen"
+
+    IDS_DLG_REC_COUNT_INIT      "Vastgelegde stappen: 0"
+
+    IDS_DLG_REC_PAUSE           "Pauzeren"
+
+    IDS_DLG_REC_FINISH          "Voltooien && Opslaan"
+
+    IDS_DLG_ISO_CAP             "Niet-standaard ISO-sectorgrootte gedetecteerd"
+
+    IDS_DLG_ISO_TEMP            "Tijdelijke 2048-byte ISO maken voor installatie (auto-verwijderen)"
+
+    IDS_DLG_ISO_CONVERT         "Nu converteren && opslaan als nieuwe 2048-byte ISO..."
+
+    IDS_DLG_ISO_COPYMODE        "In plaats daarvan overschakelen naar Kopiëren / Uitpakken"
+
+    IDS_DLG_ISOPROG_CAP         "ISO-image verwerken..."
+
+    IDS_DLG_ISOPROG_WORK        "Bezig..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Geïnstalleerd (v%1) in: %2"
+    IDS_STATUS_INSTALLED_AT      "Geïnstalleerd in: %1"
+    IDS_STATUS_NONE_DETECTED    "Geen actieve OTVDM-installatie gedetecteerd."
+    IDS_UNINSTALL_TITLE         "OTVDM verwijderen"
+    IDS_UNINSTALL_ERROR         "Verwijderfout"
+    IDS_DLG_REC_RESUME          "Hervatten"
+    IDS_ERR_LOAD_INI            "Kan INI-bestand niet openen."
+    IDS_ERR_LOAD_INI_TITLE      "Fout bij laden van INI"
+    IDS_ERR_ISO_CONV_TITLE      "ISO-conversiefout"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM-installatiefout"
+    IDS_ERR_ISO_TITLE           "ISO-fout"
+    IDS_ERR_REC_NO_EXE          "Uitvoerbaar installatiebestand niet gevonden."
+    IDS_ERR_REC_TITLE           "Opnamefout"
+    IDS_ERR_APP_INI_TITLE       "Fout in app-otvdm.ini"
+    IDS_ERR_LAUNCH_TITLE        "Startfout"
+    IDS_ERR_LOAD_TITLE          "Laadfout"
+    IDS_STATUS_INSTALLED_VER     "Geïnstalleerd (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI opslaan"
+    IDS_DLG_SAVED_INI_MSG        "INI-bestand opgeslagen:"
+    IDS_ERR_SAVE_INI_TITLE       "Fout bij opslaan van INI"
+    IDS_ERR_SAVE_INI_MSG         "Kan INI-bestand niet opslaan:"
+    IDS_DLG_SAVED_PLAN_MSG       "Afspeelbestand opgeslagen:"
+    IDS_ERR_SAVE_TITLE           "Opslaan mislukt"
+    IDS_ERR_SAVE_PLAN_MSG        "Kan afspeelbestand niet opslaan:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Kan afspeelbestand niet opslaan (%1):"
+    IDS_BROWSE_DIR               "Selecteer map:"
+    IDS_BROWSE_ISO_COPY_DIR      "Selecteer map om ISO-inhoud uit te pakken/te kopiëren:"
+    IDS_BROWSE_APP_TARGET_DIR    "Selecteer installatiemap voor toepassing:"
+    IDS_BROWSE_OTVDM_DIR         "Selecteer OTVDM-installatiemap:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vereist"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM is nog niet geïnstalleerd in de doelmap. OTVDM nu installeren zodat de app kan worden opgenomen?"
+END
+

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_POLISH, SUBLANG_POLISH_POLAND
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Instalator OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Witamy w instalatorze OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Zainstaluj, zaktualizuj, skonfiguruj otvdm.ini lub nagraj aplikacje 16-bitowe."
+
+    IDS_WIZARD_INSTALL_TITLE    "Opcje instalacji OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Wybierz folder docelowy i ustawienia integracji z Windows."
+
+    IDS_WIZARD_INI_TITLE        "Dostosuj otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Skonfiguruj globalne opcje środowiska OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Aplikacje i rejestrator"
+
+    IDS_WIZARD_APPS_SUB         "Dodaj aplikacje 16-bitowe, zamontuj lub skopiuj ISO i nagrywaj."
+
+    IDS_WIZARD_EXEC_TITLE       "Zapisz i uruchom"
+
+    IDS_WIZARD_EXEC_SUB         "Zapisz plik .otvdm lub uruchom instalację teraz."
+
+    IDS_WIZARD_UNINST_TITLE     "Odinstaluj OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Usuń integrację OTVDM z Windows i opcjonalne pliki programu."
+
+    IDS_STATUS_INSTALLED        "Zainstalowano"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM nie jest obecnie zainstalowany w tym systemie."
+
+    IDS_READY                   "Gotowe."
+
+    IDS_INSTALL_COMPLETE        "Instalacja zakończona."
+
+    IDS_UNINSTALL_COMPLETE      "Odinstalowanie zakończone."
+
+    IDS_RECORDING_ACTIVE        "Nagrywanie aktywne..."
+
+    IDS_RECORDING_PAUSED        "Nagrywanie wstrzymane."
+
+    IDS_BTN_INSTALL             "Zainstaluj"
+
+    IDS_BTN_FINISHED            "Zakończono"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Anuluj"
+
+    IDS_BTN_BROWSE              "Przeglądaj..."
+
+    IDS_BTN_ADD                 "Dodaj..."
+
+    IDS_BTN_EDIT                "Edytuj..."
+
+    IDS_BTN_REMOVE              "Usuń"
+
+    IDS_BTN_MOVE_UP             "W górę"
+
+    IDS_BTN_MOVE_DOWN           "W dół"
+
+    IDS_BTN_SAVE                "Zapisz"
+
+    IDS_STATUS_DETECTING        "Wykrywanie..."
+    IDS_BTN_NEXT                "Dalej"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Bieżący stan systemu"
+
+    IDS_DLG_WELCOME_ACTION      "Wybierz działanie:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Zainstaluj lub zaktualizuj OTVDM (z opcjonalnymi aplikacjami)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Zmień istniejącą konfigurację otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Odinstaluj OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Zainstaluj i nagraj aplikacje 16-bitowe"
+
+    IDS_DLG_INSTALL_DIR         "Folder docelowy OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Opcje integracji && aktualizacji"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Ukryj okno konsoli (użyj otvdmw.exe, zalecane)"
+
+    IDS_DLG_CHK_MERGE_INI       "Inteligentnie scal ustawienia otvdm.ini (zapisuje otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Zachowaj istniejące pliki folderu WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Utwórz skróty w menu Start"
+
+    IDS_DLG_INI_CAT             "Kategoria:"
+
+    IDS_DLG_INI_RESET_CUR       "Resetuj bieżące"
+
+    IDS_DLG_INI_RESET_CAT       "Resetuj kategorię"
+
+    IDS_DLG_INI_LOAD            "Wczytaj INI..."
+
+    IDS_DLG_INI_SAVE            "Zapisz INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Edytuj zaznaczone >"
+
+    IDS_DLG_EXEC_ADD_APP        "Dodaj aplikację 16-bit..."
+
+    IDS_DLG_EXEC_LOAD           "Wczytaj .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Zapisz plik .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Zainstaluj OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Zaktualizuj OTVDM"
+
+    IDS_STEP_TEST_16            "Testuj aplikację 16-bitową"
+
+    IDS_STEP_INSTALL_PREFIX     "Zainstaluj "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Zainstaluj"
+
+    IDS_DLG_UNINST_GRP          "Zainstalowany OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Usuń zainstalowane pliki programu z dysku"
+
+    IDS_DLG_UNINST_NOW          "Odinstaluj OTVDM teraz"
+
+    IDS_DLG_FIELD_CAP           "Edytuj opcję otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Użyj domyślnej (zakomentowanej w otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Litera dysku:"
+
+    IDS_DLG_APP_CAP             "Konfiguruj aplikację 16-bitową"
+
+    IDS_DLG_APP_NAME            "Nazwa aplikacji:"
+
+    IDS_DLG_APP_SRC_TYPE        "Typ źródła:"
+
+    IDS_DLG_APP_RAD_EXE         "Plik instalatora (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Obraz płyty ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Ścieżka źródła:"
+
+    IDS_DLG_APP_ISO_GRP         "Opcje ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Zamontuj ISO bezpośrednio"
+
+    IDS_DLG_APP_ISO_COPY        "Kopiuj / Wypakuj ISO do folderu:"
+
+    IDS_DLG_APP_ISO_TEMP        "Tymczasowy"
+
+    IDS_DLG_APP_AUTORUN         "Automatycznie wykryj AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Plik EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Folder aplikacji:"
+
+    IDS_DLG_APP_32BIT           "Aplikacja 32-bitowa z instalatorem 16-bitowym"
+
+    IDS_DLG_APP_EDIT_INI        "Edytuj otvdm.ini aplikacji..."
+
+    IDS_DLG_APP_CLEAR_INI       "Wyczyść INI"
+
+    IDS_DLG_APP_RECORD          "Uruchom && Nagraj..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Wyczyść kroki"
+
+    IDS_DLG_APP_STEPS_INIT      "Nagrane kroki: 0"
+
+    IDS_DLG_REC_CAP             "Nagrywanie instalacji aplikacji"
+
+    IDS_DLG_REC_COUNT_INIT      "Przechwycone kroki: 0"
+
+    IDS_DLG_REC_PAUSE           "Wstrzymaj"
+
+    IDS_DLG_REC_FINISH          "Zakończ && Zapisz"
+
+    IDS_DLG_ISO_CAP             "Wykryto niestandardowy rozmiar sektora ISO"
+
+    IDS_DLG_ISO_TEMP            "Utwórz tymczasowy obraz ISO 2048 B do instalacji (auto-usuwanie)"
+
+    IDS_DLG_ISO_CONVERT         "Konwertuj && zapisz nowy obraz ISO 2048 B teraz..."
+
+    IDS_DLG_ISO_COPYMODE        "Przełącz na tryb Kopiuj / Wypakuj"
+
+    IDS_DLG_ISOPROG_CAP         "Przetwarzanie obrazu ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Przetwarzanie..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Zainstalowano (v%1) w: %2"
+    IDS_STATUS_INSTALLED_AT      "Zainstalowano w: %1"
+    IDS_STATUS_NONE_DETECTED    "Nie wykryto aktywnej instalacji OTVDM."
+    IDS_UNINSTALL_TITLE         "Odinstaluj OTVDM"
+    IDS_UNINSTALL_ERROR         "Błąd dezinstalacji"
+    IDS_DLG_REC_RESUME          "Wznów"
+    IDS_ERR_LOAD_INI            "Nie udało się otworzyć pliku INI."
+    IDS_ERR_LOAD_INI_TITLE      "Błąd wczytywania INI"
+    IDS_ERR_ISO_CONV_TITLE      "Błąd konwersji ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Błąd instalacji OTVDM"
+    IDS_ERR_ISO_TITLE           "Błąd ISO"
+    IDS_ERR_REC_NO_EXE          "Nie znaleziono pliku wykonywalnego instalatora."
+    IDS_ERR_REC_TITLE           "Błąd nagrywania"
+    IDS_ERR_APP_INI_TITLE       "Błąd otvdm.ini aplikacji"
+    IDS_ERR_LAUNCH_TITLE        "Błąd uruchamiania"
+    IDS_ERR_LOAD_TITLE          "Błąd wczytywania"
+    IDS_STATUS_INSTALLED_VER     "Zainstalowano (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Zapisz INI"
+    IDS_DLG_SAVED_INI_MSG        "Zapisano plik INI:"
+    IDS_ERR_SAVE_INI_TITLE       "Błąd zapisu INI"
+    IDS_ERR_SAVE_INI_MSG         "Nie udało się zapisać pliku INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Zapisano plik odtwarzania:"
+    IDS_ERR_SAVE_TITLE           "Błąd zapisu"
+    IDS_ERR_SAVE_PLAN_MSG        "Nie udało się zapisać pliku odtwarzania:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Nie udało się zapisać pliku odtwarzania (%1):"
+    IDS_BROWSE_DIR               "Wybierz katalog:"
+    IDS_BROWSE_ISO_COPY_DIR      "Wybierz folder do wypakowania/skopiowania zawartości ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Wybierz folder instalacji aplikacji:"
+    IDS_BROWSE_OTVDM_DIR         "Wybierz folder instalacji OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Wymagany OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM nie jest jeszcze zainstalowany w folderze docelowym. Czy zainstalować OTVDM teraz, aby nagrać aplikację?"
+END
+

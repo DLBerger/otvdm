@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_JAPANESE, SUBLANG_JAPANESE_JAPAN
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM セットアップ"
+
+    IDS_WIZARD_WELCOME_TITLE    "OTVDM セットアップへようこそ"
+
+    IDS_WIZARD_WELCOME_SUB      "OTVDM のインストール、更新、otvdm.ini の設定、または 16 ビットアプリの記録を行います。"
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM インストール オプション"
+
+    IDS_WIZARD_INSTALL_SUB      "インストール先フォルダーと Windows 統合設定を選択します。"
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini のカスタマイズ"
+
+    IDS_WIZARD_INI_SUB          "グローバルな OTVDM ランタイム オプションを設定します。"
+
+    IDS_WIZARD_APPS_TITLE       "アプリケーションとライブ レコーダー"
+
+    IDS_WIZARD_APPS_SUB         "16 ビットアプリを追加し、ISO のマウント/コピーや記録を行います。"
+
+    IDS_WIZARD_EXEC_TITLE       "保存して実行"
+
+    IDS_WIZARD_EXEC_SUB         ".otvdm ファイルを保存するか、今すぐセットアップを実行します。"
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM のアンインストール"
+
+    IDS_WIZARD_UNINST_SUB       "OTVDM の Windows 統合とオプションのプログラム ファイルを削除します。"
+
+    IDS_STATUS_INSTALLED        "インストール済み"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM は現在このシステムにインストールされていません。"
+
+    IDS_READY                   "準備完了。"
+
+    IDS_INSTALL_COMPLETE        "インストールが完了しました。"
+
+    IDS_UNINSTALL_COMPLETE      "アンインストールが完了しました。"
+
+    IDS_RECORDING_ACTIVE        "記録中..."
+
+    IDS_RECORDING_PAUSED        "記録を一時停止しました。"
+
+    IDS_BTN_INSTALL             "インストール"
+
+    IDS_BTN_FINISHED            "完了"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "キャンセル"
+
+    IDS_BTN_BROWSE              "参照..."
+
+    IDS_BTN_ADD                 "追加..."
+
+    IDS_BTN_EDIT                "編集..."
+
+    IDS_BTN_REMOVE              "削除"
+
+    IDS_BTN_MOVE_UP             "上へ"
+
+    IDS_BTN_MOVE_DOWN           "下へ"
+
+    IDS_BTN_SAVE                "保存"
+
+    IDS_STATUS_DETECTING        "検出中..."
+    IDS_BTN_NEXT                "次へ"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "現在のシステム状態"
+
+    IDS_DLG_WELCOME_ACTION      "操作を選択してください:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM のインストールまたはアップグレード (オプションのアプリを含む)"
+
+    IDS_DLG_WELCOME_RAD_INI     "既存の otvdm.ini 設定を変更"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM をアンインストール"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16 ビット アプリケーションをインストールして記録"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM インストール先フォルダー:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "統合 && アップグレード オプション"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "コンソール ウィンドウを非表示にする (otvdmw.exe を使用、推奨)"
+
+    IDS_DLG_CHK_MERGE_INI       "既存の otvdm.ini 設定をスマート マージ (otvdm.ini.bak を保存)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "既存の WINDOWS フォルダー ファイルを保持 (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "スタート メニューにショートカットを作成"
+
+    IDS_DLG_INI_CAT             "カテゴリ:"
+
+    IDS_DLG_INI_RESET_CUR       "選択をリセット"
+
+    IDS_DLG_INI_RESET_CAT       "カテゴリをリセット"
+
+    IDS_DLG_INI_LOAD            "INI を読み込む..."
+
+    IDS_DLG_INI_SAVE            "INI を保存..."
+
+    IDS_DLG_INI_EDIT_SEL        "選択を編集 >"
+
+    IDS_DLG_EXEC_ADD_APP        "16 ビット アプリを追加..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm を読み込む..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm ファイルを保存..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM をインストール"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM をアップグレード"
+
+    IDS_STEP_TEST_16            "16 ビット アプリをテスト"
+
+    IDS_STEP_INSTALL_PREFIX     "インストール: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "インストール"
+
+    IDS_DLG_UNINST_GRP          "インストール済みの OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "インストールされたプログラム ファイルをディスクから削除"
+
+    IDS_DLG_UNINST_NOW          "今すぐ OTVDM をアンインストール"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini オプションの編集"
+
+    IDS_DLG_FIELD_DEFAULT       "既定値を使用 (otvdm.ini でコメントアウト)"
+
+    IDS_DLG_FIELD_DRIVE         "ドライブ文字:"
+
+    IDS_DLG_APP_CAP             "16 ビット アプリケーションの構成"
+
+    IDS_DLG_APP_NAME            "アプリ名:"
+
+    IDS_DLG_APP_SRC_TYPE        "ソースの種類:"
+
+    IDS_DLG_APP_RAD_EXE         "インストーラー実行ファイル (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO ディスク イメージ (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "ソース パス:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO オプション"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO を直接マウント"
+
+    IDS_DLG_APP_ISO_COPY        "ISO をフォルダーにコピー/展開:"
+
+    IDS_DLG_APP_ISO_TEMP        "一時的"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE を自動検出"
+
+    IDS_DLG_APP_EXE             "セットアップ EXE:"
+
+    IDS_DLG_APP_ARGS            "引数:"
+
+    IDS_DLG_APP_TARGET          "アプリ フォルダー:"
+
+    IDS_DLG_APP_32BIT           "16 ビット インストーラーを使用する 32 ビット アプリケーション"
+
+    IDS_DLG_APP_EDIT_INI        "アプリ otvdm.ini 編集..."
+
+    IDS_DLG_APP_CLEAR_INI       "アプリ INI 消去"
+
+    IDS_DLG_APP_RECORD          "起動して記録..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "手順を消去"
+
+    IDS_DLG_APP_STEPS_INIT      "記録された手順: 0"
+
+    IDS_DLG_REC_CAP             "アプリ インストールの記録"
+
+    IDS_DLG_REC_COUNT_INIT      "記録済みステップ: 0"
+
+    IDS_DLG_REC_PAUSE           "一時停止"
+
+    IDS_DLG_REC_FINISH          "完了して保存"
+
+    IDS_DLG_ISO_CAP             "非標準の ISO セクター サイズを検出しました"
+
+    IDS_DLG_ISO_TEMP            "インストール用の一時 2048 バイト ISO を作成 (自動削除)"
+
+    IDS_DLG_ISO_CONVERT         "新しい 2048 バイト ISO に変換して保存..."
+
+    IDS_DLG_ISO_COPYMODE        "代わりにコピー / 展開モードに切り替える"
+
+    IDS_DLG_ISOPROG_CAP         "ISO イメージを処理中..."
+
+    IDS_DLG_ISOPROG_WORK        "処理中..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "%2 にインストール済み (v%1)"
+    IDS_STATUS_INSTALLED_AT      "%1 にインストール済み"
+    IDS_STATUS_NONE_DETECTED    "有効な OTVDM インストールが検出されませんでした。"
+    IDS_UNINSTALL_TITLE         "OTVDM アンインストール"
+    IDS_UNINSTALL_ERROR         "アンインストール エラー"
+    IDS_DLG_REC_RESUME          "再開"
+    IDS_ERR_LOAD_INI            "INI ファイルを開けませんでした。"
+    IDS_ERR_LOAD_INI_TITLE      "INI 読み込みエラー"
+    IDS_ERR_ISO_CONV_TITLE      "ISO 変換エラー"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM インストール エラー"
+    IDS_ERR_ISO_TITLE           "ISO エラー"
+    IDS_ERR_REC_NO_EXE          "インストーラーの実行ファイルが見つかりません。"
+    IDS_ERR_REC_TITLE           "記録エラー"
+    IDS_ERR_APP_INI_TITLE       "アプリ別 otvdm.ini エラー"
+    IDS_ERR_LAUNCH_TITLE        "起動エラー"
+    IDS_ERR_LOAD_TITLE          "読み込みエラー"
+    IDS_STATUS_INSTALLED_VER     "インストール済み (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI の保存"
+    IDS_DLG_SAVED_INI_MSG        "INI ファイルを保存しました:"
+    IDS_ERR_SAVE_INI_TITLE       "INI 保存エラー"
+    IDS_ERR_SAVE_INI_MSG         "INI ファイルを保存できませんでした:"
+    IDS_DLG_SAVED_PLAN_MSG       "再生ファイルを保存しました:"
+    IDS_ERR_SAVE_TITLE           "保存エラー"
+    IDS_ERR_SAVE_PLAN_MSG        "再生ファイルを保存できませんでした:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "再生ファイルを保存できませんでした (%1):"
+    IDS_BROWSE_DIR               "ディレクトリを選択:"
+    IDS_BROWSE_ISO_COPY_DIR      "ISO の内容を展開/コピーするフォルダーを選択:"
+    IDS_BROWSE_APP_TARGET_DIR    "アプリケーションのインストール先フォルダーを選択:"
+    IDS_BROWSE_OTVDM_DIR         "OTVDM のインストール先フォルダーを選択:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM が必要です"
+    IDS_PROMPT_OTVDM_REQ_MSG     "対象フォルダーに OTVDM がまだインストールされていません。アプリを記録するために今すぐ OTVDM をインストールしますか？"
+END
+

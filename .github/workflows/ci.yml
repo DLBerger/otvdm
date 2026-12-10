@@ -1,0 +1,99 @@
+name: CI & Rolling Pre-releases
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up MSYS2 (binutils, bison, flex)
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-binutils
+            bison
+            flex
+
+      - name: Add MSYS2 tools to PATH
+        shell: pwsh
+        run: |
+          $msysRoot = "${{ steps.msys2.outputs.msys2-location }}"
+          Add-Content -Path $env:GITHUB_PATH -Value "$msysRoot\ucrt64\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value "$msysRoot\usr\bin"
+
+      - name: Configure CMake (Win32)
+        shell: pwsh
+        run: cmake -G "Visual Studio 18 2026" -A Win32 -S . -B build
+
+      - name: Build Release
+        shell: pwsh
+        run: cmake --build build --config Release --parallel
+
+      - name: Run installer tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tests = @(
+            "build/Release/otvdm-ini-merge-test.exe",
+            "build/Release/otvdm-phase1-test.exe",
+            "build/Release/otvdm-phase2-test.exe",
+            "build/Release/otvdm-phase3-test.exe",
+            "build/Release/otvdm-phase5-test.exe"
+          )
+          foreach ($t in $tests) {
+            Write-Host "Running $t..."
+            & $t
+            if ($LASTEXITCODE -ne 0) {
+              throw "Test failed with exit code ${LASTEXITCODE}: $t"
+            }
+          }
+
+      - name: Publish rolling pre-release
+        if: github.event_name == 'push' && github.repository == 'DLBerger/otvdm' && github.actor == 'DLBerger'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $safeBranch = ($env:BRANCH_NAME -replace '[^A-Za-z0-9._-]', '-')
+          $rollingTag = "$safeBranch-latest"
+
+          $zipFile = Get-ChildItem -Path "build" -Filter "otvdm-v*.zip" | Select-Object -First 1
+          $setupFile = Get-ChildItem -Path "build" -Filter "otvdm-setup-v*.exe" | Select-Object -First 1
+          if (-not $zipFile -or -not $setupFile) {
+            throw "Expected build/otvdm-v*.zip and build/otvdm-setup-v*.exe were not produced."
+          }
+
+          gh release view $rollingTag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete $rollingTag --cleanup-tag --yes
+          }
+
+          $notes = "Automated rolling pre-release for branch ``$($env:BRANCH_NAME)`` at commit ``$($env:COMMIT_SHA.Substring(0, 8))``."
+          gh release create $rollingTag $zipFile.FullName $setupFile.FullName `
+            --prerelease `
+            --target $env:COMMIT_SHA `
+            --title "$($env:BRANCH_NAME) (Rolling Pre-release)" `
+            --notes $notes

@@ -1,8 +1,11 @@
 #include "ini_merge.h"
 
-#include <cassert>
+#include <cstdlib>
 #include <iostream>
 #include <string>
+
+#define TEST_CHECK(cond) \
+    do { if (!(cond)) { std::cerr << "TEST_CHECK failed at line " << __LINE__ << ": " << #cond << "\n"; std::exit(1); } } while (0)
 
 int main() {
     // 1. Test uncommenting template keys, updating active keys, and preserving new options/comments
@@ -31,28 +34,28 @@ int main() {
     IniMergeStats stats;
     std::string merged = MergeOtvdmIniContent(oldIni, newIni, &stats);
 
-    assert(stats.mergedKeys == 2);
-    assert(stats.preservedCustomKeys == 3); // CustomKey + MS Serif + Arial
-    assert(stats.addedSections == 1);       // [EnumFontLimitation]
+    TEST_CHECK(stats.mergedKeys == 2);
+    TEST_CHECK(stats.preservedCustomKeys == 3); // CustomKey + MS Serif + Arial
+    TEST_CHECK(stats.addedSections == 1);       // [EnumFontLimitation]
 
-    assert(merged.find("; Enable visual style.\r\nEnableVisualStyle=1\r\n") != std::string::npos);
-    assert(merged.find("WINDIR=C:\\Win16\r\n") != std::string::npos);
+    TEST_CHECK(merged.find("; Enable visual style.\r\nEnableVisualStyle=1\r\n") != std::string::npos);
+    TEST_CHECK(merged.find("WINDIR=C:\\Win16\r\n") != std::string::npos);
     // Prose example comment must NOT be uncommented
-    assert(merged.find("; Example: ISO=disc1.iso,E:\r\n") != std::string::npos);
+    TEST_CHECK(merged.find("; Example: ISO=disc1.iso,E:\r\n") != std::string::npos);
     // New option must remain available
-    assert(merged.find(";UnmountISO=1\r\n") != std::string::npos);
+    TEST_CHECK(merged.find(";UnmountISO=1\r\n") != std::string::npos);
     // Custom key in [otvdm] preserved
-    assert(merged.find("CustomKey=abc\r\n") != std::string::npos);
+    TEST_CHECK(merged.find("CustomKey=abc\r\n") != std::string::npos);
     // Active [EnumFontLimitation] section appended
-    assert(merged.find("[EnumFontLimitation]\r\nMS Serif=1\r\nArial=1\r\n") != std::string::npos);
+    TEST_CHECK(merged.find("[EnumFontLimitation]\r\nMS Serif=1\r\nArial=1\r\n") != std::string::npos);
 
     // 2. Test case-insensitive matching and active-to-active overwrite
     const std::string oldIni2 = "[OTVDM]\r\nisO=game.iso,D:\r\n";
     const std::string newIni2 = "[otvdm]\r\nISO=other.iso,E:\r\n";
     IniMergeStats stats2;
     std::string merged2 = MergeOtvdmIniContent(oldIni2, newIni2, &stats2);
-    assert(stats2.mergedKeys == 1);
-    assert(merged2.find("isO=game.iso,D:\r\n") != std::string::npos);
+    TEST_CHECK(stats2.mergedKeys == 1);
+    TEST_CHECK(merged2.find("isO=game.iso,D:\r\n") != std::string::npos);
 
     std::cout << "All otvdm.ini merge tests passed!\n";
     return 0;

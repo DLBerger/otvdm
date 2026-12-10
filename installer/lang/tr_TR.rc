@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_TURKISH, SUBLANG_TURKISH_TURKEY
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM Kurulumu"
+
+    IDS_WIZARD_WELCOME_TITLE    "OTVDM Kurulumuna Hoş Geldiniz"
+
+    IDS_WIZARD_WELCOME_SUB      "OTVDM'yi yükleyin, yükseltin, otvdm.ini'yi yapılandırın veya 16-bit uygulamaları kaydedin."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM Kurulum Seçenekleri"
+
+    IDS_WIZARD_INSTALL_SUB      "Hedef klasörü ve Windows tümleştirme ayarlarını seçin."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini Özelleştir"
+
+    IDS_WIZARD_INI_SUB          "Genel OTVDM çalışma zamanı seçeneklerini yapılandırın."
+
+    IDS_WIZARD_APPS_TITLE       "Uygulamalar ve Kaydedici"
+
+    IDS_WIZARD_APPS_SUB         "16-bit uygulamalar ekleyin, ISO bağlayın veya kopyalayın ve kaydedin."
+
+    IDS_WIZARD_EXEC_TITLE       "Kaydet ve Çalıştır"
+
+    IDS_WIZARD_EXEC_SUB         ".otvdm dosyanızı kaydedin veya kurulumu şimdi çalıştırın."
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM'yi Kaldır"
+
+    IDS_WIZARD_UNINST_SUB       "OTVDM Windows tümleştirmesini ve isteğe bağlı program dosyalarını kaldırın."
+
+    IDS_STATUS_INSTALLED        "Yüklü"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM şu anda bu sistemde yüklü değil."
+
+    IDS_READY                   "Hazır."
+
+    IDS_INSTALL_COMPLETE        "Kurulum tamamlandı."
+
+    IDS_UNINSTALL_COMPLETE      "Kaldırma tamamlandı."
+
+    IDS_RECORDING_ACTIVE        "Kayıt etkin..."
+
+    IDS_RECORDING_PAUSED        "Kayıt duraklatıldı."
+
+    IDS_BTN_INSTALL             "Yükle"
+
+    IDS_BTN_FINISHED            "Bitti"
+
+    IDS_BTN_OK                  "Tamam"
+
+    IDS_BTN_CANCEL              "İptal"
+
+    IDS_BTN_BROWSE              "Gözat..."
+
+    IDS_BTN_ADD                 "Ekle..."
+
+    IDS_BTN_EDIT                "Düzenle..."
+
+    IDS_BTN_REMOVE              "Kaldır"
+
+    IDS_BTN_MOVE_UP             "Yukarı Taşı"
+
+    IDS_BTN_MOVE_DOWN           "Aşağı Taşı"
+
+    IDS_BTN_SAVE                "Kaydet"
+
+    IDS_STATUS_DETECTING        "Algılanıyor..."
+    IDS_BTN_NEXT                "İleri"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Geçerli Sistem Durumu"
+
+    IDS_DLG_WELCOME_ACTION      "Bir eylem seçin:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM'yi yükle veya yükselt (isteğe bağlı uygulamalarla)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Mevcut otvdm.ini yapılandırmasını değiştir"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM'yi Kaldır"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16-bit uygulamaları yükle ve kaydet"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM hedef klasörü:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Tümleştirme && Yükseltme Seçenekleri"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Konsol penceresini gizle (otvdmw.exe kullan, önerilir)"
+
+    IDS_DLG_CHK_MERGE_INI       "Mevcut otvdm.ini ayarlarını akıllıca birleştir (otvdm.ini.bak kaydeder)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Mevcut WINDOWS klasörü dosyalarını koru (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Başlat Menüsü kısayolları oluştur"
+
+    IDS_DLG_INI_CAT             "Kategori:"
+
+    IDS_DLG_INI_RESET_CUR       "Geçerliyi Sıfırla"
+
+    IDS_DLG_INI_RESET_CAT       "Kategoriyi Sıfırla"
+
+    IDS_DLG_INI_LOAD            "INI Yükle..."
+
+    IDS_DLG_INI_SAVE            "INI Kaydet..."
+
+    IDS_DLG_INI_EDIT_SEL        "Seçiliyi Düzenle >"
+
+    IDS_DLG_EXEC_ADD_APP        "16-bit Uygulama Ekle..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm Yükle..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm Dosyası Kaydet..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM'yi Yükle"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM'yi Yükselt"
+
+    IDS_STEP_TEST_16            "16-bit Uygulamayı Test Et"
+
+    IDS_STEP_INSTALL_PREFIX     "Yükle: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Yükle"
+
+    IDS_DLG_UNINST_GRP          "Yüklü OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Yüklü program dosyalarını diskten sil"
+
+    IDS_DLG_UNINST_NOW          "OTVDM'yi Şimdi Kaldır"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini Seçeneğini Düzenle"
+
+    IDS_DLG_FIELD_DEFAULT       "Varsayılanı Kullan (otvdm.ini'de yorum satırı)"
+
+    IDS_DLG_FIELD_DRIVE         "Sürücü Harfi:"
+
+    IDS_DLG_APP_CAP             "16-bit Uygulamayı Yapılandır"
+
+    IDS_DLG_APP_NAME            "Uygulama Adı:"
+
+    IDS_DLG_APP_SRC_TYPE        "Kaynak Türü:"
+
+    IDS_DLG_APP_RAD_EXE         "Kurulum Yürütülebilir (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO Disk Kalıbı (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Kaynak Yolu:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO Seçenekleri"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO'yu doğrudan bağla"
+
+    IDS_DLG_APP_ISO_COPY        "ISO'yu klasöre kopyala / çıkar:"
+
+    IDS_DLG_APP_ISO_TEMP        "Geçici"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE otomatik algıla"
+
+    IDS_DLG_APP_EXE             "Kurulum EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Uygulama Klasörü:"
+
+    IDS_DLG_APP_32BIT           "16-bit yükleyicili 32-bit uygulama"
+
+    IDS_DLG_APP_EDIT_INI        "Uygulama otvdm.ini Düzenle..."
+
+    IDS_DLG_APP_CLEAR_INI       "INI Temizle"
+
+    IDS_DLG_APP_RECORD          "Başlat && Kaydet..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Adımları Temizle"
+
+    IDS_DLG_APP_STEPS_INIT      "Kaydedilen adımlar: 0"
+
+    IDS_DLG_REC_CAP             "Uygulama Kurulumu Kaydediliyor"
+
+    IDS_DLG_REC_COUNT_INIT      "Yakalanan adımlar: 0"
+
+    IDS_DLG_REC_PAUSE           "Duraklat"
+
+    IDS_DLG_REC_FINISH          "Bitir && Kaydet"
+
+    IDS_DLG_ISO_CAP             "Standart Dışı ISO Sektör Boyutu Algılandı"
+
+    IDS_DLG_ISO_TEMP            "Kurulum için Geçici 2048-Bayt ISO Oluştur (Oto-Sil)"
+
+    IDS_DLG_ISO_CONVERT         "Şimdi Yeni 2048-Bayt ISO'ya Dönüştür && Kaydet..."
+
+    IDS_DLG_ISO_COPYMODE        "Bunun Yerine Kopyala / Çıkar Moduna Geç"
+
+    IDS_DLG_ISOPROG_CAP         "ISO Kalıbı İşleniyor..."
+
+    IDS_DLG_ISOPROG_WORK        "Çalışıyor..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "%2 konumunda kurulu (v%1)"
+    IDS_STATUS_INSTALLED_AT      "%1 konumunda kurulu"
+    IDS_STATUS_NONE_DETECTED    "Etkin bir OTVDM kurulumu algılanmadı."
+    IDS_UNINSTALL_TITLE         "OTVDM Kaldırma"
+    IDS_UNINSTALL_ERROR         "Kaldırma Hatası"
+    IDS_DLG_REC_RESUME          "Devam Et"
+    IDS_ERR_LOAD_INI            "INI dosyası açılamadı."
+    IDS_ERR_LOAD_INI_TITLE      "INI Yükleme Hatası"
+    IDS_ERR_ISO_CONV_TITLE      "ISO Dönüştürme Hatası"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM Kurulum Hatası"
+    IDS_ERR_ISO_TITLE           "ISO Hatası"
+    IDS_ERR_REC_NO_EXE          "Kurulum yürütülebilir dosyası bulunamadı."
+    IDS_ERR_REC_TITLE           "Kayıt Hatası"
+    IDS_ERR_APP_INI_TITLE       "Uygulama otvdm.ini Hatası"
+    IDS_ERR_LAUNCH_TITLE        "Başlatma Hatası"
+    IDS_ERR_LOAD_TITLE          "Yükleme Hatası"
+    IDS_STATUS_INSTALLED_VER     "Kurulu (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI Kaydet"
+    IDS_DLG_SAVED_INI_MSG        "INI dosyası kaydedildi:"
+    IDS_ERR_SAVE_INI_TITLE       "INI Kaydetme Hatası"
+    IDS_ERR_SAVE_INI_MSG         "INI dosyası kaydedilemedi:"
+    IDS_DLG_SAVED_PLAN_MSG       "Oynatma dosyası kaydedildi:"
+    IDS_ERR_SAVE_TITLE           "Kaydetme Hatası"
+    IDS_ERR_SAVE_PLAN_MSG        "Oynatma dosyası kaydedilemedi:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Oynatma dosyası kaydedilemedi (%1):"
+    IDS_BROWSE_DIR               "Dizin seçin:"
+    IDS_BROWSE_ISO_COPY_DIR      "ISO içeriğini ayıklamak/kopyalamak için klasör seçin:"
+    IDS_BROWSE_APP_TARGET_DIR    "Uygulama kurulum klasörünü seçin:"
+    IDS_BROWSE_OTVDM_DIR         "OTVDM kurulum klasörünü seçin:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Gerekli"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM henüz hedef klasöre kurulmadı. Uygulamayı kaydedebilmek için OTVDM şimdi kurulsun mu?"
+END
+

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM 安裝程式"
+
+    IDS_WIZARD_WELCOME_TITLE    "歡迎使用 OTVDM 安裝程式"
+
+    IDS_WIZARD_WELCOME_SUB      "安裝、升級、設定 otvdm.ini 或錄製 16 位元應用程式安裝。"
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM 安裝選項"
+
+    IDS_WIZARD_INSTALL_SUB      "選擇目標資料夾和 Windows 整合設定。"
+
+    IDS_WIZARD_INI_TITLE        "自訂 otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "設定全域 OTVDM 執行階段選項。"
+
+    IDS_WIZARD_APPS_TITLE       "應用程式與即時錄製器"
+
+    IDS_WIZARD_APPS_SUB         "新增 16 位元應用程式、掛載或複製 ISO 並錄製安裝過程。"
+
+    IDS_WIZARD_EXEC_TITLE       "儲存並執行"
+
+    IDS_WIZARD_EXEC_SUB         "儲存 .otvdm 播放檔或立即執行安裝。"
+
+    IDS_WIZARD_UNINST_TITLE     "解除安裝 OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "移除 OTVDM Windows 整合與選用程式檔案。"
+
+    IDS_STATUS_INSTALLED        "已安裝"
+
+    IDS_STATUS_NOT_INSTALLED    "此系統目前未安裝 OTVDM。"
+
+    IDS_READY                   "就緒。"
+
+    IDS_INSTALL_COMPLETE        "安裝完成。"
+
+    IDS_UNINSTALL_COMPLETE      "解除安裝完成。"
+
+    IDS_RECORDING_ACTIVE        "正在錄製..."
+
+    IDS_RECORDING_PAUSED        "錄製已暫停。"
+
+    IDS_BTN_INSTALL             "安裝"
+
+    IDS_BTN_FINISHED            "完成"
+
+    IDS_BTN_OK                  "確定"
+
+    IDS_BTN_CANCEL              "取消"
+
+    IDS_BTN_BROWSE              "瀏覽..."
+
+    IDS_BTN_ADD                 "新增..."
+
+    IDS_BTN_EDIT                "編輯..."
+
+    IDS_BTN_REMOVE              "移除"
+
+    IDS_BTN_MOVE_UP             "上移"
+
+    IDS_BTN_MOVE_DOWN           "下移"
+
+    IDS_BTN_SAVE                "儲存"
+
+    IDS_STATUS_DETECTING        "正在偵測..."
+    IDS_BTN_NEXT                "下一步"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "目前系統狀態"
+
+    IDS_DLG_WELCOME_ACTION      "請選擇動作："
+
+    IDS_DLG_WELCOME_RAD_INSTALL "安裝或升級 OTVDM（含選用應用程式）"
+
+    IDS_DLG_WELCOME_RAD_INI     "修改現有 otvdm.ini 設定"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "解除安裝 OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "安裝並錄製 16 位元應用程式"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM 目標資料夾："
+
+    IDS_DLG_INSTALL_OPTS_GRP    "整合與升級選項"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "隱藏主控台視窗（使用 otvdmw.exe，建議）"
+
+    IDS_DLG_CHK_MERGE_INI       "智慧合併現有 otvdm.ini 設定（保留 otvdm.ini.bak）"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "保留現有 WINDOWS 資料夾檔案（WIN.INI, SYSTEM.INI）"
+
+    IDS_DLG_CHK_SHORTCUTS       "建立開始功能表捷徑"
+
+    IDS_DLG_INI_CAT             "類別："
+
+    IDS_DLG_INI_RESET_CUR       "重設目前項目"
+
+    IDS_DLG_INI_RESET_CAT       "重設類別"
+
+    IDS_DLG_INI_LOAD            "載入 INI..."
+
+    IDS_DLG_INI_SAVE            "儲存 INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "編輯選取項目 >"
+
+    IDS_DLG_EXEC_ADD_APP        "新增 16 位元應用..."
+
+    IDS_DLG_EXEC_LOAD           "載入 .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "儲存 .otvdm 檔案..."
+
+    IDS_STEP_INSTALL_OTVDM      "安裝 OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "升級 OTVDM"
+
+    IDS_STEP_TEST_16            "測試 16 位元應用"
+
+    IDS_STEP_INSTALL_PREFIX     "安裝 "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "安裝"
+
+    IDS_DLG_UNINST_GRP          "已安裝的 OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "從磁碟刪除已安裝的程式檔案"
+
+    IDS_DLG_UNINST_NOW          "立即解除安裝 OTVDM"
+
+    IDS_DLG_FIELD_CAP           "編輯 otvdm.ini 選項"
+
+    IDS_DLG_FIELD_DEFAULT       "使用預設值（在 otvdm.ini 中註解）"
+
+    IDS_DLG_FIELD_DRIVE         "磁碟機代號："
+
+    IDS_DLG_APP_CAP             "設定 16 位元應用程式"
+
+    IDS_DLG_APP_NAME            "應用名稱："
+
+    IDS_DLG_APP_SRC_TYPE        "來源類型："
+
+    IDS_DLG_APP_RAD_EXE         "安裝執行檔 (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO 光碟映像 (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "來源路徑："
+
+    IDS_DLG_APP_ISO_GRP         "ISO 選項"
+
+    IDS_DLG_APP_ISO_MOUNT       "直接掛載 ISO"
+
+    IDS_DLG_APP_ISO_COPY        "複製 / 解壓縮 ISO 至資料夾："
+
+    IDS_DLG_APP_ISO_TEMP        "暫時"
+
+    IDS_DLG_APP_AUTORUN         "自動偵測 AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "安裝程式 EXE："
+
+    IDS_DLG_APP_ARGS            "參數："
+
+    IDS_DLG_APP_TARGET          "應用資料夾："
+
+    IDS_DLG_APP_32BIT           "含 16 位元安裝程式的 32 位元應用程式"
+
+    IDS_DLG_APP_EDIT_INI        "編輯應用 otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "清除應用 INI"
+
+    IDS_DLG_APP_RECORD          "啟動並錄製..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "清除步驟"
+
+    IDS_DLG_APP_STEPS_INIT      "已錄製步驟：0"
+
+    IDS_DLG_REC_CAP             "正在錄製應用安裝"
+
+    IDS_DLG_REC_COUNT_INIT      "已擷取步驟：0"
+
+    IDS_DLG_REC_PAUSE           "暫停"
+
+    IDS_DLG_REC_FINISH          "完成並儲存"
+
+    IDS_DLG_ISO_CAP             "偵測到非標準 ISO 磁區大小"
+
+    IDS_DLG_ISO_TEMP            "為安裝建立暫時 2048 位元組 ISO（自動刪除）"
+
+    IDS_DLG_ISO_CONVERT         "立即轉換並儲存新的 2048 位元組 ISO..."
+
+    IDS_DLG_ISO_COPYMODE        "改用複製 / 解壓縮模式"
+
+    IDS_DLG_ISOPROG_CAP         "正在處理 ISO 映像..."
+
+    IDS_DLG_ISOPROG_WORK        "處理中..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "已安裝 (v%1) 於: %2"
+    IDS_STATUS_INSTALLED_AT      "已安裝於: %1"
+    IDS_STATUS_NONE_DETECTED    "未偵測到使用中的 OTVDM 安裝。"
+    IDS_UNINSTALL_TITLE         "解除安裝 OTVDM"
+    IDS_UNINSTALL_ERROR         "解除安裝錯誤"
+    IDS_DLG_REC_RESUME          "繼續"
+    IDS_ERR_LOAD_INI            "無法開啟 INI 檔案。"
+    IDS_ERR_LOAD_INI_TITLE      "載入 INI 錯誤"
+    IDS_ERR_ISO_CONV_TITLE      "ISO 轉換錯誤"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM 安裝錯誤"
+    IDS_ERR_ISO_TITLE           "ISO 錯誤"
+    IDS_ERR_REC_NO_EXE          "找不到安裝程式執行檔。"
+    IDS_ERR_REC_TITLE           "錄製錯誤"
+    IDS_ERR_APP_INI_TITLE       "應用程式 otvdm.ini 錯誤"
+    IDS_ERR_LAUNCH_TITLE        "啟動錯誤"
+    IDS_ERR_LOAD_TITLE          "載入錯誤"
+    IDS_STATUS_INSTALLED_VER     "已安裝 (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "儲存 INI"
+    IDS_DLG_SAVED_INI_MSG        "已儲存 INI 檔案:"
+    IDS_ERR_SAVE_INI_TITLE       "儲存 INI 錯誤"
+    IDS_ERR_SAVE_INI_MSG         "儲存 INI 檔案失敗:"
+    IDS_DLG_SAVED_PLAN_MSG       "已儲存播放檔案:"
+    IDS_ERR_SAVE_TITLE           "儲存錯誤"
+    IDS_ERR_SAVE_PLAN_MSG        "儲存播放檔案失敗:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "儲存播放檔案失敗 (%1):"
+    IDS_BROWSE_DIR               "選取目錄:"
+    IDS_BROWSE_ISO_COPY_DIR      "選取要擷取/複製 ISO 內容的資料夾:"
+    IDS_BROWSE_APP_TARGET_DIR    "選取應用程式安裝資料夾:"
+    IDS_BROWSE_OTVDM_DIR         "選取 OTVDM 安裝資料夾:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "需要 OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "目標資料夾中尚未安裝 OTVDM。是否立即安裝 OTVDM 以便錄製應用程式？"
+END
+

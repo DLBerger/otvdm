@@ -1,4 +1,4 @@
-Param([parameter(mandatory)] [string]$root, [parameter(mandatory)] [string]$src, [parameter(mandatory)] [string]$dst, [parameter(mandatory)] [string]$objcopy, [parameter(mandatory)] [string]$as, [string]$dll, [string]$ver)
+Param([parameter(mandatory)] [string]$root, [parameter(mandatory)] [string]$src, [parameter(mandatory)] [string]$dst, [parameter(mandatory)] [string]$objcopy, [parameter(mandatory)] [string]$as, [string]$dll, [string]$ver, [string]$crtDir)
 $ErrorActionPreference = "Stop"
 if (!($dll))
 {
@@ -7,8 +7,10 @@ if (!($dll))
 function Make-Dll([string]$spec, [string]$name, [string]$dst)
 {
   Write-Host $name
-  cmd.exe /c (Join-Path $src convspec.exe) $spec $name -ver | cmd.exe /c $as -o "$dst.o"
-  cmd.exe /c $objcopy -O binary -j .data "$dst.o" $dst
+  $asExe = $as -replace '/', '\'
+  $objcopyExe = $objcopy -replace '/', '\'
+  cmd.exe /c (Join-Path $src convspec.exe) $spec $name -ver | cmd.exe /c "`"$asExe`"" -o "$dst.o"
+  cmd.exe /c "`"$objcopyExe`"" -O binary -j .data "$dst.o" $dst
   rm "$dst.o"
 }
 New-Item -ItemType Directory -Force -Path $dst > $null
@@ -38,10 +40,21 @@ foreach ($vmDll in @("haxmvm.dll", "gvm.dll", "whpxvm.dll")) {
 copy (Join-Path $src "vm86.dll") $dll
 copy (Join-Path $src "wow32.dll") $dll
 copy (Join-Path $src "libwine.dll") $dst
+if ($crtDir -and (Test-Path $crtDir)) {
+  foreach ($crtDll in @("vcruntime140.dll", "vcruntime140_threads.dll", "msvcp140.dll")) {
+    $crtPath = Join-Path $crtDir $crtDll
+    if (Test-Path $crtPath) { copy $crtPath $dst }
+  }
+}
 New-Item -ItemType Directory -Force -Path (Join-Path $dst "WINDOWS") > $null
 if (!(Test-Path (Join-Path $dst "WINDOWS/WIN.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/WIN.INI") > $null }
 if (!(Test-Path (Join-Path $dst "WINDOWS/SYSTEM.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/SYSTEM.INI") > $null }
-copy (Join-Path $root "NOTEPAD.EXE") (Join-Path $dst "WINDOWS/NOTEPAD.EXE")
+copy (Join-Path $src "notepad_stub.exe") (Join-Path $dst "WINDOWS/NOTEPAD.EXE")
+$test16Obj = Join-Path $dst "WINDOWS/test16.o"
+$test16Exe = Join-Path $dst "WINDOWS/TEST16.EXE"
+cmd.exe /c $as (Join-Path $root "tools/test16.S") -o $test16Obj
+cmd.exe /c $objcopy -O binary -j .data $test16Obj $test16Exe
+if (Test-Path $test16Obj) { rm $test16Obj }
 New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll") > $null
 New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll/SYSTEM") > $null
 New-Item -ItemType Directory -Force -Path (Join-Path $dst "dummydll/SYSTEM32") > $null

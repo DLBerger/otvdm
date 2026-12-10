@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_RUSSIAN, SUBLANG_RUSSIAN_RUSSIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Установка OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Добро пожаловать в установщик OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Установите, обновите, настройте otvdm.ini или запишите 16-битные приложения."
+
+    IDS_WIZARD_INSTALL_TITLE    "Параметры установки OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Выберите папку назначения и параметры интеграции с Windows."
+
+    IDS_WIZARD_INI_TITLE        "Настройка otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Настройте глобальные параметры среды выполнения OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Приложения и запись"
+
+    IDS_WIZARD_APPS_SUB         "Добавляйте 16-битные программы, монтируйте или копируйте ISO и записывайте."
+
+    IDS_WIZARD_EXEC_TITLE       "Сохранить и выполнить"
+
+    IDS_WIZARD_EXEC_SUB         "Сохраните файл .otvdm или выполните установку сейчас."
+
+    IDS_WIZARD_UNINST_TITLE     "Удаление OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Удалите интеграцию OTVDM с Windows и дополнительные файлы."
+
+    IDS_STATUS_INSTALLED        "Установлено"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM в данный момент не установлен в этой системе."
+
+    IDS_READY                   "Готово."
+
+    IDS_INSTALL_COMPLETE        "Установка завершена."
+
+    IDS_UNINSTALL_COMPLETE      "Удаление завершено."
+
+    IDS_RECORDING_ACTIVE        "Идёт запись..."
+
+    IDS_RECORDING_PAUSED        "Запись приостановлена."
+
+    IDS_BTN_INSTALL             "Установить"
+
+    IDS_BTN_FINISHED            "Готово"
+
+    IDS_BTN_OK                  "ОК"
+
+    IDS_BTN_CANCEL              "Отмена"
+
+    IDS_BTN_BROWSE              "Обзор..."
+
+    IDS_BTN_ADD                 "Добавить..."
+
+    IDS_BTN_EDIT                "Изменить..."
+
+    IDS_BTN_REMOVE              "Удалить"
+
+    IDS_BTN_MOVE_UP             "Вверх"
+
+    IDS_BTN_MOVE_DOWN           "Вниз"
+
+    IDS_BTN_SAVE                "Сохранить"
+
+    IDS_STATUS_DETECTING        "Определение..."
+    IDS_BTN_NEXT                "Далее"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Текущее состояние системы"
+
+    IDS_DLG_WELCOME_ACTION      "Выберите действие:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Установить или обновить OTVDM (с доп. программами)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Изменить существующую конфигурацию otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Удалить OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Установить и записать 16-битные приложения"
+
+    IDS_DLG_INSTALL_DIR         "Папка назначения OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Параметры интеграции && обновления"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Скрыть окно консоли (использовать otvdmw.exe, рекомендуется)"
+
+    IDS_DLG_CHK_MERGE_INI       "Объединить существующие настройки otvdm.ini (создаёт otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Сохранить файлы папки WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Создать ярлыки в меню Пуск"
+
+    IDS_DLG_INI_CAT             "Категория:"
+
+    IDS_DLG_INI_RESET_CUR       "Сбросить текущий"
+
+    IDS_DLG_INI_RESET_CAT       "Сбросить категорию"
+
+    IDS_DLG_INI_LOAD            "Загрузить INI..."
+
+    IDS_DLG_INI_SAVE            "Сохранить INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Изменить выбранный >"
+
+    IDS_DLG_EXEC_ADD_APP        "Добавить 16-бит приложение..."
+
+    IDS_DLG_EXEC_LOAD           "Загрузить .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Сохранить файл .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Установить OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Обновить OTVDM"
+
+    IDS_STEP_TEST_16            "Проверить 16-битное приложение"
+
+    IDS_STEP_INSTALL_PREFIX     "Установить "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Установка"
+
+    IDS_DLG_UNINST_GRP          "Установленный OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Удалить установленные файлы программы с диска"
+
+    IDS_DLG_UNINST_NOW          "Удалить OTVDM сейчас"
+
+    IDS_DLG_FIELD_CAP           "Изменить параметр otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "По умолчанию (закомментировано в otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Буква диска:"
+
+    IDS_DLG_APP_CAP             "Настройка 16-битного приложения"
+
+    IDS_DLG_APP_NAME            "Имя приложения:"
+
+    IDS_DLG_APP_SRC_TYPE        "Тип источника:"
+
+    IDS_DLG_APP_RAD_EXE         "Установщик (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Образ диска ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Путь:"
+
+    IDS_DLG_APP_ISO_GRP         "Параметры ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Монтировать ISO напрямую"
+
+    IDS_DLG_APP_ISO_COPY        "Копировать / Распаковать ISO в папку:"
+
+    IDS_DLG_APP_ISO_TEMP        "Временная"
+
+    IDS_DLG_APP_AUTORUN         "Автоопределение AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE установщика:"
+
+    IDS_DLG_APP_ARGS            "Аргум.:"
+
+    IDS_DLG_APP_TARGET          "Папка программы:"
+
+    IDS_DLG_APP_32BIT           "32-битное приложение с 16-битным установщиком"
+
+    IDS_DLG_APP_EDIT_INI        "Изменить otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Очистить INI"
+
+    IDS_DLG_APP_RECORD          "Запуск && Запись..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Очистить шаги"
+
+    IDS_DLG_APP_STEPS_INIT      "Записано шагов: 0"
+
+    IDS_DLG_REC_CAP             "Запись установки приложения"
+
+    IDS_DLG_REC_COUNT_INIT      "Захвачено шагов: 0"
+
+    IDS_DLG_REC_PAUSE           "Пауза"
+
+    IDS_DLG_REC_FINISH          "Завершить && Сохранить"
+
+    IDS_DLG_ISO_CAP             "Обнаружен нестандартный размер сектора ISO"
+
+    IDS_DLG_ISO_TEMP            "Создать временный 2048-байтный ISO для установки (автоудаление)"
+
+    IDS_DLG_ISO_CONVERT         "Преобразовать && сохранить новый 2048-байтный ISO сейчас..."
+
+    IDS_DLG_ISO_COPYMODE        "Переключиться в режим Копировать / Распаковать"
+
+    IDS_DLG_ISOPROG_CAP         "Обработка образа ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Выполняется..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Установлено (v%1) в: %2"
+    IDS_STATUS_INSTALLED_AT      "Установлено в: %1"
+    IDS_STATUS_NONE_DETECTED    "Активная установка OTVDM не обнаружена."
+    IDS_UNINSTALL_TITLE         "Удаление OTVDM"
+    IDS_UNINSTALL_ERROR         "Ошибка удаления"
+    IDS_DLG_REC_RESUME          "Продолжить"
+    IDS_ERR_LOAD_INI            "Не удалось открыть файл INI."
+    IDS_ERR_LOAD_INI_TITLE      "Ошибка загрузки INI"
+    IDS_ERR_ISO_CONV_TITLE      "Ошибка преобразования ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Ошибка установки OTVDM"
+    IDS_ERR_ISO_TITLE           "Ошибка ISO"
+    IDS_ERR_REC_NO_EXE          "Исполняемый файл установщика не найден."
+    IDS_ERR_REC_TITLE           "Ошибка записи"
+    IDS_ERR_APP_INI_TITLE       "Ошибка otvdm.ini приложения"
+    IDS_ERR_LAUNCH_TITLE        "Ошибка запуска"
+    IDS_ERR_LOAD_TITLE          "Ошибка загрузки"
+    IDS_STATUS_INSTALLED_VER     "Установлено (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Сохранить INI"
+    IDS_DLG_SAVED_INI_MSG        "Файл INI сохранён:"
+    IDS_ERR_SAVE_INI_TITLE       "Ошибка сохранения INI"
+    IDS_ERR_SAVE_INI_MSG         "Не удалось сохранить файл INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Файл воспроизведения сохранён:"
+    IDS_ERR_SAVE_TITLE           "Ошибка сохранения"
+    IDS_ERR_SAVE_PLAN_MSG        "Не удалось сохранить файл воспроизведения:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Не удалось сохранить файл воспроизведения (%1):"
+    IDS_BROWSE_DIR               "Выберите каталог:"
+    IDS_BROWSE_ISO_COPY_DIR      "Выберите папку для извлечения/копирования содержимого ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Выберите папку установки приложения:"
+    IDS_BROWSE_OTVDM_DIR         "Выберите папку установки OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Требуется OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ещё не установлен в целевую папку. Установить OTVDM сейчас, чтобы записать приложение?"
+END
+

@@ -1,17 +1,20 @@
 #include "registry.h"
+#include "constants.h"
 
 #include <windows.h>
 #include <shlwapi.h>
+
+#include <filesystem>
 
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "shlwapi.lib")
 
 namespace {
 
-constexpr const wchar_t* kNtVdm64Base = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\NtVdm64";
-constexpr const wchar_t* kNtVdm64New = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\NtVdm64\\0OTVDM";
-constexpr const wchar_t* kNtVdm64Old = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\NtVdm64\\OTVDM";
-constexpr const wchar_t* kUninstallKey = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OTVDM";
+constexpr const wchar_t* kNtVdm64Base = otvdm_const::kRegNtVdm64Base;
+constexpr const wchar_t* kNtVdm64New = otvdm_const::kRegNtVdm64KeyNew;
+constexpr const wchar_t* kNtVdm64Old = otvdm_const::kRegNtVdm64KeyOld;
+constexpr const wchar_t* kUninstallKey = otvdm_const::kRegUninstallKey;
 
 bool IsWow64Or64BitOS() {
     BOOL isWow64 = FALSE;
@@ -124,7 +127,7 @@ ExistingInstallInfo DetectExistingInstallation() {
     }
 
     if (!info.installDir.empty()) {
-        std::wstring iniPath = info.installDir + L"\\otvdm.ini";
+        std::wstring iniPath = info.installDir + L"\\" + otvdm_const::kIniFileName;
         info.hasIni = (GetFileAttributesW(iniPath.c_str()) != INVALID_FILE_ATTRIBUTES);
     }
 
@@ -136,9 +139,9 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
                                 const std::wstring& version,
                                 const std::wstring& uninstallerPath,
                                 std::wstring& errorOut) {
-    const std::wstring exeName = hideConsole ? L"otvdmw.exe" : L"otvdm.exe";
+    const std::wstring exeName = hideConsole ? otvdm_const::kExeNoConsole : otvdm_const::kExeConsole;
     const std::wstring mappedExe = installDir + L"\\" + exeName;
-    const std::wstring cmdLine = L" --ntvdm64: \"%m\" --ntvdm64-args: %c";
+    const std::wstring cmdLine = otvdm_const::kRegNtVdmCmdLine;
 
     const bool has64 = IsWow64Or64BitOS();
     const REGSAM views[] = {KEY_WOW64_32KEY, KEY_WOW64_64KEY};
@@ -177,9 +180,9 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
     // and clean up any stale entry in the other view so Apps & Features shows one entry.
     if (has64) {
         HKEY hUninstallParent = nullptr;
-        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegUninstallParent,
                           0, KEY_WRITE | KEY_WOW64_32KEY, &hUninstallParent) == ERROR_SUCCESS) {
-            RegDeleteTreeW(hUninstallParent, L"OTVDM");
+            RegDeleteTreeW(hUninstallParent, otvdm_const::kRegPublisher);
             RegCloseKey(hUninstallParent);
         }
     }
@@ -193,12 +196,12 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
         return false;
     }
 
-    const std::wstring uninstallCmd = L"\"" + uninstallerPath + L"\" /uninstall";
-    const std::wstring quietUninstallCmd = L"\"" + uninstallerPath + L"\" /uninstall /silent";
-    bool ok = WriteRegString(hUninst, L"DisplayName", L"OTVDM (16-bit Windows Emulator)") &&
+    const std::wstring uninstallCmd = L"\"" + uninstallerPath + L"\" " + otvdm_const::kCliUninstall;
+    const std::wstring quietUninstallCmd = uninstallCmd + L" " + otvdm_const::kCliSilent;
+    bool ok = WriteRegString(hUninst, L"DisplayName", otvdm_const::kRegDisplayName) &&
               WriteRegString(hUninst, L"DisplayVersion", version) &&
               WriteRegString(hUninst, L"DisplayIcon", mappedExe + L",0") &&
-              WriteRegString(hUninst, L"Publisher", L"otvdm") &&
+              WriteRegString(hUninst, L"Publisher", otvdm_const::kRegPublisher) &&
               WriteRegString(hUninst, L"InstallLocation", installDir) &&
               WriteRegString(hUninst, L"UninstallString", uninstallCmd) &&
               WriteRegString(hUninst, L"QuietUninstallString", quietUninstallCmd) &&
@@ -247,4 +250,389 @@ bool UninstallRegistryIntegration(std::wstring& errorOut) {
     }
 
     return true;
+}
+
+namespace {
+
+std::wstring ToLowerWide(std::wstring s) {
+    for (wchar_t& c : s) c = static_cast<wchar_t>(towlower(c));
+    return s;
+}
+
+std::wstring TrimWide(const std::wstring& s) {
+    size_t a = 0;
+    while (a < s.size() && iswspace(s[a])) ++a;
+    size_t b = s.size();
+    while (b > a && iswspace(s[b - 1])) --b;
+    return s.substr(a, b - a);
+}
+
+bool EndsWithNoCase(const std::wstring& s, const wchar_t* suffix) {
+    size_t slen = wcslen(suffix);
+    return s.size() >= slen && _wcsicmp(s.c_str() + s.size() - slen, suffix) == 0;
+}
+
+bool ContainsNoCase(const std::wstring& haystack, const wchar_t* needle) {
+    return !ToLowerWide(haystack).empty() &&
+           ToLowerWide(haystack).find(ToLowerWide(needle)) != std::wstring::npos;
+}
+
+std::wstring PsSingleQuote(const std::wstring& s) {
+    std::wstring out = L"'";
+    for (wchar_t c : s) {
+        if (c == L'\'') out += L"''";
+        else out += c;
+    }
+    out += L"'";
+    return out;
+}
+
+std::wstring Base64EncodeUtf16Le(const std::wstring& text) {
+    static const wchar_t kB64[] = L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const auto* bytes = reinterpret_cast<const unsigned char*>(text.data());
+    size_t len = text.size() * sizeof(wchar_t);
+    std::wstring out;
+    out.reserve(((len + 2) / 3) * 4);
+    for (size_t i = 0; i < len; i += 3) {
+        unsigned int b0 = bytes[i];
+        unsigned int b1 = (i + 1 < len) ? bytes[i + 1] : 0;
+        unsigned int b2 = (i + 2 < len) ? bytes[i + 2] : 0;
+        unsigned int triple = (b0 << 16) | (b1 << 8) | b2;
+        out += kB64[(triple >> 18) & 0x3F];
+        out += kB64[(triple >> 12) & 0x3F];
+        out += (i + 1 < len) ? kB64[(triple >> 6) & 0x3F] : L'=';
+        out += (i + 2 < len) ? kB64[triple & 0x3F] : L'=';
+    }
+    return out;
+}
+
+std::set<std::wstring> EnumerateUninstallKeys(REGSAM wowFlag) {
+    std::set<std::wstring> keys;
+    HKEY hParent = nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegUninstallParent,
+                      0, KEY_READ | wowFlag, &hParent) != ERROR_SUCCESS) {
+        return keys;
+    }
+    wchar_t name[256] = {};
+    for (DWORD idx = 0;; ++idx) {
+        DWORD nameLen = _countof(name);
+        if (RegEnumKeyExW(hParent, idx, name, &nameLen, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS) {
+            break;
+        }
+        keys.insert(ToLowerWide(name));
+    }
+    RegCloseKey(hParent);
+    return keys;
+}
+
+DWORD ReadRegDword(HKEY hKey, const wchar_t* valueName, DWORD defVal) {
+    DWORD type = 0;
+    DWORD val = defVal;
+    DWORD size = sizeof(val);
+    if (RegQueryValueExW(hKey, valueName, nullptr, &type, reinterpret_cast<LPBYTE>(&val), &size) == ERROR_SUCCESS &&
+        type == REG_DWORD) {
+        return val;
+    }
+    return defVal;
+}
+
+} // namespace
+
+void SplitUninstallCommand(const std::wstring& cmd, std::wstring& outExe, std::wstring& outArgs) {
+    outExe.clear();
+    outArgs.clear();
+    std::wstring t = TrimWide(cmd);
+    if (t.empty()) return;
+
+    if (t.front() == L'"') {
+        size_t close = t.find(L'"', 1);
+        if (close != std::wstring::npos) {
+            outExe = t.substr(1, close - 1);
+            outArgs = TrimWide(t.substr(close + 1));
+            return;
+        }
+    }
+
+    if (GetFileAttributesW(t.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        outExe = t;
+        return;
+    }
+
+    for (size_t pos = 0; pos < t.size(); ++pos) {
+        if (t[pos] == L' ' || t[pos] == L'\t') {
+            std::wstring cand = t.substr(0, pos);
+            if (EndsWithNoCase(cand, L".exe") || EndsWithNoCase(cand, L".bat") ||
+                EndsWithNoCase(cand, L".cmd") || GetFileAttributesW(cand.c_str()) != INVALID_FILE_ATTRIBUTES) {
+                outExe = cand;
+                outArgs = TrimWide(t.substr(pos + 1));
+                return;
+            }
+        }
+    }
+
+    size_t firstWs = t.find_first_of(L" \t");
+    if (firstWs == std::wstring::npos) {
+        outExe = t;
+    } else {
+        outExe = t.substr(0, firstWs);
+        outArgs = TrimWide(t.substr(firstWs + 1));
+    }
+}
+
+bool IsSafeAppInstallDir(const std::wstring& dir, const std::wstring& otvdmDir) {
+    std::wstring t = TrimWide(dir);
+    while (t.size() > 3 && (t.back() == L'\\' || t.back() == L'/')) t.pop_back();
+    if (t.size() < 4) return false;
+    if (t[1] != L':' || (t[2] != L'\\' && t[2] != L'/')) return false;
+    if (t.size() == 3) return false; // drive root
+
+    std::wstring low = ToLowerWide(t);
+    for (wchar_t& c : low) if (c == L'/') c = L'\\';
+
+    auto normEnv = [](const wchar_t* envName) -> std::wstring {
+        wchar_t buf[MAX_PATH] = {};
+        DWORD n = GetEnvironmentVariableW(envName, buf, MAX_PATH);
+        if (n == 0 || n >= MAX_PATH) return L"";
+        std::wstring s = ToLowerWide(buf);
+        while (s.size() > 3 && s.back() == L'\\') s.pop_back();
+        return s;
+    };
+
+    const wchar_t* protectedEnvs[] = {
+        L"SystemRoot", L"windir", L"ProgramFiles", L"ProgramFiles(x86)",
+        L"ProgramW6432", L"CommonProgramFiles", L"CommonProgramFiles(x86)",
+        L"ProgramData", L"USERPROFILE", L"LOCALAPPDATA", L"APPDATA", L"TEMP", L"TMP"
+    };
+    for (const wchar_t* env : protectedEnvs) {
+        std::wstring p = normEnv(env);
+        if (!p.empty() && low == p) return false;
+    }
+
+    std::wstring sysRoot = normEnv(L"SystemRoot");
+    if (!sysRoot.empty() && low.rfind(sysRoot + L"\\", 0) == 0) return false;
+
+    std::wstring sysDrive = normEnv(L"SystemDrive");
+    if (!sysDrive.empty() && low == (sysDrive + L"\\users")) return false;
+
+    if (!otvdmDir.empty()) {
+        std::wstring od = ToLowerWide(TrimWide(otvdmDir));
+        for (wchar_t& c : od) if (c == L'/') c = L'\\';
+        while (od.size() > 3 && od.back() == L'\\') od.pop_back();
+        if (!od.empty() && low == od) return false;
+    }
+
+    return true;
+}
+
+std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
+                                           const std::wstring& cleanupDir) {
+    std::wstring trimmed = TrimWide(rawCmd);
+    if (trimmed.empty()) return trimmed;
+    if (ContainsNoCase(trimmed, L"-EncodedCommand") ||
+        ContainsNoCase(trimmed, L"-Verb RunAs") ||
+        ContainsNoCase(trimmed, L"msiexec")) {
+        return trimmed;
+    }
+
+    std::wstring exe, args;
+    SplitUninstallCommand(trimmed, exe, args);
+    if (exe.empty()) return trimmed;
+
+    wchar_t winDir[MAX_PATH] = {};
+    std::wstring psExe = L"powershell.exe";
+    if (GetWindowsDirectoryW(winDir, MAX_PATH) > 0) {
+        psExe = std::wstring(winDir) + L"\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    }
+
+    std::wstring runStep = L"Start-Process -FilePath " + PsSingleQuote(exe);
+    if (!args.empty()) {
+        runStep += L" -ArgumentList " + PsSingleQuote(args);
+    }
+    size_t slash = exe.find_last_of(L"\\/");
+    if (slash != std::wstring::npos && slash > 0) {
+        runStep += L" -WorkingDirectory " + PsSingleQuote(exe.substr(0, slash));
+    }
+
+    if (cleanupDir.empty()) {
+        std::wstring script = runStep + L" -Verb RunAs -Wait";
+        return L"\"" + psExe + L"\" -NoProfile -WindowStyle Hidden -EncodedCommand " + Base64EncodeUtf16Le(script);
+    }
+
+    // Run an elevated inner PowerShell script that executes the uninstaller, waits,
+    // and then removes any leftover files/copied ISO contents in cleanupDir.
+    std::wstring innerScript = runStep + L" -Wait; "
+        L"if (Test-Path -LiteralPath " + PsSingleQuote(cleanupDir) + L") { "
+        L"Remove-Item -LiteralPath " + PsSingleQuote(cleanupDir) + L" -Recurse -Force -ErrorAction SilentlyContinue }";
+    std::wstring innerArgs = L"-NoProfile -WindowStyle Hidden -EncodedCommand " + Base64EncodeUtf16Le(innerScript);
+    std::wstring outerScript = L"Start-Process -FilePath " + PsSingleQuote(psExe) +
+                               L" -ArgumentList " + PsSingleQuote(innerArgs) +
+                               L" -Verb RunAs -Wait";
+    return L"\"" + psExe + L"\" -NoProfile -WindowStyle Hidden -EncodedCommand " + Base64EncodeUtf16Le(outerScript);
+}
+
+UninstallSnapshot CaptureUninstallSnapshot() {
+    UninstallSnapshot snap;
+    const bool has64 = IsWow64Or64BitOS();
+    snap.keys32 = EnumerateUninstallKeys(has64 ? KEY_WOW64_32KEY : 0);
+    if (has64) {
+        snap.keys64 = EnumerateUninstallKeys(KEY_WOW64_64KEY);
+    }
+    return snap;
+}
+
+int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
+                                    const std::wstring& otvdmDir,
+                                    std::vector<std::wstring>* wrappedNamesOut) {
+    int wrapped = 0;
+    const bool has64 = IsWow64Or64BitOS();
+    struct ViewPass {
+        REGSAM flag;
+        const std::set<std::wstring>* prev;
+    };
+    ViewPass passes[2] = {
+        {has64 ? KEY_WOW64_32KEY : 0, &before.keys32},
+        {KEY_WOW64_64KEY, &before.keys64}
+    };
+    int nPasses = has64 ? 2 : 1;
+
+    for (int p = 0; p < nPasses; ++p) {
+        std::set<std::wstring> current = EnumerateUninstallKeys(passes[p].flag);
+        for (const auto& subLower : current) {
+            if (subLower == L"otvdm") continue;
+            if (passes[p].prev->count(subLower) != 0) continue;
+
+            std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subLower;
+            HKEY hKey = nullptr;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, fullKey.c_str(), 0,
+                              KEY_READ | KEY_WRITE | passes[p].flag, &hKey) != ERROR_SUCCESS) {
+                continue;
+            }
+            if (ReadRegDword(hKey, L"WindowsInstaller", 0) == 1) {
+                RegCloseKey(hKey);
+                continue;
+            }
+
+            std::wstring uninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"UninstallString", passes[p].flag);
+            std::wstring installLoc = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"InstallLocation", passes[p].flag);
+            std::wstring cleanupDir;
+            if (!installLoc.empty() && IsSafeAppInstallDir(installLoc, otvdmDir)) {
+                cleanupDir = installLoc;
+            } else if (!uninst.empty()) {
+                std::wstring uExe, uArgs;
+                SplitUninstallCommand(uninst, uExe, uArgs);
+                size_t sl = uExe.find_last_of(L"\\/");
+                if (sl != std::wstring::npos && sl > 0) {
+                    std::wstring parentDir = uExe.substr(0, sl);
+                    if (IsSafeAppInstallDir(parentDir, otvdmDir)) {
+                        cleanupDir = parentDir;
+                    }
+                }
+            }
+
+            std::wstring setupExePath;
+            if (!otvdmDir.empty()) {
+                std::filesystem::path candidate = std::filesystem::path(otvdmDir) / otvdm_const::kSetupExeName;
+                std::error_code ec;
+                if (std::filesystem::exists(candidate, ec)) {
+                    setupExePath = candidate.wstring();
+                }
+            }
+
+            bool modified = false;
+            if (!setupExePath.empty() && !uninst.empty() &&
+                !ContainsNoCase(uninst, L"/uninstall-app=") &&
+                !ContainsNoCase(uninst, L"-EncodedCommand") &&
+                !ContainsNoCase(uninst, L"msiexec")) {
+                std::wstring viewPrefix = (passes[p].flag == KEY_WOW64_64KEY) ? L"64:" : L"32:";
+                std::wstring nativeUninst = L"\"" + setupExePath + L"\" /uninstall-app=" + viewPrefix + subLower;
+                WriteRegString(hKey, L"OtvdmOrigUninstall", uninst);
+                if (!cleanupDir.empty()) {
+                    WriteRegString(hKey, L"OtvdmCleanupDir", cleanupDir);
+                }
+                if (WriteRegString(hKey, L"UninstallString", nativeUninst)) {
+                    modified = true;
+                }
+            } else {
+                std::wstring wrappedCmd = BuildElevatedUninstallCommand(uninst, cleanupDir);
+                if (!uninst.empty() && wrappedCmd != uninst) {
+                    if (WriteRegString(hKey, L"UninstallString", wrappedCmd)) {
+                        modified = true;
+                    }
+                }
+            }
+            std::wstring quietUninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"QuietUninstallString", passes[p].flag);
+            std::wstring wrappedQuiet = BuildElevatedUninstallCommand(quietUninst, cleanupDir);
+            if (!quietUninst.empty() && wrappedQuiet != quietUninst) {
+                if (WriteRegString(hKey, L"QuietUninstallString", wrappedQuiet)) {
+                    modified = true;
+                }
+            }
+
+            if (modified) {
+                ++wrapped;
+                if (wrappedNamesOut) {
+                    std::wstring disp = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"DisplayName", passes[p].flag);
+                    wrappedNamesOut->push_back(disp.empty() ? subLower : disp);
+                }
+            }
+            RegCloseKey(hKey);
+        }
+    }
+    return wrapped;
+}
+
+int RunWrappedAppUninstall(const std::wstring& spec) {
+    if (spec.size() < 4) return 1;
+    REGSAM viewFlag = 0;
+    std::wstring subkey = spec;
+    if (spec.rfind(L"64:", 0) == 0) {
+        viewFlag = KEY_WOW64_64KEY;
+        subkey = spec.substr(3);
+    } else if (spec.rfind(L"32:", 0) == 0) {
+        viewFlag = IsWow64Or64BitOS() ? KEY_WOW64_32KEY : 0;
+        subkey = spec.substr(3);
+    }
+
+    std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subkey;
+    std::wstring origCmd = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", viewFlag);
+    std::wstring cleanupDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmCleanupDir", viewFlag);
+    if (origCmd.empty()) {
+        return 1;
+    }
+
+    std::wstring exe, args;
+    SplitUninstallCommand(origCmd, exe, args);
+    std::wstring cmdLine = origCmd;
+    std::vector<wchar_t> cmdBuf(cmdLine.begin(), cmdLine.end());
+    cmdBuf.push_back(L'\0');
+
+    std::wstring workDir = cleanupDir;
+    if (workDir.empty()) {
+        size_t sl = exe.find_last_of(L"\\/");
+        if (sl != std::wstring::npos && sl > 0) workDir = exe.substr(0, sl);
+    }
+
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                        workDir.empty() ? nullptr : workDir.c_str(), &si, &pi)) {
+        return 1;
+    }
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD exitCode = 0;
+    GetExitCodeProcess(pi.hProcess, &exitCode);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+
+    wchar_t selfPath[MAX_PATH] = {};
+    std::wstring selfDir;
+    if (GetModuleFileNameW(nullptr, selfPath, MAX_PATH) > 0) {
+        selfDir = std::filesystem::path(selfPath).parent_path().wstring();
+    }
+    if (!cleanupDir.empty() && IsSafeAppInstallDir(cleanupDir, selfDir)) {
+        std::error_code ec;
+        std::filesystem::remove_all(std::filesystem::path(cleanupDir), ec);
+    }
+    return static_cast<int>(exitCode);
 }

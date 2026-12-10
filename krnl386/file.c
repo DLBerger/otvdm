@@ -43,6 +43,8 @@
 WINE_DEFAULT_DEBUG_CHANNEL(file);
 
 #include <shlwapi.h>
+#include <shlobj.h>
+#pragma comment(lib, "shell32.lib")
 #include <imagehlp.h>
 #include <aclapi.h>
 #pragma comment(lib, "imagehlp.lib")
@@ -211,6 +213,23 @@ __declspec(dllexport) LPCSTR RedirectSystemDir(LPCSTR path, LPSTR to, size_t max
 	if (PathCommonPrefixA(buf, bufwdir, NULL) < windir_len)
 	{
 		return path;
+	}
+	/* Redirect C:\WINDOWS\Desktop[...] to the real user Desktop */
+	if (!_stricmp(buf + windir_len, "\\Desktop") || !_strnicmp(buf + windir_len, "\\Desktop\\", 9))
+	{
+		char realDesktop[MAX_PATH] = {0};
+		if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_DESKTOPDIRECTORY, NULL, SHGFP_TYPE_CURRENT, realDesktop)))
+		{
+			char shortDesk[MAX_PATH] = {0};
+			DWORD dlen = GetShortPathNameA(realDesktop, shortDesk, sizeof(shortDesk));
+			const char *deskBase = (dlen > 0 && dlen < sizeof(shortDesk)) ? shortDesk : realDesktop;
+			const char *sub = buf + windir_len + 8; /* "" or "\\..." */
+			if (strlen(deskBase) + strlen(sub) < max_len)
+			{
+				snprintf(to, max_len, "%s%s", deskBase, sub);
+				return to;
+			}
+		}
 	}
 	if (!PathAppendA(bufwdir, "system32"))
 	{
@@ -1483,6 +1502,100 @@ UINT16 WINAPI GetPrivateProfileInt16( LPCSTR section, LPCSTR entry,
 }
 
 
+static void copy_dir_if_missing_a(const char *srcDir, const char *dstDir)
+{
+    char pattern[MAX_PATH];
+    WIN32_FIND_DATAA fd;
+    HANDLE hFind;
+    SHCreateDirectoryExA(NULL, dstDir, NULL);
+    PathCombineA(pattern, srcDir, "*");
+    hFind = FindFirstFileA(pattern, &fd);
+    if (hFind == INVALID_HANDLE_VALUE) return;
+    do
+    {
+        if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+        char s[MAX_PATH], d[MAX_PATH];
+        PathCombineA(s, srcDir, fd.cFileName);
+        PathCombineA(d, dstDir, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        {
+            copy_dir_if_missing_a(s, d);
+        }
+        else if (GetFileAttributesA(d) == INVALID_FILE_ATTRIBUTES)
+        {
+            CopyFileA(s, d, TRUE);
+        }
+    } while (FindNextFileA(hFind, &fd));
+    FindClose(hFind);
+}
+
+static void ensure_windir_structure(const char *winDir)
+{
+    char sub[MAX_PATH];
+    SHCreateDirectoryExA(NULL, winDir, NULL);
+
+    PathCombineA(sub, winDir, "SYSTEM");
+    SHCreateDirectoryExA(NULL, sub, NULL);
+
+    PathCombineA(sub, winDir, "SYSTEM32");
+    SHCreateDirectoryExA(NULL, sub, NULL);
+
+    /* Populate dummydll files into custom WINDIR if SYSTEM\KRNL386.EXE is missing */
+    PathCombineA(sub, winDir, "SYSTEM\\KRNL386.EXE");
+    if (GetFileAttributesA(sub) == INVALID_FILE_ATTRIBUTES)
+    {
+        char exeDir[MAX_PATH] = {0};
+        char dummyDir[MAX_PATH] = {0};
+        GetModuleFileNameA(NULL, exeDir, MAX_PATH);
+        PathRemoveFileSpecA(exeDir);
+        PathCombineA(dummyDir, exeDir, "dummydll");
+        if (GetFileAttributesA(dummyDir) != INVALID_FILE_ATTRIBUTES)
+        {
+            copy_dir_if_missing_a(dummyDir, winDir);
+        }
+    }
+
+    /* Link WINDIR\Desktop -> real user Desktop if not already present */
+    PathCombineA(sub, winDir, "Desktop");
+    if (GetFileAttributesA(sub) == INVALID_FILE_ATTRIBUTES)
+    {
+        char realDesktop[MAX_PATH] = {0};
+        if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_DESKTOPDIRECTORY, NULL, SHGFP_TYPE_CURRENT, realDesktop)))
+        {
+            char cmd[MAX_PATH * 3];
+            STARTUPINFOA si = {0};
+            PROCESS_INFORMATION pi = {0};
+            si.cb = sizeof(si);
+            si.dwFlags = STARTF_USESHOWWINDOW;
+            si.wShowWindow = SW_HIDE;
+            snprintf(cmd, sizeof(cmd), "cmd.exe /c mklink /J \"%s\" \"%s\"", sub, realDesktop);
+            if (CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi))
+            {
+                WaitForSingleObject(pi.hProcess, 3000);
+                CloseHandle(pi.hThread);
+                CloseHandle(pi.hProcess);
+            }
+        }
+    }
+}
+
+static void ensure_inidir_structure(const char *iniDir)
+{
+    const char *names[] = { "WIN.INI", "SYSTEM.INI" };
+    int i;
+    SHCreateDirectoryExA(NULL, iniDir, NULL);
+    for (i = 0; i < 2; ++i)
+    {
+        char p[MAX_PATH];
+        PathCombineA(p, iniDir, names[i]);
+        if (GetFileAttributesA(p) == INVALID_FILE_ATTRIBUTES)
+        {
+            HANDLE h = CreateFileA(p, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        }
+    }
+}
+
 char windowsPath[MAX_PATH];
 const char *GetRedirectWindowsDir()
 {
@@ -1490,6 +1603,7 @@ const char *GetRedirectWindowsDir()
         return windowsPath;
 #ifdef ENABLEREDIRECTSYSTEMDIR
     krnl386_get_config_dir_path(OTVDM_OPT_WINDIR, OTVDM_DEFAULT_WINDIR, windowsPath, sizeof(windowsPath));
+    ensure_windir_structure(windowsPath);
     char shortPath[MAX_PATH];
     DWORD slen = GetShortPathNameA(windowsPath, shortPath, sizeof(shortPath));
     if (slen > 0 && slen < sizeof(shortPath))
@@ -1519,6 +1633,7 @@ const char *GetRedirectINIDir()
     if (iniDirPath[0] != '\0')
         return iniDirPath;
     krnl386_get_config_dir_path(OTVDM_OPT_INI_DIR, OTVDM_DEFAULT_INI_DIR, iniDirPath, sizeof(iniDirPath));
+    ensure_inidir_structure(iniDirPath);
     char shortPath[MAX_PATH];
     DWORD slen = GetShortPathNameA(iniDirPath, shortPath, sizeof(shortPath));
     if (slen > 0 && slen < sizeof(shortPath))

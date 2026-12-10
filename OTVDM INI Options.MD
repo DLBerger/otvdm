@@ -141,7 +141,7 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 ### `INIDir`
 - **Type:** String (directory path) | **Default:** `WINDOWS`
 - **CLI:** `-INIDir=<path>` | **Env:** `OTVDM_INIDIR`
-- Directory where Win16 `.ini` file accesses (`win.ini`, `system.ini`, and relative application `.ini` files) are redirected, separated from `WINDIR`. When `INIDir` is a relative path set inside an `.ini` file (including a per-program `otvdm.ini` or `-ini=<file>`), it is resolved relative to **that `.ini` file's directory**; when set via `-INIDir` or `OTVDM_INIDIR`, relative paths are resolved against the current working directory.
+- Directory where Win16 `.ini` file accesses (`win.ini`, `system.ini`, and relative application `.ini` files) are redirected, separated from `WINDIR`. Supports `%VAR%` environment variable expansion (via `ExpandEnvironmentStringsA`). When `INIDir` is a relative path set inside an `.ini` file (including a per-program `otvdm.ini` or `-ini=<file>`), it is resolved relative to **that `.ini` file's directory**; when set via `-INIDir` or `OTVDM_INIDIR`, relative paths are resolved against the current working directory. Missing `INIDir` directories and `WIN.INI` / `SYSTEM.INI` files are created automatically.
 
 ### `ini` *(CLI / Environment only)*
 - **Type:** File path | **Default:** *(none)*
@@ -149,9 +149,9 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - Specifies an explicit `.ini` configuration file to use with higher priority than both the program-directory `otvdm.ini` and the global `otvdm.ini`. The specified file must exist.
 
 ### `ISO`
-- **Type:** `<file>[,<drive>]` (repeatable on CLI, or `;`-separated list, up to 25 ISOs) | **Default:** *(none)*
+- **Type:** `<file>[,<drive>]` (repeatable on CLI or as multiple `ISO=` lines in `otvdm.ini`, up to 25 ISOs) | **Default:** *(none)*
 - **CLI:** `-ISO=<file>[,<drive>]` | **Env:** `OTVDM_ISO`
-- Mounts up to 25 standard `.iso` images via Windows' Virtual Disk API (`virtdisk.dll`) before resolving and launching the target 16-bit executable (also searching the mounted ISO roots if the target filename is not found in `.` or `%PATH%`).
+- Mounts up to 25 standard `.iso` images in order via Windows' Virtual Disk API (`virtdisk.dll`) before resolving and launching the target 16-bit executable (also searching the mounted ISO roots if the target filename is not found in `.` or `%PATH%`). In `otvdm.ini`, you can specify multiple `ISO=` lines in order (or `;`-separated values).
 - If `,<drive>` (e.g. `E` or `E:`) is specified, OTVDM mounts that ISO on that exact drive letter and **fails with an explanation** if the drive letter is already in use, duplicated across ISOs, or cannot be assigned.
   - When running as Administrator, OTVDM moves the Mount Manager volume directly to `<drive>:`.
   - When running **without** Administrator privileges (`Access denied` from Mount Manager), OTVDM automatically falls back to `DefineDosDevice` to alias `<drive>:` to the mounted CD-ROM device in your user session so Administrator rights are not required. In fallback mode, both the Windows-assigned drive letter and `<drive>:` remain occupied (and are tracked as taken across multiple ISOs); when `UnmountISO=1`, the alias is removed automatically on exit.
@@ -203,7 +203,7 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 ### `WINDIR`
 - **Type:** String | **Default:** `WINDOWS`
 - **CLI:** `-WINDIR=<path>` | **Env:** `OTVDM_WINDIR`
-- Path to the redirected 16-bit `WINDOWS` directory (relative to OTVDM's directory or an absolute path), used for `GetWindowsDirectory`, `SYSTEM` files, and system DLLs. Redirected `.ini` files are configured separately via `INIDir`.
+- Path to the redirected 16-bit `WINDOWS` directory (relative to OTVDM's directory or an absolute path), used for `GetWindowsDirectory`, `SYSTEM` files, and system DLLs. Supports `%VAR%` environment variable expansion (e.g. `WINDIR=%windir%` via `ExpandEnvironmentStringsA`), automatically creates missing `WINDOWS`, `SYSTEM`, `SYSTEM32`, and `dummydll` directories, and redirects `C:\WINDOWS\Desktop` / `<WINDIR>\Desktop` to the real user Desktop (`CSIDL_DESKTOPDIRECTORY`). Redirected `.ini` files are configured separately via `INIDir`.
 
 ### `WindowMode`
 - **Type:** String enum | **Default:** `default`

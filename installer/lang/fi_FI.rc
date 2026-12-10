@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_FINNISH, SUBLANG_FINNISH_FINLAND
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-asennus"
+
+    IDS_WIZARD_WELCOME_TITLE    "Tervetuloa OTVDM-asennukseen"
+
+    IDS_WIZARD_WELCOME_SUB      "Asenna, päivitä, määritä otvdm.ini tai tallenna 16-bittisiä sovelluksia."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM-asennusasetukset"
+
+    IDS_WIZARD_INSTALL_SUB      "Valitse kohdekansio ja Windows-integrointiasetukset."
+
+    IDS_WIZARD_INI_TITLE        "Mukauta otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Määritä yleiset OTVDM-ajonaikaiset asetukset."
+
+    IDS_WIZARD_APPS_TITLE       "Sovellukset ja tallennin"
+
+    IDS_WIZARD_APPS_SUB         "Lisää 16-bittisiä sovelluksia, liitä tai kopioi ISO-tiedostoja ja tallenna."
+
+    IDS_WIZARD_EXEC_TITLE       "Tallenna ja suorita"
+
+    IDS_WIZARD_EXEC_SUB         "Tallenna .otvdm-tiedosto tai suorita asennus nyt."
+
+    IDS_WIZARD_UNINST_TITLE     "Poista OTVDM:n asennus"
+
+    IDS_WIZARD_UNINST_SUB       "Poista OTVDM:n Windows-integrointi ja valinnaiset ohjelmatiedostot."
+
+    IDS_STATUS_INSTALLED        "Asennettu"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM ei ole tällä hetkellä asennettuna tähän järjestelmään."
+
+    IDS_READY                   "Valmis."
+
+    IDS_INSTALL_COMPLETE        "Asennus valmis."
+
+    IDS_UNINSTALL_COMPLETE      "Asennuksen poisto valmis."
+
+    IDS_RECORDING_ACTIVE        "Tallennus käynnissä..."
+
+    IDS_RECORDING_PAUSED        "Tallennus keskeytetty."
+
+    IDS_BTN_INSTALL             "Asenna"
+
+    IDS_BTN_FINISHED            "Valmis"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Peruuta"
+
+    IDS_BTN_BROWSE              "Selaa..."
+
+    IDS_BTN_ADD                 "Lisää..."
+
+    IDS_BTN_EDIT                "Muokkaa..."
+
+    IDS_BTN_REMOVE              "Poista"
+
+    IDS_BTN_MOVE_UP             "Siirrä ylös"
+
+    IDS_BTN_MOVE_DOWN           "Siirrä alas"
+
+    IDS_BTN_SAVE                "Tallenna"
+
+    IDS_STATUS_DETECTING        "Tunnistetaan..."
+    IDS_BTN_NEXT                "Seuraava"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Nykyinen järjestelmän tila"
+
+    IDS_DLG_WELCOME_ACTION      "Valitse toiminto:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Asenna tai päivitä OTVDM (valinnaisilla sovelluksilla)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Muokkaa olemassa olevaa otvdm.ini-määritystä"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Poista OTVDM:n asennus"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Asenna ja tallenna 16-bittisiä sovelluksia"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM-kohdekansio:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrointi- && päivitysasetukset"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Piilota konsoli-ikkuna (käytä otvdmw.exe, suositeltu)"
+
+    IDS_DLG_CHK_MERGE_INI       "Yhdistä olemassa olevat otvdm.ini-asetukset (tallentaa otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Säilytä WINDOWS-kansion tiedostot (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Luo pikakuvakkeet Käynnistä-valikkoon"
+
+    IDS_DLG_INI_CAT             "Luokka:"
+
+    IDS_DLG_INI_RESET_CUR       "Palauta nykyinen"
+
+    IDS_DLG_INI_RESET_CAT       "Palauta luokka"
+
+    IDS_DLG_INI_LOAD            "Lataa INI..."
+
+    IDS_DLG_INI_SAVE            "Tallenna INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Muokkaa valittua >"
+
+    IDS_DLG_EXEC_ADD_APP        "Lisää 16-bittinen sovellus..."
+
+    IDS_DLG_EXEC_LOAD           "Lataa .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Tallenna .otvdm-tiedosto..."
+
+    IDS_STEP_INSTALL_OTVDM      "Asenna OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Päivitä OTVDM"
+
+    IDS_STEP_TEST_16            "Testaa 16-bittinen sovellus"
+
+    IDS_STEP_INSTALL_PREFIX     "Asenna "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Asenna"
+
+    IDS_DLG_UNINST_GRP          "Asennettu OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Poista asennetut ohjelmatiedostot levyltä"
+
+    IDS_DLG_UNINST_NOW          "Poista OTVDM nyt"
+
+    IDS_DLG_FIELD_CAP           "Muokkaa otvdm.ini-asetusta"
+
+    IDS_DLG_FIELD_DEFAULT       "Käytä oletusta (kommentoitu otvdm.ini:ssä)"
+
+    IDS_DLG_FIELD_DRIVE         "Asemakirjain:"
+
+    IDS_DLG_APP_CAP             "Määritä 16-bittinen sovellus"
+
+    IDS_DLG_APP_NAME            "Sovelluksen nimi:"
+
+    IDS_DLG_APP_SRC_TYPE        "Lähdetyyppi:"
+
+    IDS_DLG_APP_RAD_EXE         "Asennusohjelma (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-levykuva (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Lähdepolku:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO-asetukset"
+
+    IDS_DLG_APP_ISO_MOUNT       "Liitä ISO suoraan"
+
+    IDS_DLG_APP_ISO_COPY        "Kopioi / Pura ISO kansioon:"
+
+    IDS_DLG_APP_ISO_TEMP        "Väliaikainen"
+
+    IDS_DLG_APP_AUTORUN         "Tunnista AUTORUN.INF / SETUP.EXE automaattisesti"
+
+    IDS_DLG_APP_EXE             "Asennus-EXE:"
+
+    IDS_DLG_APP_ARGS            "Param.:"
+
+    IDS_DLG_APP_TARGET          "Sovelluskansio:"
+
+    IDS_DLG_APP_32BIT           "32-bittinen sovellus 16-bittisellä asennusohjelmalla"
+
+    IDS_DLG_APP_EDIT_INI        "Muokkaa sovelluksen otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Tyhjennä INI"
+
+    IDS_DLG_APP_RECORD          "Käynnistä && Tallenna..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Tyhjennä vaiheet"
+
+    IDS_DLG_APP_STEPS_INIT      "Tallennetut vaiheet: 0"
+
+    IDS_DLG_REC_CAP             "Tallennetaan sovelluksen asennusta"
+
+    IDS_DLG_REC_COUNT_INIT      "Kaapatut vaiheet: 0"
+
+    IDS_DLG_REC_PAUSE           "Keskeytä"
+
+    IDS_DLG_REC_FINISH          "Valmis && Tallenna"
+
+    IDS_DLG_ISO_CAP             "Epästandardi ISO-sektorikoko havaittu"
+
+    IDS_DLG_ISO_TEMP            "Luo väliaikainen 2048 tavun ISO asennusta varten (poistetaan automaattisesti)"
+
+    IDS_DLG_ISO_CONVERT         "Muunna && tallenna uusi 2048 tavun ISO nyt..."
+
+    IDS_DLG_ISO_COPYMODE        "Vaihda sen sijaan Kopioi / Pura -tilaan"
+
+    IDS_DLG_ISOPROG_CAP         "Käsitellään ISO-kuvaa..."
+
+    IDS_DLG_ISOPROG_WORK        "Käsitellään..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Asennettu (v%1) kohteeseen: %2"
+    IDS_STATUS_INSTALLED_AT      "Asennettu kohteeseen: %1"
+    IDS_STATUS_NONE_DETECTED    "Aktiivista OTVDM-asennusta ei havaittu."
+    IDS_UNINSTALL_TITLE         "OTVDM-asennuksen poisto"
+    IDS_UNINSTALL_ERROR         "Poistovirhe"
+    IDS_DLG_REC_RESUME          "Jatka"
+    IDS_ERR_LOAD_INI            "INI-tiedoston avaaminen epäonnistui."
+    IDS_ERR_LOAD_INI_TITLE      "INI-latausvirhe"
+    IDS_ERR_ISO_CONV_TITLE      "ISO-muunnosvirhe"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM-asennusvirhe"
+    IDS_ERR_ISO_TITLE           "ISO-virhe"
+    IDS_ERR_REC_NO_EXE          "Asennusohjelman suoritustiedostoa ei löytynyt."
+    IDS_ERR_REC_TITLE           "Tallennusvirhe"
+    IDS_ERR_APP_INI_TITLE       "Sovelluksen otvdm.ini -virhe"
+    IDS_ERR_LAUNCH_TITLE        "Käynnistysvirhe"
+    IDS_ERR_LOAD_TITLE          "Latausvirhe"
+    IDS_STATUS_INSTALLED_VER     "Asennettu (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Tallenna INI"
+    IDS_DLG_SAVED_INI_MSG        "INI-tiedosto tallennettu:"
+    IDS_ERR_SAVE_INI_TITLE       "INI-tallennusvirhe"
+    IDS_ERR_SAVE_INI_MSG         "INI-tiedoston tallentaminen epäonnistui:"
+    IDS_DLG_SAVED_PLAN_MSG       "Toistotiedosto tallennettu:"
+    IDS_ERR_SAVE_TITLE           "Tallennusvirhe"
+    IDS_ERR_SAVE_PLAN_MSG        "Toistotiedoston tallentaminen epäonnistui:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Toistotiedoston tallentaminen epäonnistui (%1):"
+    IDS_BROWSE_DIR               "Valitse hakemisto:"
+    IDS_BROWSE_ISO_COPY_DIR      "Valitse kansio ISO-sisällön purkamiseen/kopiointiin:"
+    IDS_BROWSE_APP_TARGET_DIR    "Valitse sovelluksen asennuskansio:"
+    IDS_BROWSE_OTVDM_DIR         "Valitse OTVDM-asennuskansio:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vaaditaan"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole vielä asennettu kohdekansioon. Asennetaanko OTVDM nyt, jotta sovellus voidaan tallentaa?"
+END
+

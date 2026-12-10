@@ -1,0 +1,80 @@
+#pragma once
+
+#include <string>
+#include <utility>
+#include <vector>
+
+struct IniSectionOverrides {
+    std::string section;
+    std::vector<std::pair<std::string, std::string>> entries;
+};
+
+struct RecordedStep {
+    enum class Type {
+        WaitWindow,
+        SetText,
+        SetCheck,
+        SelectItem,
+        ClickButton,
+        ClickRelative,
+        SendKeys
+    };
+
+    Type type = Type::WaitWindow;
+    std::string title;
+    std::string className;
+    int timeoutMs = 30000;
+    int controlId = 0;
+    int childIndex = -1;
+    std::string caption;
+    std::string text;
+    bool isMasked = false;
+    bool checked = false;
+    std::string itemText;
+    int index = -1;
+    double xPercent = 0.0;
+    double yPercent = 0.0;
+    std::string button = "left";
+    std::string keys;
+};
+
+struct AppInstallPlan {
+    std::string name;
+    std::string sourceType = "exe"; // "exe" or "iso"
+    std::string isoPath;
+    std::string isoMode = "mount";  // "mount" or "copy"
+    std::string isoCopyDir;
+    bool cleanupIsoCopy = true;     // "Temporary" checkbox (checked by default)
+    bool useAutorun = true;
+    std::string exePath;
+    std::string exeArgs;
+    std::string targetDir;
+    bool is32BitWith16BitInstaller = false;
+    std::vector<IniSectionOverrides> perAppIniOverrides;
+    std::vector<RecordedStep> steps;
+};
+
+struct OtvdmInstallPlan {
+    std::string action = "install"; // "install", "upgrade", or "skip"
+    std::string installDir;
+    bool hideConsole = true;
+    bool mergeIni = true;
+    bool preserveWindows = true;
+    bool createShortcuts = true;
+};
+
+struct OtvdmPlan {
+    int schemaVersion = 1;
+    OtvdmInstallPlan otvdm;
+    std::vector<IniSectionOverrides> mainIniOverrides;
+    std::vector<AppInstallPlan> applications;
+};
+
+std::string SerializeOtvdmPlan(const OtvdmPlan& plan);
+bool DeserializeOtvdmPlan(const std::string& jsonText, OtvdmPlan& outPlan, std::string& errorOut);
+
+bool SaveOtvdmPlanFile(const std::wstring& path, const OtvdmPlan& plan, std::string& errorOut);
+bool LoadOtvdmPlanFile(const std::wstring& path, OtvdmPlan& outPlan, std::string& errorOut);
+
+// Serializes IniSectionOverrides into standard INI text suitable for MergeOtvdmIniContent.
+std::string IniOverridesToIniText(const std::vector<IniSectionOverrides>& overrides);

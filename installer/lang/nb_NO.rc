@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_NORWEGIAN, SUBLANG_NORWEGIAN_BOKMAL
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-installasjon"
+
+    IDS_WIZARD_WELCOME_TITLE    "Velkommen til OTVDM-installasjon"
+
+    IDS_WIZARD_WELCOME_SUB      "Installer, oppgrader, konfigurer otvdm.ini eller ta opp 16-bit apper."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM-installasjonsalternativer"
+
+    IDS_WIZARD_INSTALL_SUB      "Velg målmappe og Windows-integrasjon."
+
+    IDS_WIZARD_INI_TITLE        "Tilpass otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurer globale OTVDM-kjøretidsalternativer."
+
+    IDS_WIZARD_APPS_TITLE       "Programmer og opptaker"
+
+    IDS_WIZARD_APPS_SUB         "Legg til 16-bit apper, monter eller kopier ISO-er og ta opp."
+
+    IDS_WIZARD_EXEC_TITLE       "Lagre og kjør"
+
+    IDS_WIZARD_EXEC_SUB         "Lagre .otvdm-filen eller kjør installasjonen nå."
+
+    IDS_WIZARD_UNINST_TITLE     "Avinstaller OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Fjern OTVDM Windows-integrasjon og valgfrie programfiler."
+
+    IDS_STATUS_INSTALLED        "Installert"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM er ikke installert på dette systemet."
+
+    IDS_READY                   "Klar."
+
+    IDS_INSTALL_COMPLETE        "Installasjonen er fullført."
+
+    IDS_UNINSTALL_COMPLETE      "Avinstalleringen er fullført."
+
+    IDS_RECORDING_ACTIVE        "Opptak aktivt..."
+
+    IDS_RECORDING_PAUSED        "Opptak satt på pause."
+
+    IDS_BTN_INSTALL             "Installer"
+
+    IDS_BTN_FINISHED            "Ferdig"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Avbryt"
+
+    IDS_BTN_BROWSE              "Bla gjennom..."
+
+    IDS_BTN_ADD                 "Legg til..."
+
+    IDS_BTN_EDIT                "Rediger..."
+
+    IDS_BTN_REMOVE              "Fjern"
+
+    IDS_BTN_MOVE_UP             "Flytt opp"
+
+    IDS_BTN_MOVE_DOWN           "Flytt ned"
+
+    IDS_BTN_SAVE                "Lagre"
+
+    IDS_STATUS_DETECTING        "Søker..."
+    IDS_BTN_NEXT                "Neste"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Gjeldende systemstatus"
+
+    IDS_DLG_WELCOME_ACTION      "Velg en handling:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Installer eller oppgrader OTVDM (med valgfrie apper)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Endre eksisterende otvdm.ini-konfigurasjon"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Avinstaller OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Installer og ta opp 16-bit programmer"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM-målmappe:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrerings- && oppgraderingsalternativer"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Skjul konsollvindu (bruk otvdmw.exe, anbefalt)"
+
+    IDS_DLG_CHK_MERGE_INI       "Slå sammen otvdm.ini-innstillinger (lagrer otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Bevar eksisterende filer i WINDOWS-mappen (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Opprett snarveier i Start-menyen"
+
+    IDS_DLG_INI_CAT             "Kategori:"
+
+    IDS_DLG_INI_RESET_CUR       "Tilbakestill gjeldende"
+
+    IDS_DLG_INI_RESET_CAT       "Tilbakestill kategori"
+
+    IDS_DLG_INI_LOAD            "Last inn INI..."
+
+    IDS_DLG_INI_SAVE            "Lagre INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Rediger valgte >"
+
+    IDS_DLG_EXEC_ADD_APP        "Legg til 16-bit app..."
+
+    IDS_DLG_EXEC_LOAD           "Last .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Lagre .otvdm-fil..."
+
+    IDS_STEP_INSTALL_OTVDM      "Installer OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Oppgrader OTVDM"
+
+    IDS_STEP_TEST_16            "Test 16-bit app"
+
+    IDS_STEP_INSTALL_PREFIX     "Installer "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installer"
+
+    IDS_DLG_UNINST_GRP          "Installert OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Slett installerte programfiler fra disk"
+
+    IDS_DLG_UNINST_NOW          "Avinstaller OTVDM nå"
+
+    IDS_DLG_FIELD_CAP           "Rediger otvdm.ini-alternativ"
+
+    IDS_DLG_FIELD_DEFAULT       "Bruk standard (kommentert i otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Stasjonsbokstav:"
+
+    IDS_DLG_APP_CAP             "Konfigurer 16-bit program"
+
+    IDS_DLG_APP_NAME            "Appnavn:"
+
+    IDS_DLG_APP_SRC_TYPE        "Kildetype:"
+
+    IDS_DLG_APP_RAD_EXE         "Installasjonsfil (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-diskbilde (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Kildesti:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO-alternativer"
+
+    IDS_DLG_APP_ISO_MOUNT       "Monter ISO direkte"
+
+    IDS_DLG_APP_ISO_COPY        "Kopier / Pakk ut ISO til mappe:"
+
+    IDS_DLG_APP_ISO_TEMP        "Midlertidig"
+
+    IDS_DLG_APP_AUTORUN         "Oppdag AUTORUN.INF / SETUP.EXE automatisk"
+
+    IDS_DLG_APP_EXE             "Setup-EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Appmappe:"
+
+    IDS_DLG_APP_32BIT           "32-bit program med 16-bit installasjonsprogram"
+
+    IDS_DLG_APP_EDIT_INI        "Rediger app otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Tøm app INI"
+
+    IDS_DLG_APP_RECORD          "Start && Ta opp..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Tøm trinn"
+
+    IDS_DLG_APP_STEPS_INIT      "Innspilte trinn: 0"
+
+    IDS_DLG_REC_CAP             "Tar opp programinstallasjon"
+
+    IDS_DLG_REC_COUNT_INIT      "Registrerte trinn: 0"
+
+    IDS_DLG_REC_PAUSE           "Pause"
+
+    IDS_DLG_REC_FINISH          "Fullfør && Lagre"
+
+    IDS_DLG_ISO_CAP             "Ikke-standard ISO-sektorstørrelse oppdaget"
+
+    IDS_DLG_ISO_TEMP            "Opprett midlertidig 2048-byte ISO for installasjon (slettes automatisk)"
+
+    IDS_DLG_ISO_CONVERT         "Konverter && lagre ny 2048-byte ISO nå..."
+
+    IDS_DLG_ISO_COPYMODE        "Bytt til Kopier / Pakk ut-modus i stedet"
+
+    IDS_DLG_ISOPROG_CAP         "Behandler ISO-bilde..."
+
+    IDS_DLG_ISOPROG_WORK        "Arbeider..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Installert (v%1) i: %2"
+    IDS_STATUS_INSTALLED_AT      "Installert i: %1"
+    IDS_STATUS_NONE_DETECTED    "Ingen aktiv OTVDM-installasjon oppdaget."
+    IDS_UNINSTALL_TITLE         "Avinstaller OTVDM"
+    IDS_UNINSTALL_ERROR         "Avinstallasjonsfeil"
+    IDS_DLG_REC_RESUME          "Gjenoppta"
+    IDS_ERR_LOAD_INI            "Kunne ikke åpne INI-fil."
+    IDS_ERR_LOAD_INI_TITLE      "Feil ved lasting av INI"
+    IDS_ERR_ISO_CONV_TITLE      "ISO-konverteringsfeil"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM-installasjonsfeil"
+    IDS_ERR_ISO_TITLE           "ISO-feil"
+    IDS_ERR_REC_NO_EXE          "Installasjonsprogrammets kjørbare fil ble ikke funnet."
+    IDS_ERR_REC_TITLE           "Opptaksfeil"
+    IDS_ERR_APP_INI_TITLE       "Feil i app-otvdm.ini"
+    IDS_ERR_LAUNCH_TITLE        "Oppstartsfeil"
+    IDS_ERR_LOAD_TITLE          "Lastefeil"
+    IDS_STATUS_INSTALLED_VER     "Installert (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Lagre INI"
+    IDS_DLG_SAVED_INI_MSG        "INI-fil lagret:"
+    IDS_ERR_SAVE_INI_TITLE       "Feil ved lagring av INI"
+    IDS_ERR_SAVE_INI_MSG         "Kunne ikke lagre INI-fil:"
+    IDS_DLG_SAVED_PLAN_MSG       "Avspillingsfil lagret:"
+    IDS_ERR_SAVE_TITLE           "Lagringsfeil"
+    IDS_ERR_SAVE_PLAN_MSG        "Kunne ikke lagre avspillingsfil:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Kunne ikke lagre avspillingsfil (%1):"
+    IDS_BROWSE_DIR               "Velg mappe:"
+    IDS_BROWSE_ISO_COPY_DIR      "Velg mappe for utpakking/kopiering av ISO-innhold:"
+    IDS_BROWSE_APP_TARGET_DIR    "Velg installasjonsmappe for programmet:"
+    IDS_BROWSE_OTVDM_DIR         "Velg OTVDM-installasjonsmappe:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM kreves"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM er ikke installert i målmappen ennå. Vil du installere OTVDM nå slik at programmet kan spilles inn?"
+END
+

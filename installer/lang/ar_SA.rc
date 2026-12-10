@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_ARABIC, SUBLANG_ARABIC_SAUDI_ARABIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "إعداد OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "مرحباً بك في إعداد OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "تثبيت أو ترقية OTVDM أو تهيئة otvdm.ini أو تسجيل تطبيقات 16-بت."
+
+    IDS_WIZARD_INSTALL_TITLE    "خيارات تثبيت OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "اختر مجلد الوجهة وإعدادات التكامل مع Windows."
+
+    IDS_WIZARD_INI_TITLE        "تخصيص otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "تهيئة خيارات التشغيل العامة لـ OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "التطبيقات والمسجل المباشر"
+
+    IDS_WIZARD_APPS_SUB         "أضف تطبيقات 16-بت وقم بتحميل أو نسخ ملفات ISO وتسجيلها."
+
+    IDS_WIZARD_EXEC_TITLE       "حفظ وتنفيذ"
+
+    IDS_WIZARD_EXEC_SUB         "احفظ ملف .otvdm أو قم بتشغيل التثبيت الآن."
+
+    IDS_WIZARD_UNINST_TITLE     "إلغاء تثبيت OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "إزالة تكامل OTVDM مع Windows وملفات البرنامج الاختيارية."
+
+    IDS_STATUS_INSTALLED        "مثبت"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM غير مثبت حالياً على هذا النظام."
+
+    IDS_READY                   "جاهز."
+
+    IDS_INSTALL_COMPLETE        "اكتمل التثبيت."
+
+    IDS_UNINSTALL_COMPLETE      "اكتمل إلغاء التثبيت."
+
+    IDS_RECORDING_ACTIVE        "التسجيل نشط..."
+
+    IDS_RECORDING_PAUSED        "التسجيل متوقف مؤقتاً."
+
+    IDS_BTN_INSTALL             "تثبيت"
+
+    IDS_BTN_FINISHED            "تم الانتهاء"
+
+    IDS_BTN_OK                  "موافق"
+
+    IDS_BTN_CANCEL              "إلغاء الأمر"
+
+    IDS_BTN_BROWSE              "استعراض..."
+
+    IDS_BTN_ADD                 "إضافة..."
+
+    IDS_BTN_EDIT                "تحرير..."
+
+    IDS_BTN_REMOVE              "إزالة"
+
+    IDS_BTN_MOVE_UP             "لأعلى"
+
+    IDS_BTN_MOVE_DOWN           "لأسفل"
+
+    IDS_BTN_SAVE                "حفظ"
+
+    IDS_STATUS_DETECTING        "جارٍ الاكتشاف..."
+    IDS_BTN_NEXT                "التالي"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "حالة النظام الحالية"
+
+    IDS_DLG_WELCOME_ACTION      "اختر إجراءً:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "تثبيت أو ترقية OTVDM (مع تطبيقات اختيارية)"
+
+    IDS_DLG_WELCOME_RAD_INI     "تعديل تكوين otvdm.ini الحالي"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "إلغاء تثبيت OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "تثبيت وتسجيل تطبيقات 16-بت"
+
+    IDS_DLG_INSTALL_DIR         "مجلد وجهة OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "خيارات التكامل && الترقية"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "إخفاء نافذة وحدة التحكم (استخدام otvdmw.exe، موصى به)"
+
+    IDS_DLG_CHK_MERGE_INI       "دمج إعدادات otvdm.ini الحالية (يحفظ otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "الاحتفاظ بملفات مجلد WINDOWS الحالية (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "إنشاء اختصارات في قائمة ابدأ"
+
+    IDS_DLG_INI_CAT             "الفئة:"
+
+    IDS_DLG_INI_RESET_CUR       "إعادة تعيين الحالي"
+
+    IDS_DLG_INI_RESET_CAT       "إعادة تعيين الفئة"
+
+    IDS_DLG_INI_LOAD            "تحميل INI..."
+
+    IDS_DLG_INI_SAVE            "حفظ INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "تحرير المحدد >"
+
+    IDS_DLG_EXEC_ADD_APP        "إضافة تطبيق 16-بت..."
+
+    IDS_DLG_EXEC_LOAD           "تحميل .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "حفظ ملف .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "تثبيت OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "ترقية OTVDM"
+
+    IDS_STEP_TEST_16            "اختبار تطبيق 16-بت"
+
+    IDS_STEP_INSTALL_PREFIX     "تثبيت "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "تثبيت"
+
+    IDS_DLG_UNINST_GRP          "OTVDM المثبت"
+
+    IDS_DLG_UNINST_DEL_FILES    "حذف ملفات البرنامج المثبتة من القرص"
+
+    IDS_DLG_UNINST_NOW          "إلغاء تثبيت OTVDM الآن"
+
+    IDS_DLG_FIELD_CAP           "تحرير خيار otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "استخدام الافتراضي (معلق في otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "حرف محرك الأقراص:"
+
+    IDS_DLG_APP_CAP             "تهيئة تطبيق 16-بت"
+
+    IDS_DLG_APP_NAME            "اسم التطبيق:"
+
+    IDS_DLG_APP_SRC_TYPE        "نوع المصدر:"
+
+    IDS_DLG_APP_RAD_EXE         "ملف التثبيت (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "صورة قرص ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "مسار المصدر:"
+
+    IDS_DLG_APP_ISO_GRP         "خيارات ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "تحميل ISO مباشرة"
+
+    IDS_DLG_APP_ISO_COPY        "نسخ / استخراج ISO إلى مجلد:"
+
+    IDS_DLG_APP_ISO_TEMP        "مؤقت"
+
+    IDS_DLG_APP_AUTORUN         "اكتشاف AUTORUN.INF / SETUP.EXE تلقائياً"
+
+    IDS_DLG_APP_EXE             "ملف التثبيت EXE:"
+
+    IDS_DLG_APP_ARGS            "المعطيات:"
+
+    IDS_DLG_APP_TARGET          "مجلد التطبيق:"
+
+    IDS_DLG_APP_32BIT           "تطبيق 32-بت مع مثبت 16-بت"
+
+    IDS_DLG_APP_EDIT_INI        "تحرير otvdm.ini للتطبيق..."
+
+    IDS_DLG_APP_CLEAR_INI       "مسح INI"
+
+    IDS_DLG_APP_RECORD          "تشغيل && تسجيل..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "مسح الخطوات"
+
+    IDS_DLG_APP_STEPS_INIT      "الخطوات المسجلة: 0"
+
+    IDS_DLG_REC_CAP             "تسجيل تثبيت التطبيق"
+
+    IDS_DLG_REC_COUNT_INIT      "الخطوات الملتقطة: 0"
+
+    IDS_DLG_REC_PAUSE           "إيقاف مؤقت"
+
+    IDS_DLG_REC_FINISH          "إنهاء && حفظ"
+
+    IDS_DLG_ISO_CAP             "تم اكتشاف حجم قطاع ISO غير قياسي"
+
+    IDS_DLG_ISO_TEMP            "إنشاء ملف ISO مؤقت بحجم 2048 بايت للتثبيت (حذف تلقائي)"
+
+    IDS_DLG_ISO_CONVERT         "تحويل && حفظ ملف ISO جديد بحجم 2048 بايت الآن..."
+
+    IDS_DLG_ISO_COPYMODE        "التبديل إلى وضع النسخ / الاستخراج بدلاً من ذلك"
+
+    IDS_DLG_ISOPROG_CAP         "جارٍ معالجة صورة ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "جارٍ العمل..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "مثبّت (v%1) في: %2"
+    IDS_STATUS_INSTALLED_AT      "مثبّت في: %1"
+    IDS_STATUS_NONE_DETECTED    "لم يتم اكتشاف أي تثبيت نشط لـ OTVDM."
+    IDS_UNINSTALL_TITLE         "إلغاء تثبيت OTVDM"
+    IDS_UNINSTALL_ERROR         "خطأ في إلغاء التثبيت"
+    IDS_DLG_REC_RESUME          "استئناف"
+    IDS_ERR_LOAD_INI            "فشل فتح ملف INI."
+    IDS_ERR_LOAD_INI_TITLE      "خطأ في تحميل INI"
+    IDS_ERR_ISO_CONV_TITLE      "خطأ في تحويل ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "خطأ في تثبيت OTVDM"
+    IDS_ERR_ISO_TITLE           "خطأ ISO"
+    IDS_ERR_REC_NO_EXE          "لم يتم العثور على ملف التثبيت التنفيذي."
+    IDS_ERR_REC_TITLE           "خطأ في التسجيل"
+    IDS_ERR_APP_INI_TITLE       "خطأ otvdm.ini للتطبيق"
+    IDS_ERR_LAUNCH_TITLE        "خطأ في التشغيل"
+    IDS_ERR_LOAD_TITLE          "خطأ في التحميل"
+    IDS_STATUS_INSTALLED_VER     "مثبّت (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "حفظ INI"
+    IDS_DLG_SAVED_INI_MSG        "تم حفظ ملف INI:"
+    IDS_ERR_SAVE_INI_TITLE       "خطأ في حفظ INI"
+    IDS_ERR_SAVE_INI_MSG         "فشل حفظ ملف INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "تم حفظ ملف التشغيل:"
+    IDS_ERR_SAVE_TITLE           "خطأ في الحفظ"
+    IDS_ERR_SAVE_PLAN_MSG        "فشل حفظ ملف التشغيل:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "فشل حفظ ملف التشغيل (%1):"
+    IDS_BROWSE_DIR               "حدد الدليل:"
+    IDS_BROWSE_ISO_COPY_DIR      "حدد مجلدًا لاستخراج/نسخ محتويات ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "حدد مجلد تثبيت التطبيق:"
+    IDS_BROWSE_OTVDM_DIR         "حدد مجلد تثبيت OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM مطلوب"
+    IDS_PROMPT_OTVDM_REQ_MSG     "لم يتم تثبيت OTVDM في المجلد الهدف بعد. هل تريد تثبيت OTVDM الآن لتسجيل التطبيق؟"
+END
+

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_CROATIAN, SUBLANG_CROATIAN_CROATIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Postavljanje OTVDM-a"
+
+    IDS_WIZARD_WELCOME_TITLE    "Dobrodošli u postavljanje OTVDM-a"
+
+    IDS_WIZARD_WELCOME_SUB      "Instalirajte, nadogradite, konfigurirajte otvdm.ini ili snimite 16-bitne aplikacije."
+
+    IDS_WIZARD_INSTALL_TITLE    "Mogućnosti instalacije OTVDM-a"
+
+    IDS_WIZARD_INSTALL_SUB      "Odaberite odredišnu mapu i postavke integracije sa sustavom Windows."
+
+    IDS_WIZARD_INI_TITLE        "Prilagodi otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurirajte globalne opcije izvođenja OTVDM-a."
+
+    IDS_WIZARD_APPS_TITLE       "Aplikacije i snimač"
+
+    IDS_WIZARD_APPS_SUB         "Dodajte 16-bitne aplikacije, montirajte ili kopirajte ISO i snimajte."
+
+    IDS_WIZARD_EXEC_TITLE       "Spremi i izvrši"
+
+    IDS_WIZARD_EXEC_SUB         "Spremite .otvdm datoteku ili pokrenite instalaciju sada."
+
+    IDS_WIZARD_UNINST_TITLE     "Deinstaliraj OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Uklonite integraciju OTVDM-a sa sustavom Windows i dodatne datoteke."
+
+    IDS_STATUS_INSTALLED        "Instalirano"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM trenutačno nije instaliran na ovom sustavu."
+
+    IDS_READY                   "Spremno."
+
+    IDS_INSTALL_COMPLETE        "Instalacija dovršena."
+
+    IDS_UNINSTALL_COMPLETE      "Deinstalacija dovršena."
+
+    IDS_RECORDING_ACTIVE        "Snimanje aktivno..."
+
+    IDS_RECORDING_PAUSED        "Snimanje pauzirano."
+
+    IDS_BTN_INSTALL             "Instaliraj"
+
+    IDS_BTN_FINISHED            "Dovršeno"
+
+    IDS_BTN_OK                  "U redu"
+
+    IDS_BTN_CANCEL              "Odustani"
+
+    IDS_BTN_BROWSE              "Pregledaj..."
+
+    IDS_BTN_ADD                 "Dodaj..."
+
+    IDS_BTN_EDIT                "Uredi..."
+
+    IDS_BTN_REMOVE              "Ukloni"
+
+    IDS_BTN_MOVE_UP             "Pomakni gore"
+
+    IDS_BTN_MOVE_DOWN           "Pomakni dolje"
+
+    IDS_BTN_SAVE                "Spremi"
+
+    IDS_STATUS_DETECTING        "Otkrivanje..."
+    IDS_BTN_NEXT                "Dalje"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Trenutno stanje sustava"
+
+    IDS_DLG_WELCOME_ACTION      "Odaberite radnju:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Instaliraj ili nadogradi OTVDM (s dodatnim aplikacijama)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Izmijeni postojeću konfiguraciju otvdm.ini"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Deinstaliraj OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Instaliraj i snimi 16-bitne aplikacije"
+
+    IDS_DLG_INSTALL_DIR         "Odredišna mapa OTVDM-a:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Mogućnosti integracije && nadogradnje"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Sakrij prozor konzole (koristi otvdmw.exe, preporučeno)"
+
+    IDS_DLG_CHK_MERGE_INI       "Pametno spoji postojeće postavke otvdm.ini (sprema otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Zadrži postojeće datoteke mape WINDOWS (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Stvori prečace na izborniku Start"
+
+    IDS_DLG_INI_CAT             "Kategorija:"
+
+    IDS_DLG_INI_RESET_CUR       "Vrati trenutno"
+
+    IDS_DLG_INI_RESET_CAT       "Vrati kategoriju"
+
+    IDS_DLG_INI_LOAD            "Učitaj INI..."
+
+    IDS_DLG_INI_SAVE            "Spremi INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Uredi odabrano >"
+
+    IDS_DLG_EXEC_ADD_APP        "Dodaj 16-bitnu aplikaciju..."
+
+    IDS_DLG_EXEC_LOAD           "Učitaj .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Spremi .otvdm datoteku..."
+
+    IDS_STEP_INSTALL_OTVDM      "Instaliraj OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Nadogradi OTVDM"
+
+    IDS_STEP_TEST_16            "Testiraj 16-bitnu aplikaciju"
+
+    IDS_STEP_INSTALL_PREFIX     "Instaliraj "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Instaliraj"
+
+    IDS_DLG_UNINST_GRP          "Instalirani OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Izbriši instalirane datoteke programa s diska"
+
+    IDS_DLG_UNINST_NOW          "Deinstaliraj OTVDM sada"
+
+    IDS_DLG_FIELD_CAP           "Uredi opciju otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Koristi zadano (komentirano u otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Slovo pogona:"
+
+    IDS_DLG_APP_CAP             "Konfiguriraj 16-bitnu aplikaciju"
+
+    IDS_DLG_APP_NAME            "Naziv aplikacije:"
+
+    IDS_DLG_APP_SRC_TYPE        "Vrsta izvora:"
+
+    IDS_DLG_APP_RAD_EXE         "Instalacijska datoteka (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO slika diska (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Izvorna putanja:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO mogućnosti"
+
+    IDS_DLG_APP_ISO_MOUNT       "Montiraj ISO izravno"
+
+    IDS_DLG_APP_ISO_COPY        "Kopiraj / Raspakiraj ISO u mapu:"
+
+    IDS_DLG_APP_ISO_TEMP        "Privremeno"
+
+    IDS_DLG_APP_AUTORUN         "Automatski otkrij AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "Instalacijski EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Mapa aplikacije:"
+
+    IDS_DLG_APP_32BIT           "32-bitna aplikacija sa 16-bitnim instalaterom"
+
+    IDS_DLG_APP_EDIT_INI        "Uredi otvdm.ini aplikacije..."
+
+    IDS_DLG_APP_CLEAR_INI       "Očisti INI"
+
+    IDS_DLG_APP_RECORD          "Pokreni && Snimi..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Očisti korake"
+
+    IDS_DLG_APP_STEPS_INIT      "Snimljeni koraci: 0"
+
+    IDS_DLG_REC_CAP             "Snimanje instalacije aplikacije"
+
+    IDS_DLG_REC_COUNT_INIT      "Uhvaćeni koraci: 0"
+
+    IDS_DLG_REC_PAUSE           "Pauza"
+
+    IDS_DLG_REC_FINISH          "Završi && Spremi"
+
+    IDS_DLG_ISO_CAP             "Otkrivena nestandardna veličina ISO sektora"
+
+    IDS_DLG_ISO_TEMP            "Stvori privremeni 2048-bajtni ISO za instalaciju (automatsko brisanje)"
+
+    IDS_DLG_ISO_CONVERT         "Pretvori && spremi novi 2048-bajtni ISO sada..."
+
+    IDS_DLG_ISO_COPYMODE        "Umjesto toga prebaci na način Kopiraj / Raspakiraj"
+
+    IDS_DLG_ISOPROG_CAP         "Obrada ISO slike..."
+
+    IDS_DLG_ISOPROG_WORK        "Obrada..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Instalirano (v%1) u: %2"
+    IDS_STATUS_INSTALLED_AT      "Instalirano u: %1"
+    IDS_STATUS_NONE_DETECTED    "Nije pronađena aktivna OTVDM instalacija."
+    IDS_UNINSTALL_TITLE         "Deinstalacija OTVDM-a"
+    IDS_UNINSTALL_ERROR         "Pogreška deinstalacije"
+    IDS_DLG_REC_RESUME          "Nastavi"
+    IDS_ERR_LOAD_INI            "Otvaranje INI datoteke nije uspjelo."
+    IDS_ERR_LOAD_INI_TITLE      "Pogreška učitavanja INI-ja"
+    IDS_ERR_ISO_CONV_TITLE      "Pogreška pretvorbe ISO-a"
+    IDS_ERR_OTVDM_INST_TITLE    "Pogreška instalacije OTVDM-a"
+    IDS_ERR_ISO_TITLE           "ISO pogreška"
+    IDS_ERR_REC_NO_EXE          "Izvršna datoteka instalatora nije pronađena."
+    IDS_ERR_REC_TITLE           "Pogreška snimanja"
+    IDS_ERR_APP_INI_TITLE       "Pogreška otvdm.ini aplikacije"
+    IDS_ERR_LAUNCH_TITLE        "Pogreška pokretanja"
+    IDS_ERR_LOAD_TITLE          "Pogreška učitavanja"
+    IDS_STATUS_INSTALLED_VER     "Instalirano (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Spremi INI"
+    IDS_DLG_SAVED_INI_MSG        "INI datoteka spremljena:"
+    IDS_ERR_SAVE_INI_TITLE       "Pogreška spremanja INI-ja"
+    IDS_ERR_SAVE_INI_MSG         "Spremanje INI datoteke nije uspjelo:"
+    IDS_DLG_SAVED_PLAN_MSG       "Datoteka reprodukcije spremljena:"
+    IDS_ERR_SAVE_TITLE           "Pogreška spremanja"
+    IDS_ERR_SAVE_PLAN_MSG        "Spremanje datoteke reprodukcije nije uspjelo:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Spremanje datoteke reprodukcije nije uspjelo (%1):"
+    IDS_BROWSE_DIR               "Odaberite direktorij:"
+    IDS_BROWSE_ISO_COPY_DIR      "Odaberite mapu za raspakiravanje/kopiranje ISO sadržaja:"
+    IDS_BROWSE_APP_TARGET_DIR    "Odaberite instalacijsku mapu aplikacije:"
+    IDS_BROWSE_OTVDM_DIR         "Odaberite instalacijsku mapu za OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Potreban je OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM još nije instaliran u ciljnoj mapi. Želite li sada instalirati OTVDM kako bi se aplikacija mogla snimiti?"
+END
+

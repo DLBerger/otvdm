@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_SWEDISH, SUBLANG_SWEDISH
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-installation"
+
+    IDS_WIZARD_WELCOME_TITLE    "Välkommen till OTVDM-installationen"
+
+    IDS_WIZARD_WELCOME_SUB      "Installera, uppgradera, konfigurera otvdm.ini eller spela in 16-bitars appar."
+
+    IDS_WIZARD_INSTALL_TITLE    "Installationsalternativ för OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Välj målmapp och Windows-integration."
+
+    IDS_WIZARD_INI_TITLE        "Anpassa otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurera globala köralternativ för OTVDM."
+
+    IDS_WIZARD_APPS_TITLE       "Program och inspelare"
+
+    IDS_WIZARD_APPS_SUB         "Lägg till 16-bitars appar, montera eller kopiera ISO och spela in."
+
+    IDS_WIZARD_EXEC_TITLE       "Spara och kör"
+
+    IDS_WIZARD_EXEC_SUB         "Spara din .otvdm-fil eller kör installationen nu."
+
+    IDS_WIZARD_UNINST_TITLE     "Avinstallera OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Ta bort OTVDM Windows-integration och valfria programfiler."
+
+    IDS_STATUS_INSTALLED        "Installerat"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM är inte installerat på det här systemet."
+
+    IDS_READY                   "Klar."
+
+    IDS_INSTALL_COMPLETE        "Installationen är klar."
+
+    IDS_UNINSTALL_COMPLETE      "Avinstallationen är klar."
+
+    IDS_RECORDING_ACTIVE        "Inspelning pågår..."
+
+    IDS_RECORDING_PAUSED        "Inspelning pausad."
+
+    IDS_BTN_INSTALL             "Installera"
+
+    IDS_BTN_FINISHED            "Slutförd"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Avbryt"
+
+    IDS_BTN_BROWSE              "Bläddra..."
+
+    IDS_BTN_ADD                 "Lägg till..."
+
+    IDS_BTN_EDIT                "Redigera..."
+
+    IDS_BTN_REMOVE              "Ta bort"
+
+    IDS_BTN_MOVE_UP             "Flytta upp"
+
+    IDS_BTN_MOVE_DOWN           "Flytta ned"
+
+    IDS_BTN_SAVE                "Spara"
+
+    IDS_STATUS_DETECTING        "Identifierar..."
+    IDS_BTN_NEXT                "Nästa"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Aktuell systemstatus"
+
+    IDS_DLG_WELCOME_ACTION      "Välj en åtgärd:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Installera eller uppgradera OTVDM (med valfria appar)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Ändra befintlig otvdm.ini-konfiguration"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Avinstallera OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Installera och spela in 16-bitars program"
+
+    IDS_DLG_INSTALL_DIR         "Målmapp för OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrerings- && uppgraderingsalternativ"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Dölj konsolfönster (använd otvdmw.exe, rekommenderas)"
+
+    IDS_DLG_CHK_MERGE_INI       "Slå samman befintliga otvdm.ini-inställningar (sparar otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Behåll befintliga filer i WINDOWS-mappen (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Skapa genvägar på Start-menyn"
+
+    IDS_DLG_INI_CAT             "Kategori:"
+
+    IDS_DLG_INI_RESET_CUR       "Återställ aktuell"
+
+    IDS_DLG_INI_RESET_CAT       "Återställ kategori"
+
+    IDS_DLG_INI_LOAD            "Läs in INI..."
+
+    IDS_DLG_INI_SAVE            "Spara INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Redigera markerad >"
+
+    IDS_DLG_EXEC_ADD_APP        "Lägg till 16-bitars app..."
+
+    IDS_DLG_EXEC_LOAD           "Läs in .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Spara .otvdm-fil..."
+
+    IDS_STEP_INSTALL_OTVDM      "Installera OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Uppgradera OTVDM"
+
+    IDS_STEP_TEST_16            "Testa 16-bitars app"
+
+    IDS_STEP_INSTALL_PREFIX     "Installera "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installera"
+
+    IDS_DLG_UNINST_GRP          "Installerat OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Ta bort installerade programfiler från disk"
+
+    IDS_DLG_UNINST_NOW          "Avinstallera OTVDM nu"
+
+    IDS_DLG_FIELD_CAP           "Redigera otvdm.ini-alternativ"
+
+    IDS_DLG_FIELD_DEFAULT       "Använd standard (bortkommenterad i otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Enhetsbokstav:"
+
+    IDS_DLG_APP_CAP             "Konfigurera 16-bitars program"
+
+    IDS_DLG_APP_NAME            "Appnamn:"
+
+    IDS_DLG_APP_SRC_TYPE        "Källtyp:"
+
+    IDS_DLG_APP_RAD_EXE         "Installationsfil (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-avbildning (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Källsökväg:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO-alternativ"
+
+    IDS_DLG_APP_ISO_MOUNT       "Montera ISO direkt"
+
+    IDS_DLG_APP_ISO_COPY        "Kopiera / Extrahera ISO till mapp:"
+
+    IDS_DLG_APP_ISO_TEMP        "Tillfällig"
+
+    IDS_DLG_APP_AUTORUN         "Identifiera AUTORUN.INF / SETUP.EXE automatiskt"
+
+    IDS_DLG_APP_EXE             "Setup-EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Appmapp:"
+
+    IDS_DLG_APP_32BIT           "32-bitars program med 16-bitars installerare"
+
+    IDS_DLG_APP_EDIT_INI        "Redigera app otvdm.ini..."
+
+    IDS_DLG_APP_CLEAR_INI       "Rensa app INI"
+
+    IDS_DLG_APP_RECORD          "Starta && Spela in..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Rensa steg"
+
+    IDS_DLG_APP_STEPS_INIT      "Inspelade steg: 0"
+
+    IDS_DLG_REC_CAP             "Spelar in programinstallation"
+
+    IDS_DLG_REC_COUNT_INIT      "Fångade steg: 0"
+
+    IDS_DLG_REC_PAUSE           "Pausa"
+
+    IDS_DLG_REC_FINISH          "Slutför && Spara"
+
+    IDS_DLG_ISO_CAP             "Icke-standard ISO-sektorstorlek upptäckt"
+
+    IDS_DLG_ISO_TEMP            "Skapa tillfällig 2048-byte ISO för installation (tas bort automatiskt)"
+
+    IDS_DLG_ISO_CONVERT         "Konvertera && spara ny 2048-byte ISO nu..."
+
+    IDS_DLG_ISO_COPYMODE        "Växla till läget Kopiera / Extrahera istället"
+
+    IDS_DLG_ISOPROG_CAP         "Bearbetar ISO-avbildning..."
+
+    IDS_DLG_ISOPROG_WORK        "Arbetar..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Installerat (v%1) i: %2"
+    IDS_STATUS_INSTALLED_AT      "Installerat i: %1"
+    IDS_STATUS_NONE_DETECTED    "Ingen aktiv OTVDM-installation upptäckt."
+    IDS_UNINSTALL_TITLE         "Avinstallera OTVDM"
+    IDS_UNINSTALL_ERROR         "Avinstallationsfel"
+    IDS_DLG_REC_RESUME          "Återuppta"
+    IDS_ERR_LOAD_INI            "Det gick inte att öppna INI-filen."
+    IDS_ERR_LOAD_INI_TITLE      "Fel vid inläsning av INI"
+    IDS_ERR_ISO_CONV_TITLE      "ISO-konverteringsfel"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM-installationsfel"
+    IDS_ERR_ISO_TITLE           "ISO-fel"
+    IDS_ERR_REC_NO_EXE          "Installationsprogrammets körbara fil hittades inte."
+    IDS_ERR_REC_TITLE           "Inspelningsfel"
+    IDS_ERR_APP_INI_TITLE       "Fel i app-otvdm.ini"
+    IDS_ERR_LAUNCH_TITLE        "Startfel"
+    IDS_ERR_LOAD_TITLE          "Inläsningsfel"
+    IDS_STATUS_INSTALLED_VER     "Installerat (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Spara INI"
+    IDS_DLG_SAVED_INI_MSG        "INI-fil sparad:"
+    IDS_ERR_SAVE_INI_TITLE       "Fel vid sparning av INI"
+    IDS_ERR_SAVE_INI_MSG         "Det gick inte att spara INI-filen:"
+    IDS_DLG_SAVED_PLAN_MSG       "Uppspelningsfil sparad:"
+    IDS_ERR_SAVE_TITLE           "Fel vid sparning"
+    IDS_ERR_SAVE_PLAN_MSG        "Det gick inte att spara uppspelningsfilen:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Det gick inte att spara uppspelningsfilen (%1):"
+    IDS_BROWSE_DIR               "Välj katalog:"
+    IDS_BROWSE_ISO_COPY_DIR      "Välj mapp för att extrahera/kopiera ISO-innehåll:"
+    IDS_BROWSE_APP_TARGET_DIR    "Välj installationsmapp för programmet:"
+    IDS_BROWSE_OTVDM_DIR         "Välj installationsmapp för OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM krävs"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM är inte installerat i målmappen än. Vill du installera OTVDM nu så att appen kan spelas in?"
+END
+

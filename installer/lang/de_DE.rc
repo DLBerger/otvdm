@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_GERMAN, SUBLANG_GERMAN
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM-Setup"
+
+    IDS_WIZARD_WELCOME_TITLE    "Willkommen beim OTVDM-Setup"
+
+    IDS_WIZARD_WELCOME_SUB      "OTVDM installieren, aktualisieren, otvdm.ini konfigurieren oder 16-Bit-Apps aufzeichnen."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM-Installationsoptionen"
+
+    IDS_WIZARD_INSTALL_SUB      "Zielordner und Windows-Integrationseinstellungen wählen."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini anpassen"
+
+    IDS_WIZARD_INI_SUB          "Globale OTVDM-Laufzeitoptionen konfigurieren."
+
+    IDS_WIZARD_APPS_TITLE       "Anwendungen & Live-Rekorder"
+
+    IDS_WIZARD_APPS_SUB         "16-Bit-Anwendungen hinzufügen, ISOs einbinden oder kopieren und Setups aufzeichnen."
+
+    IDS_WIZARD_EXEC_TITLE       "Speichern & Ausführen"
+
+    IDS_WIZARD_EXEC_SUB         ".otvdm-Wiedergabedatei speichern oder Einrichtung jetzt ausführen."
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM deinstallieren"
+
+    IDS_WIZARD_UNINST_SUB       "OTVDM-Windows-Integration und optionale Programmdateien entfernen."
+
+    IDS_STATUS_INSTALLED        "Installiert"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM ist auf diesem System derzeit nicht installiert."
+
+    IDS_READY                   "Bereit."
+
+    IDS_INSTALL_COMPLETE        "Installation abgeschlossen."
+
+    IDS_UNINSTALL_COMPLETE      "Deinstallation abgeschlossen."
+
+    IDS_RECORDING_ACTIVE        "Aufzeichnung aktiv..."
+
+    IDS_RECORDING_PAUSED        "Aufzeichnung pausiert."
+
+    IDS_BTN_INSTALL             "Installieren"
+
+    IDS_BTN_FINISHED            "Fertig"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Abbrechen"
+
+    IDS_BTN_BROWSE              "Durchsuchen..."
+
+    IDS_BTN_ADD                 "Hinzufügen..."
+
+    IDS_BTN_EDIT                "Bearbeiten..."
+
+    IDS_BTN_REMOVE              "Entfernen"
+
+    IDS_BTN_MOVE_UP             "Nach oben"
+
+    IDS_BTN_MOVE_DOWN           "Nach unten"
+
+    IDS_BTN_SAVE                "Speichern"
+
+    IDS_STATUS_DETECTING        "Wird erkannt..."
+    IDS_BTN_NEXT                "Weiter"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Aktueller Systemstatus"
+
+    IDS_DLG_WELCOME_ACTION      "Aktion wählen:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM installieren oder aktualisieren (mit optionalen Apps)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Vorhandene otvdm.ini-Konfiguration ändern"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM deinstallieren"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16-Bit-Anwendungen installieren und aufzeichnen"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM-Zielordner:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Integrations- && Upgrade-Optionen"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Konsolenfenster ausblenden (otvdmw.exe verwenden, empfohlen)"
+
+    IDS_DLG_CHK_MERGE_INI       "Vorhandene otvdm.ini-Einstellungen intelligent zusammenführen (sichert otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Vorhandene WINDOWS-Ordnerdateien beibehalten (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Startmenü-Verknüpfungen erstellen"
+
+    IDS_DLG_INI_CAT             "Kategorie:"
+
+    IDS_DLG_INI_RESET_CUR       "Aktuelles zurücksetzen"
+
+    IDS_DLG_INI_RESET_CAT       "Kategorie zurücksetzen"
+
+    IDS_DLG_INI_LOAD            "INI laden..."
+
+    IDS_DLG_INI_SAVE            "INI speichern..."
+
+    IDS_DLG_INI_EDIT_SEL        "Auswahl bearbeiten >"
+
+    IDS_DLG_EXEC_ADD_APP        "16-Bit-App hinzufügen..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm laden..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm-Datei speichern..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM installieren"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM aktualisieren"
+
+    IDS_STEP_TEST_16            "16-Bit-App testen"
+
+    IDS_STEP_INSTALL_PREFIX     "Installieren: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Installieren"
+
+    IDS_DLG_UNINST_GRP          "Installiertes OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "Installierte Programmdateien vom Datenträger löschen"
+
+    IDS_DLG_UNINST_NOW          "OTVDM jetzt deinstallieren"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini-Option bearbeiten"
+
+    IDS_DLG_FIELD_DEFAULT       "Standard verwenden (in otvdm.ini auskommentiert)"
+
+    IDS_DLG_FIELD_DRIVE         "Laufwerkbuchstabe:"
+
+    IDS_DLG_APP_CAP             "16-Bit-Anwendung konfigurieren"
+
+    IDS_DLG_APP_NAME            "App-Name:"
+
+    IDS_DLG_APP_SRC_TYPE        "Quelltyp:"
+
+    IDS_DLG_APP_RAD_EXE         "Installationsprogramm (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO-Abbild (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Quellpfad:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO-Optionen"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO direkt einbinden"
+
+    IDS_DLG_APP_ISO_COPY        "ISO in Ordner kopieren/extrahieren:"
+
+    IDS_DLG_APP_ISO_TEMP        "Temporär"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE automatisch erkennen"
+
+    IDS_DLG_APP_EXE             "Setup-EXE:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "App-Ordner:"
+
+    IDS_DLG_APP_32BIT           "32-Bit-Anwendung mit 16-Bit-Installer"
+
+    IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bearbeiten..."
+
+    IDS_DLG_APP_CLEAR_INI       "App-INI löschen"
+
+    IDS_DLG_APP_RECORD          "Starten && Aufzeichnen..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Schritte löschen"
+
+    IDS_DLG_APP_STEPS_INIT      "Aufgezeichnete Schritte: 0"
+
+    IDS_DLG_REC_CAP             "Anwendungsinstallation aufzeichnen"
+
+    IDS_DLG_REC_COUNT_INIT      "Erfasste Schritte: 0"
+
+    IDS_DLG_REC_PAUSE           "Pause"
+
+    IDS_DLG_REC_FINISH          "Beenden && Speichern"
+
+    IDS_DLG_ISO_CAP             "Nicht standardmäßige ISO-Sektorgröße erkannt"
+
+    IDS_DLG_ISO_TEMP            "Temporäre 2048-Byte-ISO für Installation erstellen (Auto-Löschen)"
+
+    IDS_DLG_ISO_CONVERT         "Jetzt in neue 2048-Byte-ISO konvertieren && speichern..."
+
+    IDS_DLG_ISO_COPYMODE        "Stattdessen in Kopier-/Extraktionsmodus wechseln"
+
+    IDS_DLG_ISOPROG_CAP         "ISO-Abbild wird verarbeitet..."
+
+    IDS_DLG_ISOPROG_WORK        "Wird ausgeführt..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Installiert (v%1) unter: %2"
+    IDS_STATUS_INSTALLED_AT      "Installiert unter: %1"
+    IDS_STATUS_NONE_DETECTED    "Keine aktive OTVDM-Installation erkannt."
+    IDS_UNINSTALL_TITLE         "OTVDM-Deinstallation"
+    IDS_UNINSTALL_ERROR         "Deinstallationsfehler"
+    IDS_DLG_REC_RESUME          "Fortsetzen"
+    IDS_ERR_LOAD_INI            "INI-Datei konnte nicht geöffnet werden."
+    IDS_ERR_LOAD_INI_TITLE      "Fehler beim Laden der INI"
+    IDS_ERR_ISO_CONV_TITLE      "ISO-Konvertierungsfehler"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM-Installationsfehler"
+    IDS_ERR_ISO_TITLE           "ISO-Fehler"
+    IDS_ERR_REC_NO_EXE          "Installationsprogramm nicht gefunden."
+    IDS_ERR_REC_TITLE           "Aufnahmefehler"
+    IDS_ERR_APP_INI_TITLE       "Fehler in App-otvdm.ini"
+    IDS_ERR_LAUNCH_TITLE        "Startfehler"
+    IDS_ERR_LOAD_TITLE          "Ladefehler"
+    IDS_STATUS_INSTALLED_VER     "Installiert (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI speichern"
+    IDS_DLG_SAVED_INI_MSG        "INI-Datei gespeichert:"
+    IDS_ERR_SAVE_INI_TITLE       "INI-Speicherfehler"
+    IDS_ERR_SAVE_INI_MSG         "INI-Datei konnte nicht gespeichert werden:"
+    IDS_DLG_SAVED_PLAN_MSG       "Wiedergabedatei gespeichert:"
+    IDS_ERR_SAVE_TITLE           "Speicherfehler"
+    IDS_ERR_SAVE_PLAN_MSG        "Wiedergabedatei konnte nicht gespeichert werden:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Wiedergabedatei konnte nicht gespeichert werden (%1):"
+    IDS_BROWSE_DIR               "Verzeichnis auswählen:"
+    IDS_BROWSE_ISO_COPY_DIR      "Ordner zum Extrahieren/Kopieren des ISO-Inhalts auswählen:"
+    IDS_BROWSE_APP_TARGET_DIR    "Installationsordner der Anwendung auswählen:"
+    IDS_BROWSE_OTVDM_DIR         "OTVDM-Installationsordner auswählen:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM erforderlich"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ist im Zielordner noch nicht installiert. OTVDM jetzt installieren, um die Anwendung aufzuzeichnen?"
+END
+

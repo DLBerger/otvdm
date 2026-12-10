@@ -8,25 +8,34 @@ An altered version of [winevdm](https://github.com/otya128/winevdm) (a 16-bit Wi
 
 # How to run
 
-+ If you get an error that VCRUNTIME140.dll is missing, install [Microsoft Visual C++ Redistributable (32-bit)](https://aka.ms/vs/17/release/vc_redist.x86.exe)
-+ Drag and drop a Win16 executable file onto `otvdm.exe` (with console) or `otvdmw.exe` (no console).
++ Drag and drop a Win16 executable file onto `otvdm.exe` (with console) or `otvdmw.exe` (no console), or run it directly from Explorer once OTVDM is installed.
 
 # How to install
 
-## Option 1: Standalone Installer (recommended)
+## Option 1: Standalone Installer (`otvdm-setup`, recommended)
 
 + Download and run `otvdm-setup-v<version>.exe` (or `otvdm-setup.exe` from the build output).
-+ The installer can:
-  + **Install or upgrade** OTVDM (defaulting to `%ProgramFiles(x86)%\otvdm`, or your existing installation folder).
-  + **Uninstall** an existing OTVDM installation (including previous `install.inf` / `installw.inf` setups), with an option to remove or keep installed files.
-  + **Smart-merge `otvdm.ini`**: preserves your active settings, custom keys, and custom sections (such as `[EnumFontLimitation]`) while adding newly introduced options and comments, saving a backup to `otvdm.ini.bak`.
++ The Aero Wizard supports five workflows:
+  + **Install or upgrade OTVDM (with optional apps)** (defaulting to `%ProgramFiles(x86)%\otvdm`, or your existing installation folder).
+  + **Modify existing `otvdm.ini` configuration**: loads your active `otvdm.ini`, displays categorized options with descriptions and value editors, and saves changes back to the installation directory (with `otvdm.ini.bak` backup).
+  + **Install and record 16-bit applications**:
+    + Supports `.exe` installers and `.iso` disc images (mount directly or copy/extract with a live progress bar).
+    + Automatically analyzes `.iso` sector geometry (`2048`, `1024`, `512`, `2352`, `2336`, `2448`-byte layouts). For non-2048-byte ISOs that Windows cannot mount directly, offers to create a temporary auto-deleted 2048-byte ISO, convert and save a permanent 2048-byte ISO (preserving original volume label and timestamps), or switch to Copy/Extract mode.
+    + Records UI automation steps (`WaitWindow`, `SetText`, `SetCheck`, `SelectItem`, `ClickButton`, `SendKeys`) using `controlId`, `caption`, deterministic `childIndex`, and UI Automation (`IUIAutomation`) rather than screen-resolution pixel coordinates.
+    + Supports per-application `otvdm.ini` overrides: activated **before** launching the 16-bit installer via `-ini=<file>` / `OTVDM_INI` and saved into the installed app folder afterward.
+    + **32-bit application with 16-bit installer** option: sets `WINDIR=%windir%` and `EnableRegistryRedirection=0` for the installer, and if OTVDM is not already installed, temporarily installs OTVDM into `%TEMP%` and automatically uninstalls it when finished.
+  + **Load and run an `.otvdm` playback file**: executes saved unattended installation plans (with an option to review/modify settings and apps before running).
+  + **Uninstall OTVDM**: removes `NtVdm64` registry integration, shortcuts, and optionally installed files (including previous `install.inf` / `installw.inf` setups).
++ Additional features:
+  + **Smart-merge `otvdm.ini`**: preserves active settings, custom keys, and custom sections (such as `[EnumFontLimitation]`) while adding newly introduced options and comments.
   + **Preserve `WINDOWS` user files**: keeps existing `WINDOWS\WIN.INI`, `WINDOWS\SYSTEM.INI`, and `WINDOWS\SYSTEM\MIDIMAP.CFG` when upgrading.
-  + **Choose console mode**: hide console window (`otvdmw.exe`, default) or show console window (`otvdm.exe`).
-+ Unattended/CLI flags are also supported (`/install`, `/uninstall`, `/silent`, `/dir=<path>`, `/noconsole`, `/console`, `/nomerge`, `/ini=<path>`, `/keepfiles`, `/?`).
+  + **Test 16-bit App**: launches `WINDOWS\TEST16.EXE` on top of other windows to verify `NtVdm64` integration.
+  + **`WINDOWS\notepad.exe` stub**: Windows 11–compatible `notepad_stub.exe` launcher (handles WOW64 `Sysnative`, `WindowsApps` App Execution Aliases, and `ShellExecuteExW` fallback) so 16-bit installers that execute `notepad.exe readme.txt` succeed.
++ Unattended/CLI flags are also supported (`/install`, `/uninstall`, `/silent`, `/dir=<path>`, `/noconsole`, `/console`, `/nomerge`, `/ini=<path>`, `/keepfiles`, `/play=<file.otvdm>`, `/?`).
 
 ## Option 2: Portable ZIP / Manual INF
 
-+ Download the latest release (`otvdm-v<version>.zip`) and extract it, or compile from source
++ Download the latest release (`otvdm-v<version>.zip`) and extract it, or compile from source.
 + To integrate with Windows so Win16 binaries run directly:
   + **Without console window (recommended):** run the `"install (no console)"` shortcut, or right-click `installw.inf` and select **Install**
   + **With console window (for logs/debugging):** run the `"install"` shortcut, or right-click `install.inf` and select **Install**
@@ -40,6 +49,9 @@ To uninstall, remove **OTVDM (16-bit Windows Emulator)** from Windows **Settings
 
 See [otvdm.ini](otvdm.ini).
 
++ Option resolution precedence (`krnl386/conf.c`): CLI option → `OTVDM_<OPTION>` environment variable → `-ini=<file>` / `OTVDM_INI=<file>` → program directory `otvdm.ini` → global `otvdm.ini`.
++ Directory paths (`WINDIR`, `INIDir`) support `%VAR%` environment variable expansion (e.g. `WINDIR=%windir%`), and missing `WINDOWS` (`SYSTEM`, `SYSTEM32`, `dummydll`) and `INIDir` (`WIN.INI`, `SYSTEM.INI`) structures are created automatically.
+
 # How to compile (Visual Studio + CMake)
 
 + Install Visual Studio 2022 or Visual Studio 2026 with C++ desktop development tools
@@ -48,7 +60,7 @@ See [otvdm.ini](otvdm.ini).
   pacman -Syu
   pacman -S --needed mingw-w64-ucrt-x86_64-binutils bison flex
   ```
-+ Add `C:\msys64\ucrt64\bin` and `C:\msys64\usr\bin` to your `PATH`
++ Add `C:\msys64\ucrt64\bin` (or `C:\msys64\mingw32\bin`) and `C:\msys64\usr\bin` to your `PATH`
 + Clone and build (`Win32` / 32-bit target):
   ```sh
   git clone https://github.com/DLBerger/otvdm.git
@@ -56,7 +68,7 @@ See [otvdm.ini](otvdm.ini).
   cmake -S . -B build -G "Visual Studio 18 2026" -A Win32
   cmake --build build --config Release --parallel
   ```
-  (Use `"Visual Studio 17 2022"` if building with VS 2022.) The `Release` build also packages `build/otvdm-v<version>.zip` (via `portable_layout`) and `build/otvdm-setup-v<version>.exe` (via `otvdm-setup`).
+  (Use `"Visual Studio 17 2022"` if building with VS 2022.) The `Release` build also packages `build/otvdm-v<version>.zip` (via `portable_layout`) and `build/otvdm-setup-v<version>.exe` (via `otvdm-setup`), plus the installer unit test executables (`otvdm-ini-merge-test`, `otvdm-phase1-test`, `otvdm-phase2-test`, `otvdm-phase3-test`, `otvdm-phase5-test`).
 
 ## Optional VM backend CMake options
 
@@ -113,11 +125,12 @@ When 64-bit Windows detects a 16-bit executable or installer, it uses the `NtVdm
 
 Uninstalling either `install.inf` or `installw.inf` (via **Settings → Apps → Installed apps** or `DefaultUninstall`) removes the `NtVdm64` and `Uninstall` registry keys and prompts you if you want to manually delete the extracted folder.
 
-## WINDOWS directory redirection
+## WINDOWS & Desktop directory redirection
 
-Some Win16 programs try to save their settings in %WINDIR%\<filename>.ini
+Some Win16 programs try to save their settings in `%WINDIR%\<filename>.ini` or create shortcuts/files in `<WINDIR>\Desktop`.
 
-In recent Windows, it is not allowed to save to %WINDIR%, so it redirects.
++ In recent Windows, writing directly to `%WINDIR%` is restricted, so `krnl386` redirects `WINDOWS` / `INIDir` as configured in `otvdm.ini` (and automatically creates `SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, and `SYSTEM.INI` if missing).
++ References to `C:\WINDOWS\Desktop` or `<WINDIR>\Desktop` are redirected to the real Windows user Desktop (`CSIDL_DESKTOPDIRECTORY`).
 
 # winevdm
 ```bat
@@ -128,3 +141,7 @@ It can also run DOS executables (DOS emulator-like).
 You can set the DOS version with the VDMDOSVER environment variable.
 
 DOS emulation is incomplete and it is recommended to use DOSBox or [MS-DOS Player](http://takeda-toshiya.my.coocan.jp/msdos/).
+
+# Documentation Maintenance
+
+Keep `README.md`, `READMEJP.md`, `InstallerReadme.MD`, `InstallerImplementationPlan.MD`, and `OTVDM INI Options.MD` synchronized with code, installer UI, `.otvdm` schema, and `otvdm.ini` changes as part of every feature or bug-fix cycle.

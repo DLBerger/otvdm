@@ -129,6 +129,10 @@ OldEntry* FindEntry(OldSection* sec, const std::string& keyLower) {
     return nullptr;
 }
 
+bool IsMultiValueKey(const std::string& keyLower) {
+    return keyLower == "iso";
+}
+
 std::vector<OldSection> ParseOldIni(const std::string& oldContent) {
     std::vector<OldSection> sections;
     std::string currentSection;
@@ -153,8 +157,9 @@ std::vector<OldSection> ParseOldIni(const std::string& oldContent) {
                 sec = &sections.back();
             }
             std::string keyLower = ToLower(key);
-            // Match Windows GetPrivateProfileString behavior: keep first occurrence if duplicated.
-            if (!FindEntry(sec, keyLower)) {
+            // Match Windows GetPrivateProfileString behavior for single-value keys,
+            // while preserving repeated keys (such as ISO) in order.
+            if (IsMultiValueKey(keyLower) || !FindEntry(sec, keyLower)) {
                 sec->entries.push_back({key, keyLower, value, false});
             }
         }
@@ -217,24 +222,32 @@ std::string MergeOtvdmIniContent(const std::string& oldContent,
 
         OldSection* sec = FindSection(oldSections, currentSectionLower);
         std::string key, value;
-        if (TryParseKeyValue(line, key, value)) {
-            OldEntry* entry = FindEntry(sec, ToLower(key));
-            if (entry && !entry->merged) {
-                outLines.push_back(entry->key + "=" + entry->value);
-                entry->merged = true;
-                if (stats) {
-                    ++stats->mergedKeys;
+        auto emitMatchingEntries = [&](const std::string& keyLower) -> bool {
+            OldEntry* first = FindEntry(sec, keyLower);
+            if (!first || first->merged) return false;
+            if (!IsMultiValueKey(keyLower)) {
+                outLines.push_back(first->key + "=" + first->value);
+                first->merged = true;
+                if (stats) ++stats->mergedKeys;
+                return true;
+            }
+            bool any = false;
+            for (auto& e : sec->entries) {
+                if (e.keyLower == keyLower && !e.merged) {
+                    outLines.push_back(e.key + "=" + e.value);
+                    e.merged = true;
+                    if (stats) ++stats->mergedKeys;
+                    any = true;
                 }
+            }
+            return any;
+        };
+        if (TryParseKeyValue(line, key, value)) {
+            if (emitMatchingEntries(ToLower(key))) {
                 continue;
             }
         } else if (TryParseCommentedTemplateKey(line, key)) {
-            OldEntry* entry = FindEntry(sec, ToLower(key));
-            if (entry && !entry->merged) {
-                outLines.push_back(entry->key + "=" + entry->value);
-                entry->merged = true;
-                if (stats) {
-                    ++stats->mergedKeys;
-                }
+            if (emitMatchingEntries(ToLower(key))) {
                 continue;
             }
         }

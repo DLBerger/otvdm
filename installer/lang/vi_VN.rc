@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_VIETNAMESE, SUBLANG_VIETNAMESE_VIETNAM
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Cài đặt OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Chào mừng đến với Cài đặt OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Cài đặt, nâng cấp, cấu hình otvdm.ini hoặc ghi lại ứng dụng 16-bit."
+
+    IDS_WIZARD_INSTALL_TITLE    "Tùy chọn Cài đặt OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Chọn thư mục đích và thiết lập tích hợp Windows."
+
+    IDS_WIZARD_INI_TITLE        "Tùy chỉnh otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Cấu hình các tùy chọn chạy OTVDM toàn cục."
+
+    IDS_WIZARD_APPS_TITLE       "Ứng dụng & Trình ghi"
+
+    IDS_WIZARD_APPS_SUB         "Thêm ứng dụng 16-bit, gắn hoặc sao chép ISO và ghi lại quá trình."
+
+    IDS_WIZARD_EXEC_TITLE       "Lưu & Thực thi"
+
+    IDS_WIZARD_EXEC_SUB         "Lưu tệp .otvdm hoặc chạy cài đặt ngay bây giờ."
+
+    IDS_WIZARD_UNINST_TITLE     "Gỡ cài đặt OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Xóa tích hợp Windows của OTVDM và các tệp chương trình tùy chọn."
+
+    IDS_STATUS_INSTALLED        "Đã cài đặt"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM hiện chưa được cài đặt trên hệ thống này."
+
+    IDS_READY                   "Sẵn sàng."
+
+    IDS_INSTALL_COMPLETE        "Cài đặt hoàn tất."
+
+    IDS_UNINSTALL_COMPLETE      "Gỡ cài đặt hoàn tất."
+
+    IDS_RECORDING_ACTIVE        "Đang ghi..."
+
+    IDS_RECORDING_PAUSED        "Đã tạm dừng ghi."
+
+    IDS_BTN_INSTALL             "Cài đặt"
+
+    IDS_BTN_FINISHED            "Hoàn tất"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Hủy"
+
+    IDS_BTN_BROWSE              "Duyệt..."
+
+    IDS_BTN_ADD                 "Thêm..."
+
+    IDS_BTN_EDIT                "Sửa..."
+
+    IDS_BTN_REMOVE              "Xóa"
+
+    IDS_BTN_MOVE_UP             "Lên"
+
+    IDS_BTN_MOVE_DOWN           "Xuống"
+
+    IDS_BTN_SAVE                "Lưu"
+
+    IDS_STATUS_DETECTING        "Đang phát hiện..."
+    IDS_BTN_NEXT                "Tiếp theo"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Trạng thái hệ thống hiện tại"
+
+    IDS_DLG_WELCOME_ACTION      "Chọn một hành động:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Cài đặt hoặc nâng cấp OTVDM (kèm ứng dụng tùy chọn)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Sửa cấu hình otvdm.ini hiện tại"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Gỡ cài đặt OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Cài đặt và ghi lại ứng dụng 16-bit"
+
+    IDS_DLG_INSTALL_DIR         "Thư mục đích OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Tùy chọn Tích hợp && Nâng cấp"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Ẩn cửa sổ bảng điều khiển (dùng otvdmw.exe, khuyên dùng)"
+
+    IDS_DLG_CHK_MERGE_INI       "Trộn thông minh cài đặt otvdm.ini (lưu otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Giữ nguyên tệp thư mục WINDOWS hiện có (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Tạo lối tắt trong Menu Bắt đầu"
+
+    IDS_DLG_INI_CAT             "Danh mục:"
+
+    IDS_DLG_INI_RESET_CUR       "Đặt lại mục này"
+
+    IDS_DLG_INI_RESET_CAT       "Đặt lại danh mục"
+
+    IDS_DLG_INI_LOAD            "Tải INI..."
+
+    IDS_DLG_INI_SAVE            "Lưu INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Sửa mục chọn >"
+
+    IDS_DLG_EXEC_ADD_APP        "Thêm ứng dụng 16-bit..."
+
+    IDS_DLG_EXEC_LOAD           "Tải .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Lưu tệp .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Cài đặt OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Nâng cấp OTVDM"
+
+    IDS_STEP_TEST_16            "Kiểm tra ứng dụng 16-bit"
+
+    IDS_STEP_INSTALL_PREFIX     "Cài đặt "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Cài đặt"
+
+    IDS_DLG_UNINST_GRP          "OTVDM đã cài đặt"
+
+    IDS_DLG_UNINST_DEL_FILES    "Xóa tệp chương trình đã cài khỏi đĩa"
+
+    IDS_DLG_UNINST_NOW          "Gỡ cài đặt OTVDM ngay"
+
+    IDS_DLG_FIELD_CAP           "Sửa tùy chọn otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Dùng mặc định (chú thích trong otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Ký tự ổ đĩa:"
+
+    IDS_DLG_APP_CAP             "Cấu hình ứng dụng 16-bit"
+
+    IDS_DLG_APP_NAME            "Tên ứng dụng:"
+
+    IDS_DLG_APP_SRC_TYPE        "Loại nguồn:"
+
+    IDS_DLG_APP_RAD_EXE         "Trình cài đặt (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Ảnh đĩa ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Đường dẫn:"
+
+    IDS_DLG_APP_ISO_GRP         "Tùy chọn ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Gắn ISO trực tiếp"
+
+    IDS_DLG_APP_ISO_COPY        "Sao chép / Giải nén ISO vào thư mục:"
+
+    IDS_DLG_APP_ISO_TEMP        "Tạm thời"
+
+    IDS_DLG_APP_AUTORUN         "Tự động phát hiện AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE cài đặt:"
+
+    IDS_DLG_APP_ARGS            "Tham số:"
+
+    IDS_DLG_APP_TARGET          "Thư mục ứng dụng:"
+
+    IDS_DLG_APP_32BIT           "Ứng dụng 32-bit có trình cài đặt 16-bit"
+
+    IDS_DLG_APP_EDIT_INI        "Sửa otvdm.ini ứng dụng..."
+
+    IDS_DLG_APP_CLEAR_INI       "Xóa INI"
+
+    IDS_DLG_APP_RECORD          "Chạy && Ghi..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Xóa bước"
+
+    IDS_DLG_APP_STEPS_INIT      "Số bước đã ghi: 0"
+
+    IDS_DLG_REC_CAP             "Đang ghi cài đặt ứng dụng"
+
+    IDS_DLG_REC_COUNT_INIT      "Số bước thu được: 0"
+
+    IDS_DLG_REC_PAUSE           "Tạm dừng"
+
+    IDS_DLG_REC_FINISH          "Hoàn tất && Lưu"
+
+    IDS_DLG_ISO_CAP             "Phát hiện kích thước sector ISO không chuẩn"
+
+    IDS_DLG_ISO_TEMP            "Tạo ISO 2048-byte tạm để cài đặt (tự xóa)"
+
+    IDS_DLG_ISO_CONVERT         "Chuyển đổi && lưu ISO 2048-byte mới ngay..."
+
+    IDS_DLG_ISO_COPYMODE        "Chuyển sang chế độ Sao chép / Giải nén"
+
+    IDS_DLG_ISOPROG_CAP         "Đang xử lý ảnh ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Đang xử lý..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Đã cài đặt (v%1) tại: %2"
+    IDS_STATUS_INSTALLED_AT      "Đã cài đặt tại: %1"
+    IDS_STATUS_NONE_DETECTED    "Không phát hiện thấy bản cài đặt OTVDM nào đang hoạt động."
+    IDS_UNINSTALL_TITLE         "Gỡ cài đặt OTVDM"
+    IDS_UNINSTALL_ERROR         "Lỗi gỡ cài đặt"
+    IDS_DLG_REC_RESUME          "Tiếp tục"
+    IDS_ERR_LOAD_INI            "Không thể mở tệp INI."
+    IDS_ERR_LOAD_INI_TITLE      "Lỗi tải INI"
+    IDS_ERR_ISO_CONV_TITLE      "Lỗi chuyển đổi ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Lỗi cài đặt OTVDM"
+    IDS_ERR_ISO_TITLE           "Lỗi ISO"
+    IDS_ERR_REC_NO_EXE          "Không tìm thấy tệp thực thi trình cài đặt."
+    IDS_ERR_REC_TITLE           "Lỗi ghi"
+    IDS_ERR_APP_INI_TITLE       "Lỗi otvdm.ini của ứng dụng"
+    IDS_ERR_LAUNCH_TITLE        "Lỗi khởi chạy"
+    IDS_ERR_LOAD_TITLE          "Lỗi tải"
+    IDS_STATUS_INSTALLED_VER     "Đã cài đặt (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Lưu INI"
+    IDS_DLG_SAVED_INI_MSG        "Đã lưu tệp INI:"
+    IDS_ERR_SAVE_INI_TITLE       "Lỗi lưu INI"
+    IDS_ERR_SAVE_INI_MSG         "Không thể lưu tệp INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Đã lưu tệp phát lại:"
+    IDS_ERR_SAVE_TITLE           "Lỗi lưu"
+    IDS_ERR_SAVE_PLAN_MSG        "Không thể lưu tệp phát lại:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Không thể lưu tệp phát lại (%1):"
+    IDS_BROWSE_DIR               "Chọn thư mục:"
+    IDS_BROWSE_ISO_COPY_DIR      "Chọn thư mục để giải nén/sao chép nội dung ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Chọn thư mục cài đặt ứng dụng:"
+    IDS_BROWSE_OTVDM_DIR         "Chọn thư mục cài đặt OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "Cần có OTVDM"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM chưa được cài đặt tại thư mục đích. Cài đặt OTVDM ngay để ghi lại ứng dụng?"
+END
+

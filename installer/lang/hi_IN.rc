@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_HINDI, SUBLANG_HINDI_INDIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM सेटअप"
+
+    IDS_WIZARD_WELCOME_TITLE    "OTVDM सेटअप में आपका स्वागत है"
+
+    IDS_WIZARD_WELCOME_SUB      "OTVDM इंस्टॉल, अपग्रेड, otvdm.ini कॉन्फ़िगर करें या 16-बिट ऐप्स रिकॉर्ड करें।"
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM इंस्टॉलेशन विकल्प"
+
+    IDS_WIZARD_INSTALL_SUB      "गंतव्य फ़ोल्डर और Windows एकीकरण सेटिंग्स चुनें।"
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini कस्टमाइज़ करें"
+
+    IDS_WIZARD_INI_SUB          "वैश्विक OTVDM रनटाइम विकल्प कॉन्फ़िगर करें।"
+
+    IDS_WIZARD_APPS_TITLE       "एप्लिकेशन और लाइव रिकॉर्डर"
+
+    IDS_WIZARD_APPS_SUB         "16-बिट ऐप्स जोड़ें, ISO माउंट या कॉपी करें और रिकॉर्ड करें।"
+
+    IDS_WIZARD_EXEC_TITLE       "सहेजें और चलाएँ"
+
+    IDS_WIZARD_EXEC_SUB         "अपनी .otvdm फ़ाइल सहेजें या अभी सेटअप चलाएँ।"
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM अनइंस्टॉल करें"
+
+    IDS_WIZARD_UNINST_SUB       "OTVDM Windows एकीकरण और वैकल्पिक प्रोग्राम फ़ाइलें हटाएँ।"
+
+    IDS_STATUS_INSTALLED        "इंस्टॉल किया गया"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM वर्तमान में इस सिस्टम पर इंस्टॉल नहीं है।"
+
+    IDS_READY                   "तैयार।"
+
+    IDS_INSTALL_COMPLETE        "इंस्टॉलेशन पूर्ण हुआ।"
+
+    IDS_UNINSTALL_COMPLETE      "अनइंस्टॉलेशन पूर्ण हुआ।"
+
+    IDS_RECORDING_ACTIVE        "रिकॉर्डिंग सक्रिय..."
+
+    IDS_RECORDING_PAUSED        "रिकॉर्डिंग रोकी गई।"
+
+    IDS_BTN_INSTALL             "इंस्टॉल करें"
+
+    IDS_BTN_FINISHED            "पूर्ण"
+
+    IDS_BTN_OK                  "ठीक है"
+
+    IDS_BTN_CANCEL              "रद्द करें"
+
+    IDS_BTN_BROWSE              "ब्राउज़ करें..."
+
+    IDS_BTN_ADD                 "जोड़ें..."
+
+    IDS_BTN_EDIT                "संपादित करें..."
+
+    IDS_BTN_REMOVE              "हटाएँ"
+
+    IDS_BTN_MOVE_UP             "ऊपर ले जाएँ"
+
+    IDS_BTN_MOVE_DOWN           "नीचे ले जाएँ"
+
+    IDS_BTN_SAVE                "सहेजें"
+
+    IDS_STATUS_DETECTING        "पहचाना जा रहा है..."
+    IDS_BTN_NEXT                "आगे"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "वर्तमान सिस्टम स्थिति"
+
+    IDS_DLG_WELCOME_ACTION      "एक क्रिया चुनें:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM इंस्टॉल या अपग्रेड करें (वैकल्पिक ऐप्स के साथ)"
+
+    IDS_DLG_WELCOME_RAD_INI     "मौजूदा otvdm.ini कॉन्फ़िगरेशन बदलें"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM अनइंस्टॉल करें"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16-बिट एप्लिकेशन इंस्टॉल और रिकॉर्ड करें"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM गंतव्य फ़ोल्डर:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "एकीकरण && अपग्रेड विकल्प"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "कंसोल विंडो छिपाएँ (otvdmw.exe उपयोग करें, अनुशंसित)"
+
+    IDS_DLG_CHK_MERGE_INI       "मौजूदा otvdm.ini सेटिंग्स मर्ज करें (otvdm.ini.bak सहेजता है)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "मौजूदा WINDOWS फ़ोल्डर फ़ाइलें सुरक्षित रखें (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "प्रारंभ मेनू शॉर्टकट बनाएँ"
+
+    IDS_DLG_INI_CAT             "श्रेणी:"
+
+    IDS_DLG_INI_RESET_CUR       "वर्तमान रीसेट करें"
+
+    IDS_DLG_INI_RESET_CAT       "श्रेणी रीसेट करें"
+
+    IDS_DLG_INI_LOAD            "INI लोड करें..."
+
+    IDS_DLG_INI_SAVE            "INI सहेजें..."
+
+    IDS_DLG_INI_EDIT_SEL        "चयनित संपादित करें >"
+
+    IDS_DLG_EXEC_ADD_APP        "16-बिट ऐप जोड़ें..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm लोड करें..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm फ़ाइल सहेजें..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM इंस्टॉल करें"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM अपग्रेड करें"
+
+    IDS_STEP_TEST_16            "16-बिट ऐप परीक्षण करें"
+
+    IDS_STEP_INSTALL_PREFIX     "इंस्टॉल करें "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "इंस्टॉल"
+
+    IDS_DLG_UNINST_GRP          "इंस्टॉल किया गया OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "डिस्क से इंस्टॉल की गई प्रोग्राम फ़ाइलें हटाएँ"
+
+    IDS_DLG_UNINST_NOW          "OTVDM अभी अनइंस्टॉल करें"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini विकल्प संपादित करें"
+
+    IDS_DLG_FIELD_DEFAULT       "डिफ़ॉल्ट उपयोग करें (otvdm.ini में टिप्पणी की गई)"
+
+    IDS_DLG_FIELD_DRIVE         "ड्राइव अक्षर:"
+
+    IDS_DLG_APP_CAP             "16-बिट एप्लिकेशन कॉन्फ़िगर करें"
+
+    IDS_DLG_APP_NAME            "ऐप नाम:"
+
+    IDS_DLG_APP_SRC_TYPE        "स्रोत प्रकार:"
+
+    IDS_DLG_APP_RAD_EXE         "इंस्टॉलर (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO डिस्क छवि (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "स्रोत पथ:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO विकल्प"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO सीधे माउंट करें"
+
+    IDS_DLG_APP_ISO_COPY        "ISO फ़ोल्डर में कॉपी / निकालें:"
+
+    IDS_DLG_APP_ISO_TEMP        "अस्थायी"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE स्वचालित पहचानें"
+
+    IDS_DLG_APP_EXE             "सेटअप EXE:"
+
+    IDS_DLG_APP_ARGS            "तर्क:"
+
+    IDS_DLG_APP_TARGET          "ऐप फ़ोल्डर:"
+
+    IDS_DLG_APP_32BIT           "16-बिट इंस्टॉलर के साथ 32-बिट एप्लिकेशन"
+
+    IDS_DLG_APP_EDIT_INI        "ऐप otvdm.ini संपादित करें..."
+
+    IDS_DLG_APP_CLEAR_INI       "INI साफ़ करें"
+
+    IDS_DLG_APP_RECORD          "लॉन्च && रिकॉर्ड करें..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "चरण साफ़ करें"
+
+    IDS_DLG_APP_STEPS_INIT      "रिकॉर्ड किए गए चरण: 0"
+
+    IDS_DLG_REC_CAP             "ऐप इंस्टॉल रिकॉर्ड हो रहा है"
+
+    IDS_DLG_REC_COUNT_INIT      "कैप्चर किए गए चरण: 0"
+
+    IDS_DLG_REC_PAUSE           "रोकें"
+
+    IDS_DLG_REC_FINISH          "पूर्ण && सहेजें"
+
+    IDS_DLG_ISO_CAP             "गैर-मानक ISO सेक्टर आकार मिला"
+
+    IDS_DLG_ISO_TEMP            "इंस्टॉल के लिए अस्थायी 2048-बाइट ISO बनाएँ (स्वतः-हटाएँ)"
+
+    IDS_DLG_ISO_CONVERT         "नया 2048-बाइट ISO अभी बदलें && सहेजें..."
+
+    IDS_DLG_ISO_COPYMODE        "इसके बजाय कॉपी / निकालें मोड पर स्विच करें"
+
+    IDS_DLG_ISOPROG_CAP         "ISO छवि संसाधित हो रही है..."
+
+    IDS_DLG_ISOPROG_WORK        "कार्य जारी..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "%2 में स्थापित (v%1)"
+    IDS_STATUS_INSTALLED_AT      "%1 में स्थापित"
+    IDS_STATUS_NONE_DETECTED    "कोई सक्रिय OTVDM स्थापना नहीं मिली।"
+    IDS_UNINSTALL_TITLE         "OTVDM अनइंस्टॉल"
+    IDS_UNINSTALL_ERROR         "अनइंस्टॉल त्रुटि"
+    IDS_DLG_REC_RESUME          "फिर से शुरू करें"
+    IDS_ERR_LOAD_INI            "INI फ़ाइल खोलने में विफल।"
+    IDS_ERR_LOAD_INI_TITLE      "INI लोड त्रुटि"
+    IDS_ERR_ISO_CONV_TITLE      "ISO रूपांतरण त्रुटि"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM स्थापना त्रुटि"
+    IDS_ERR_ISO_TITLE           "ISO त्रुटि"
+    IDS_ERR_REC_NO_EXE          "इंस्टॉलर निष्पादन योग्य फ़ाइल नहीं मिली।"
+    IDS_ERR_REC_TITLE           "रिकॉर्ड त्रुटि"
+    IDS_ERR_APP_INI_TITLE       "ऐप otvdm.ini त्रुटि"
+    IDS_ERR_LAUNCH_TITLE        "लॉन्च त्रुटि"
+    IDS_ERR_LOAD_TITLE          "लोड त्रुटि"
+    IDS_STATUS_INSTALLED_VER     "स्थापित (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI सहेजें"
+    IDS_DLG_SAVED_INI_MSG        "INI फ़ाइल सहेजी गई:"
+    IDS_ERR_SAVE_INI_TITLE       "INI सहेजने में त्रुटि"
+    IDS_ERR_SAVE_INI_MSG         "INI फ़ाइल सहेजने में विफल:"
+    IDS_DLG_SAVED_PLAN_MSG       "प्लेबैक फ़ाइल सहेजी गई:"
+    IDS_ERR_SAVE_TITLE           "सहेजने में त्रुटि"
+    IDS_ERR_SAVE_PLAN_MSG        "प्लेबैक फ़ाइल सहेजने में विफल:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "प्लेबैक फ़ाइल सहेजने में विफल (%1):"
+    IDS_BROWSE_DIR               "निर्देशिका चुनें:"
+    IDS_BROWSE_ISO_COPY_DIR      "ISO सामग्री निकालने/कॉपी करने के लिए फ़ोल्डर चुनें:"
+    IDS_BROWSE_APP_TARGET_DIR    "एप्लिकेशन स्थापना फ़ोल्डर चुनें:"
+    IDS_BROWSE_OTVDM_DIR         "OTVDM स्थापना फ़ोल्डर चुनें:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM आवश्यक"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM अभी लक्ष्य फ़ोल्डर में स्थापित नहीं है। क्या ऐप रिकॉर्ड करने के लिए अभी OTVDM स्थापित करें?"
+END
+

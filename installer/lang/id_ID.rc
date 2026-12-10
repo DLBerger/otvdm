@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_INDONESIAN, SUBLANG_INDONESIAN_INDONESIA
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "Penyiapan OTVDM"
+
+    IDS_WIZARD_WELCOME_TITLE    "Selamat Datang di Penyiapan OTVDM"
+
+    IDS_WIZARD_WELCOME_SUB      "Instal, tingkatkan, konfigurasikan otvdm.ini, atau rekam aplikasi 16-bit."
+
+    IDS_WIZARD_INSTALL_TITLE    "Opsi Instalasi OTVDM"
+
+    IDS_WIZARD_INSTALL_SUB      "Pilih folder tujuan dan pengaturan integrasi Windows."
+
+    IDS_WIZARD_INI_TITLE        "Sesuaikan otvdm.ini"
+
+    IDS_WIZARD_INI_SUB          "Konfigurasikan opsi runtime OTVDM global."
+
+    IDS_WIZARD_APPS_TITLE       "Aplikasi & Perekam Langsung"
+
+    IDS_WIZARD_APPS_SUB         "Tambahkan aplikasi 16-bit, pasang atau salin ISO, dan rekam."
+
+    IDS_WIZARD_EXEC_TITLE       "Simpan & Jalankan"
+
+    IDS_WIZARD_EXEC_SUB         "Simpan file .otvdm Anda atau jalankan instalasi sekarang."
+
+    IDS_WIZARD_UNINST_TITLE     "Copot Pemasangan OTVDM"
+
+    IDS_WIZARD_UNINST_SUB       "Hapus integrasi Windows OTVDM dan file program opsional."
+
+    IDS_STATUS_INSTALLED        "Terpasang"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM saat ini tidak terpasang di sistem ini."
+
+    IDS_READY                   "Siap."
+
+    IDS_INSTALL_COMPLETE        "Instalasi selesai."
+
+    IDS_UNINSTALL_COMPLETE      "Pencopotan selesai."
+
+    IDS_RECORDING_ACTIVE        "Perekaman aktif..."
+
+    IDS_RECORDING_PAUSED        "Perekaman dijeda."
+
+    IDS_BTN_INSTALL             "Instal"
+
+    IDS_BTN_FINISHED            "Selesai"
+
+    IDS_BTN_OK                  "OK"
+
+    IDS_BTN_CANCEL              "Batal"
+
+    IDS_BTN_BROWSE              "Telusuri..."
+
+    IDS_BTN_ADD                 "Tambah..."
+
+    IDS_BTN_EDIT                "Edit..."
+
+    IDS_BTN_REMOVE              "Hapus"
+
+    IDS_BTN_MOVE_UP             "Naik"
+
+    IDS_BTN_MOVE_DOWN           "Turun"
+
+    IDS_BTN_SAVE                "Simpan"
+
+    IDS_STATUS_DETECTING        "Mendeteksi..."
+    IDS_BTN_NEXT                "Berikutnya"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "Status Sistem Saat Ini"
+
+    IDS_DLG_WELCOME_ACTION      "Pilih tindakan:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "Instal atau tingkatkan OTVDM (dengan aplikasi opsional)"
+
+    IDS_DLG_WELCOME_RAD_INI     "Ubah konfigurasi otvdm.ini yang ada"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "Copot Pemasangan OTVDM"
+
+    IDS_DLG_WELCOME_RAD_APPS    "Instal dan rekam aplikasi 16-bit"
+
+    IDS_DLG_INSTALL_DIR         "Folder tujuan OTVDM:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "Opsi Integrasi && Peningkatan"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "Sembunyikan jendela konsol (gunakan otvdmw.exe, disarankan)"
+
+    IDS_DLG_CHK_MERGE_INI       "Gabungkan pengaturan otvdm.ini (menyimpan otvdm.ini.bak)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "Pertahankan file folder WINDOWS yang ada (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "Buat pintasan Menu Mulai"
+
+    IDS_DLG_INI_CAT             "Kategori:"
+
+    IDS_DLG_INI_RESET_CUR       "Reset Saat Ini"
+
+    IDS_DLG_INI_RESET_CAT       "Reset Kategori"
+
+    IDS_DLG_INI_LOAD            "Muat INI..."
+
+    IDS_DLG_INI_SAVE            "Simpan INI..."
+
+    IDS_DLG_INI_EDIT_SEL        "Edit Pilihan >"
+
+    IDS_DLG_EXEC_ADD_APP        "Tambah Aplikasi 16-bit..."
+
+    IDS_DLG_EXEC_LOAD           "Muat .otvdm..."
+
+    IDS_DLG_EXEC_SAVE           "Simpan File .otvdm..."
+
+    IDS_STEP_INSTALL_OTVDM      "Instal OTVDM"
+
+    IDS_STEP_UPGRADE_OTVDM      "Tingkatkan OTVDM"
+
+    IDS_STEP_TEST_16            "Uji Aplikasi 16-bit"
+
+    IDS_STEP_INSTALL_PREFIX     "Instal "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "Instal"
+
+    IDS_DLG_UNINST_GRP          "OTVDM Terpasang"
+
+    IDS_DLG_UNINST_DEL_FILES    "Hapus file program yang terpasang dari disk"
+
+    IDS_DLG_UNINST_NOW          "Copot OTVDM Sekarang"
+
+    IDS_DLG_FIELD_CAP           "Edit Opsi otvdm.ini"
+
+    IDS_DLG_FIELD_DEFAULT       "Gunakan Default (dikomentari di otvdm.ini)"
+
+    IDS_DLG_FIELD_DRIVE         "Huruf Drive:"
+
+    IDS_DLG_APP_CAP             "Konfigurasikan Aplikasi 16-bit"
+
+    IDS_DLG_APP_NAME            "Nama Aplikasi:"
+
+    IDS_DLG_APP_SRC_TYPE        "Jenis Sumber:"
+
+    IDS_DLG_APP_RAD_EXE         "Pemasang (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "Citra Disk ISO (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "Jalur Sumber:"
+
+    IDS_DLG_APP_ISO_GRP         "Opsi ISO"
+
+    IDS_DLG_APP_ISO_MOUNT       "Pasang ISO langsung"
+
+    IDS_DLG_APP_ISO_COPY        "Salin / Ekstrak ISO ke folder:"
+
+    IDS_DLG_APP_ISO_TEMP        "Sementara"
+
+    IDS_DLG_APP_AUTORUN         "Deteksi otomatis AUTORUN.INF / SETUP.EXE"
+
+    IDS_DLG_APP_EXE             "EXE Pemasang:"
+
+    IDS_DLG_APP_ARGS            "Arg.:"
+
+    IDS_DLG_APP_TARGET          "Folder Aplikasi:"
+
+    IDS_DLG_APP_32BIT           "Aplikasi 32-bit dengan pemasang 16-bit"
+
+    IDS_DLG_APP_EDIT_INI        "Edit otvdm.ini Aplikasi..."
+
+    IDS_DLG_APP_CLEAR_INI       "Hapus INI"
+
+    IDS_DLG_APP_RECORD          "Jalankan && Rekam..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "Hapus Langkah"
+
+    IDS_DLG_APP_STEPS_INIT      "Langkah terekam: 0"
+
+    IDS_DLG_REC_CAP             "Merekam Instalasi Aplikasi"
+
+    IDS_DLG_REC_COUNT_INIT      "Langkah tertangkap: 0"
+
+    IDS_DLG_REC_PAUSE           "Jeda"
+
+    IDS_DLG_REC_FINISH          "Selesai && Simpan"
+
+    IDS_DLG_ISO_CAP             "Ukuran Sektor ISO Non-Standar Terdeteksi"
+
+    IDS_DLG_ISO_TEMP            "Buat ISO 2048-Byte Sementara untuk Instal (Hapus Otomatis)"
+
+    IDS_DLG_ISO_CONVERT         "Konversi && Simpan ISO 2048-Byte Baru Sekarang..."
+
+    IDS_DLG_ISO_COPYMODE        "Beralih ke Mode Salin / Ekstrak"
+
+    IDS_DLG_ISOPROG_CAP         "Memproses Citra ISO..."
+
+    IDS_DLG_ISOPROG_WORK        "Bekerja..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "Terpasang (v%1) di: %2"
+    IDS_STATUS_INSTALLED_AT      "Terpasang di: %1"
+    IDS_STATUS_NONE_DETECTED    "Tidak ada instalasi OTVDM aktif yang terdeteksi."
+    IDS_UNINSTALL_TITLE         "Copot Pemasangan OTVDM"
+    IDS_UNINSTALL_ERROR         "Kesalahan Pencopotan"
+    IDS_DLG_REC_RESUME          "Lanjutkan"
+    IDS_ERR_LOAD_INI            "Gagal membuka berkas INI."
+    IDS_ERR_LOAD_INI_TITLE      "Kesalahan Muat INI"
+    IDS_ERR_ISO_CONV_TITLE      "Kesalahan Konversi ISO"
+    IDS_ERR_OTVDM_INST_TITLE    "Kesalahan Pemasangan OTVDM"
+    IDS_ERR_ISO_TITLE           "Kesalahan ISO"
+    IDS_ERR_REC_NO_EXE          "Berkas eksekusi pemasang tidak ditemukan."
+    IDS_ERR_REC_TITLE           "Kesalahan Perekaman"
+    IDS_ERR_APP_INI_TITLE       "Kesalahan otvdm.ini Aplikasi"
+    IDS_ERR_LAUNCH_TITLE        "Kesalahan Peluncuran"
+    IDS_ERR_LOAD_TITLE          "Kesalahan Muat"
+    IDS_STATUS_INSTALLED_VER     "Terpasang (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "Simpan INI"
+    IDS_DLG_SAVED_INI_MSG        "Berkas INI disimpan:"
+    IDS_ERR_SAVE_INI_TITLE       "Kesalahan Simpan INI"
+    IDS_ERR_SAVE_INI_MSG         "Gagal menyimpan berkas INI:"
+    IDS_DLG_SAVED_PLAN_MSG       "Berkas pemutaran disimpan:"
+    IDS_ERR_SAVE_TITLE           "Kesalahan Simpan"
+    IDS_ERR_SAVE_PLAN_MSG        "Gagal menyimpan berkas pemutaran:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "Gagal menyimpan berkas pemutaran (%1):"
+    IDS_BROWSE_DIR               "Pilih direktori:"
+    IDS_BROWSE_ISO_COPY_DIR      "Pilih folder untuk mengekstrak/menyalin isi ISO:"
+    IDS_BROWSE_APP_TARGET_DIR    "Pilih folder pemasangan aplikasi:"
+    IDS_BROWSE_OTVDM_DIR         "Pilih folder pemasangan OTVDM:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Diperlukan"
+    IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM belum terpasang di folder target. Pasang OTVDM sekarang agar aplikasi dapat direkam?"
+END
+

@@ -1,0 +1,232 @@
+#pragma code_page(65001)
+
+LANGUAGE LANG_KOREAN, SUBLANG_KOREAN
+
+
+
+STRINGTABLE
+
+BEGIN
+
+    IDS_APP_TITLE               "OTVDM 설치"
+
+    IDS_WIZARD_WELCOME_TITLE    "OTVDM 설치 시작"
+
+    IDS_WIZARD_WELCOME_SUB      "OTVDM 설치, 업그레이드, otvdm.ini 구성 또는 16비트 앱 설치를 기록합니다."
+
+    IDS_WIZARD_INSTALL_TITLE    "OTVDM 설치 옵션"
+
+    IDS_WIZARD_INSTALL_SUB      "대상 폴더 및 Windows 통합 설정을 선택합니다."
+
+    IDS_WIZARD_INI_TITLE        "otvdm.ini 사용자 지정"
+
+    IDS_WIZARD_INI_SUB          "전역 OTVDM 런타임 옵션을 구성합니다."
+
+    IDS_WIZARD_APPS_TITLE       "응용 프로그램 및 라이브 레코더"
+
+    IDS_WIZARD_APPS_SUB         "16비트 앱을 추가하고 ISO를 마운트/복사하며 설치를 기록합니다."
+
+    IDS_WIZARD_EXEC_TITLE       "저장 및 실행"
+
+    IDS_WIZARD_EXEC_SUB         ".otvdm 재생 파일을 저장하거나 지금 설치를 실행합니다."
+
+    IDS_WIZARD_UNINST_TITLE     "OTVDM 제거"
+
+    IDS_WIZARD_UNINST_SUB       "OTVDM Windows 통합 및 선택적 프로그램 파일을 제거합니다."
+
+    IDS_STATUS_INSTALLED        "설치됨"
+
+    IDS_STATUS_NOT_INSTALLED    "OTVDM이 현재 이 시스템에 설치되어 있지 않습니다."
+
+    IDS_READY                   "준비됨."
+
+    IDS_INSTALL_COMPLETE        "설치 완료."
+
+    IDS_UNINSTALL_COMPLETE      "제거 완료."
+
+    IDS_RECORDING_ACTIVE        "기록 중..."
+
+    IDS_RECORDING_PAUSED        "기록 일시 중지됨."
+
+    IDS_BTN_INSTALL             "설치"
+
+    IDS_BTN_FINISHED            "완료"
+
+    IDS_BTN_OK                  "확인"
+
+    IDS_BTN_CANCEL              "취소"
+
+    IDS_BTN_BROWSE              "찾아보기..."
+
+    IDS_BTN_ADD                 "추가..."
+
+    IDS_BTN_EDIT                "편집..."
+
+    IDS_BTN_REMOVE              "제거"
+
+    IDS_BTN_MOVE_UP             "위로"
+
+    IDS_BTN_MOVE_DOWN           "아래로"
+
+    IDS_BTN_SAVE                "저장"
+
+    IDS_STATUS_DETECTING        "검색 중..."
+    IDS_BTN_NEXT                "다음"
+
+    IDS_DLG_WELCOME_STATUS_GRP  "현재 시스템 상태"
+
+    IDS_DLG_WELCOME_ACTION      "작업을 선택하세요:"
+
+    IDS_DLG_WELCOME_RAD_INSTALL "OTVDM 설치 또는 업그레이드 (선택적 앱 포함)"
+
+    IDS_DLG_WELCOME_RAD_INI     "기존 otvdm.ini 구성 수정"
+
+    IDS_DLG_WELCOME_RAD_UNINST  "OTVDM 제거"
+
+    IDS_DLG_WELCOME_RAD_APPS    "16비트 응용 프로그램 설치 및 기록"
+
+    IDS_DLG_INSTALL_DIR         "OTVDM 대상 폴더:"
+
+    IDS_DLG_INSTALL_OPTS_GRP    "통합 && 업그레이드 옵션"
+
+    IDS_DLG_CHK_HIDE_CONSOLE    "콘솔 창 숨기기 (otvdmw.exe 사용, 권장)"
+
+    IDS_DLG_CHK_MERGE_INI       "기존 otvdm.ini 설정 스마트 병합 (otvdm.ini.bak 저장)"
+
+    IDS_DLG_CHK_PRESERVE_WIN    "기존 WINDOWS 폴더 파일 유지 (WIN.INI, SYSTEM.INI)"
+
+    IDS_DLG_CHK_SHORTCUTS       "시작 메뉴 바로 가기 만들기"
+
+    IDS_DLG_INI_CAT             "범주:"
+
+    IDS_DLG_INI_RESET_CUR       "현재 항목 초기화"
+
+    IDS_DLG_INI_RESET_CAT       "범주 초기화"
+
+    IDS_DLG_INI_LOAD            "INI 불러오기..."
+
+    IDS_DLG_INI_SAVE            "INI 저장..."
+
+    IDS_DLG_INI_EDIT_SEL        "선택 항목 편집 >"
+
+    IDS_DLG_EXEC_ADD_APP        "16비트 앱 추가..."
+
+    IDS_DLG_EXEC_LOAD           ".otvdm 불러오기..."
+
+    IDS_DLG_EXEC_SAVE           ".otvdm 파일 저장..."
+
+    IDS_STEP_INSTALL_OTVDM      "OTVDM 설치"
+
+    IDS_STEP_UPGRADE_OTVDM      "OTVDM 업그레이드"
+
+    IDS_STEP_TEST_16            "16비트 앱 테스트"
+
+    IDS_STEP_INSTALL_PREFIX     "설치: "
+
+    IDS_WIZARD_INSTALL_PAGE_TITLE "설치"
+
+    IDS_DLG_UNINST_GRP          "설치된 OTVDM"
+
+    IDS_DLG_UNINST_DEL_FILES    "디스크에서 설치된 프로그램 파일 삭제"
+
+    IDS_DLG_UNINST_NOW          "지금 OTVDM 제거"
+
+    IDS_DLG_FIELD_CAP           "otvdm.ini 옵션 편집"
+
+    IDS_DLG_FIELD_DEFAULT       "기본값 사용 (otvdm.ini에서 주석 처리)"
+
+    IDS_DLG_FIELD_DRIVE         "드라이브 문자:"
+
+    IDS_DLG_APP_CAP             "16비트 응용 프로그램 구성"
+
+    IDS_DLG_APP_NAME            "앱 이름:"
+
+    IDS_DLG_APP_SRC_TYPE        "원본 유형:"
+
+    IDS_DLG_APP_RAD_EXE         "설치 실행 파일 (.exe)"
+
+    IDS_DLG_APP_RAD_ISO         "ISO 디스크 이미지 (.iso)"
+
+    IDS_DLG_APP_SRC_PATH        "원본 경로:"
+
+    IDS_DLG_APP_ISO_GRP         "ISO 옵션"
+
+    IDS_DLG_APP_ISO_MOUNT       "ISO 직접 마운트"
+
+    IDS_DLG_APP_ISO_COPY        "폴더로 ISO 복사 / 압축 해제:"
+
+    IDS_DLG_APP_ISO_TEMP        "임시"
+
+    IDS_DLG_APP_AUTORUN         "AUTORUN.INF / SETUP.EXE 자동 감지"
+
+    IDS_DLG_APP_EXE             "설치 EXE:"
+
+    IDS_DLG_APP_ARGS            "인수:"
+
+    IDS_DLG_APP_TARGET          "앱 폴더:"
+
+    IDS_DLG_APP_32BIT           "16비트 설치 프로그램이 포함된 32비트 응용 프로그램"
+
+    IDS_DLG_APP_EDIT_INI        "앱 otvdm.ini 편집..."
+
+    IDS_DLG_APP_CLEAR_INI       "앱 INI 지우기"
+
+    IDS_DLG_APP_RECORD          "실행 && 기록..."
+
+    IDS_DLG_APP_CLEAR_STEPS     "단계 지우기"
+
+    IDS_DLG_APP_STEPS_INIT      "기록된 단계: 0"
+
+    IDS_DLG_REC_CAP             "응용 프로그램 설치 기록 중"
+
+    IDS_DLG_REC_COUNT_INIT      "캡처된 단계: 0"
+
+    IDS_DLG_REC_PAUSE           "일시 중지"
+
+    IDS_DLG_REC_FINISH          "완료 && 저장"
+
+    IDS_DLG_ISO_CAP             "비표준 ISO 섹터 크기 감지됨"
+
+    IDS_DLG_ISO_TEMP            "설치용 임시 2048바이트 ISO 만들기 (자동 삭제)"
+
+    IDS_DLG_ISO_CONVERT         "새 2048바이트 ISO로 변환 && 저장..."
+
+    IDS_DLG_ISO_COPYMODE        "대신 복사 / 압축 해제 모드로 전환"
+
+    IDS_DLG_ISOPROG_CAP         "ISO 이미지 처리 중..."
+
+    IDS_DLG_ISOPROG_WORK        "작업 중..."
+
+    IDS_STATUS_INSTALLED_VER_DIR "%2에 설치됨 (v%1)"
+    IDS_STATUS_INSTALLED_AT      "%1에 설치됨"
+    IDS_STATUS_NONE_DETECTED    "활성 OTVDM 설치가 감지되지 않았습니다."
+    IDS_UNINSTALL_TITLE         "OTVDM 제거"
+    IDS_UNINSTALL_ERROR         "제거 오류"
+    IDS_DLG_REC_RESUME          "다시 시작"
+    IDS_ERR_LOAD_INI            "INI 파일을 열지 못했습니다."
+    IDS_ERR_LOAD_INI_TITLE      "INI 로드 오류"
+    IDS_ERR_ISO_CONV_TITLE      "ISO 변환 오류"
+    IDS_ERR_OTVDM_INST_TITLE    "OTVDM 설치 오류"
+    IDS_ERR_ISO_TITLE           "ISO 오류"
+    IDS_ERR_REC_NO_EXE          "설치 프로그램 실행 파일을 찾을 수 없습니다."
+    IDS_ERR_REC_TITLE           "기록 오류"
+    IDS_ERR_APP_INI_TITLE       "앱별 otvdm.ini 오류"
+    IDS_ERR_LAUNCH_TITLE        "실행 오류"
+    IDS_ERR_LOAD_TITLE          "로드 오류"
+    IDS_STATUS_INSTALLED_VER     "설치됨 (v%1)"
+    IDS_DLG_SAVE_INI_TITLE       "INI 저장"
+    IDS_DLG_SAVED_INI_MSG        "INI 파일 저장됨:"
+    IDS_ERR_SAVE_INI_TITLE       "INI 저장 오류"
+    IDS_ERR_SAVE_INI_MSG         "INI 파일을 저장하지 못했습니다:"
+    IDS_DLG_SAVED_PLAN_MSG       "재생 파일 저장됨:"
+    IDS_ERR_SAVE_TITLE           "저장 오류"
+    IDS_ERR_SAVE_PLAN_MSG        "재생 파일을 저장하지 못했습니다:"
+    IDS_ERR_SAVE_PLAN_DETAIL     "재생 파일을 저장하지 못했습니다 (%1):"
+    IDS_BROWSE_DIR               "디렉터리 선택:"
+    IDS_BROWSE_ISO_COPY_DIR      "ISO 내용을 추출/복사할 폴더 선택:"
+    IDS_BROWSE_APP_TARGET_DIR    "응용 프로그램 설치 폴더 선택:"
+    IDS_BROWSE_OTVDM_DIR         "OTVDM 설치 폴더 선택:"
+    IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM 필요"
+    IDS_PROMPT_OTVDM_REQ_MSG     "대상 폴더에 OTVDM이 아직 설치되지 않았습니다. 앱을 기록할 수 있도록 지금 OTVDM을 설치하시겠습니까?"
+END
+

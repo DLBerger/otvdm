@@ -13,19 +13,31 @@
 
 # インストール方法
 
-+ 最新リリース（`otvdm.zip`）をダウンロードして展開するか、ソースからビルドします。
+## 方法 1: スタンドアロンインストーラー (`otvdm-setup`, 推奨)
+
++ 最新リリースから `otvdm-setup-v<version>.exe`（またはビルド出力の `otvdm-setup.exe`）をダウンロードして実行します。
++ ウィザードでは以下の操作を行えます：
+  + **OTVDM のインストール／アップグレード**（デフォルトは `%ProgramFiles(x86)%\otvdm` または既存のインストール先）。
+  + **既存の `otvdm.ini` 設定の変更**: 現在の `otvdm.ini` を読み込み、カテゴリ別の詳細エディタで編集してインストール先へ保存します（`otvdm.ini.bak` を自動バックアップ）。
+  + **16-bit アプリケーションのインストールと操作記録（`.otvdm` 再生ファイル）**: `.exe` および `.iso`（マウント、コピー展開、非 2048 バイトセクタ ISO の一時／恒久 2048 バイト変換）に対応し、`controlId`・キャプション・`childIndex`・UI Automation を用いた解像度非依存の操作記録・再生、アプリ別 `otvdm.ini` の事前適用（`-ini=` / `OTVDM_INI`）およびアプリフォルダーへの保存、**16-bit インストーラー付き 32-bit アプリ**向けの一時 OTVDM インストール／自動アンインストール（`WINDIR=%windir%`・`EnableRegistryRedirection=0`）をサポートします。
+  + **`.otvdm` 再生ファイルの読み込み・実行**および **OTVDM のアンインストール**。
++ `WINDOWS\TEST16.EXE`（動作確認）および Windows 11 対応の `WINDOWS\notepad.exe` スタブ（`notepad_stub.exe`）が同梱されます。
+
+## 方法 2: ポータブル ZIP / 手動 INF
+
++ 最新リリース（`otvdm-v<version>.zip`）をダウンロードして展開するか、ソースからビルドします。
 + Win16 バイナリを直接実行できるように Windows へ統合するには、次のいずれかを実行します：
   + **コンソールウィンドウなし（推奨）:** `"install (no console)"` ショートカットを実行するか、`installw.inf` を右クリックして **インストール** を選択します。
   + **コンソールウィンドウあり（ログ・デバッグ用）:** `"install"` ショートカットを実行するか、`install.inf` を右クリックして **インストール** を選択します。
 + これで Win16 バイナリを直接実行できるようになります。
 
-Windows Update によってレジストリが初期化された場合は、再度インストール手順を実行してください。
+Windows Update によってレジストリが初期化された場合は、再度インストーラーまたは INF のインストール手順を実行してください。
 
-Windows 統合をアンインストールするには、Windows の **設定 → アプリ → インストールされているアプリ** から **OTVDM (16-bit Windows Emulator)** を削除するか、`uninstall.reg` を実行してください。展開したフォルダー内のすべてのファイルを削除したい場合は、その後フォルダーを手動で削除してください。
+Windows 統合をアンインストールするには、Windows の **設定 → アプリ → インストールされているアプリ** から **OTVDM (16-bit Windows Emulator)** を削除するか、`otvdm-setup.exe /uninstall`（手動 INF の場合は `uninstall.reg`）を実行してください。
 
 # 設定
 
-[otvdm.ini](otvdm.ini) を参照してください。
+[otvdm.ini](otvdm.ini) を参照してください。`WINDIR` と `INIDir` では `%windir%` などの環境変数展開および必要ディレクトリ（`SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, `SYSTEM.INI`）の自動作成、`Desktop` の実デスクトップへのリダイレクトに対応しています。
 
 # コンパイル方法 (Visual Studio + CMake)
 
@@ -43,7 +55,7 @@ Windows 統合をアンインストールするには、Windows の **設定 →
   cmake -S . -B build -G "Visual Studio 18 2026" -A Win32
   cmake --build build --config Release --parallel
   ```
-  （VS 2022 を使用する場合は `"Visual Studio 17 2022"` を指定してください。）`Release` ビルドでは `portable_layout` ターゲットにより `build/otvdm.zip` も生成されます。
+  （VS 2022 を使用する場合は `"Visual Studio 17 2022"` を指定してください。）`Release` ビルドでは `build/otvdm-v<version>.zip`（`portable_layout`）、`build/otvdm-setup-v<version>.exe`（`otvdm-setup`）、およびインストーラー単体テスト群も生成されます。
 
 ## オプションの VM バックエンド CMake オプション
 
