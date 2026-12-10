@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - odstranjeno."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - preostali imeniki odstranjeni."
     IDS_ERR_LAUNCH_UNINST         "Zagon odstranjevalca ni uspel: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Znova zaženi Raziskovalca Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Za nalaganje 16-bitne prekrivne ikone je treba znova zagnati Raziskovalca Windows.\n\nŽelite zdaj znova zagnati?"
 END
 

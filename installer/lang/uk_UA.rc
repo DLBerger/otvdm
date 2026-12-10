@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - видалено."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - залишені каталоги видалено."
     IDS_ERR_LAUNCH_UNINST         "Не вдалося запустити деінсталятор: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Перезапустити Провідник Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Щоб завантажити 16-бітний значок накладання, потрібно перезапустити Провідник Windows.\n\nПерезапустити зараз?"
 END
 

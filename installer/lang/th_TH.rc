@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - ลบแล้ว"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - ลบโฟลเดอร์ที่เหลืออยู่แล้ว"
     IDS_ERR_LAUNCH_UNINST         "ไม่สามารถเปิดใช้ตัวถอนการติดตั้งได้: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "รีสตาร์ท Windows Explorer"
+    IDS_PROMPT_RESTART_EXP_MSG    "ต้องรีสตาร์ท Windows Explorer เพื่อโหลดป้ายไอคอน 16 บิต\n\nรีสตาร์ท Windows Explorer ตอนนี้หรือไม่?"
 END
 

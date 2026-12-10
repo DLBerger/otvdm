@@ -16,6 +16,9 @@ function Make-Dll([string]$spec, [string]$name, [string]$dst)
 New-Item -ItemType Directory -Force -Path $dst > $null
 copy (Join-Path $src "otvdm.exe") $dst
 copy (Join-Path $src "otvdmw.exe") $dst
+if (Test-Path (Join-Path $src "otvdm_overlay.dll")) {
+  copy (Join-Path $src "otvdm_overlay.dll") $dst
+}
 copy (Join-Path $src "winhlp32.exe") $dst
 copy (Join-Path $root "otvdm.ini") $dst
 copy (Join-Path $root "LICENSE") $dst

@@ -10,6 +10,7 @@
 #include "ui_replayer.h"
 
 #include <windows.h>
+#include <aclapi.h>
 #include <shlobj.h>
 
 #include <filesystem>
@@ -367,12 +368,37 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
         if (opts.preserveWindows && IsPreservedWindowsUserFile(rel) && fs::exists(dst)) continue;
 
         fs::create_directories(dst.parent_path(), ec);
+        if (_wcsicmp(rel.filename().wstring().c_str(), L"otvdm_overlay.dll") == 0) {
+            for (const auto& oldEntry : fs::directory_iterator(dst.parent_path(), ec)) {
+                std::wstring fn = oldEntry.path().filename().wstring();
+                if (fn.rfind(L"otvdm_overlay.dll", 0) == 0 && fn.size() > 4 &&
+                    _wcsicmp(fn.c_str() + fn.size() - 4, L".old") == 0) {
+                    DeleteFileW(oldEntry.path().c_str());
+                }
+            }
+            ec.clear();
+        }
         fs::copy_file(entry.path(), dst, fs::copy_options::overwrite_existing, ec);
         if (ec) {
-            errorOut = FormatLocString(IDS_ERR_COPY_FILE,
-                                       L"Failed to copy file: %1\nEnsure no 16-bit apps are running.",
-                                       {dst.wstring()});
-            return false;
+            std::wstring oldPath = dst.wstring() + L"." + std::to_wstring(GetTickCount64()) + L".old";
+            if (MoveFileExW(dst.c_str(), oldPath.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+                ec.clear();
+                fs::copy_file(entry.path(), dst, fs::copy_options::overwrite_existing, ec);
+            }
+            if (ec) {
+                errorOut = FormatLocString(IDS_ERR_COPY_FILE,
+                                           L"Failed to copy file: %1\nEnsure no 16-bit apps are running.",
+                                           {dst.wstring()});
+                return false;
+            }
+        }
+        ACL emptyAcl = {};
+        if (InitializeAcl(&emptyAcl, sizeof(emptyAcl), ACL_REVISION)) {
+            std::wstring dstStr = dst.wstring();
+            SetNamedSecurityInfoW(const_cast<LPWSTR>(dstStr.c_str()),
+                                  SE_FILE_OBJECT,
+                                  DACL_SECURITY_INFORMATION | UNPROTECTED_DACL_SECURITY_INFORMATION,
+                                  nullptr, nullptr, &emptyAcl, nullptr);
         }
     }
 

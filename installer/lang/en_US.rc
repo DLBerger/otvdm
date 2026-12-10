@@ -149,4 +149,6 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - removed."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - removed leftover directories."
     IDS_ERR_LAUNCH_UNINST         "Failed to launch uninstaller: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Restart Windows Explorer"
+    IDS_PROMPT_RESTART_EXP_MSG    "Windows Explorer must be restarted to load the 16-bit icon overlay.\n\nRestart Windows Explorer now?"
 END

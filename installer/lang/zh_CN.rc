@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - 已移除。"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - 已移除残留目录。"
     IDS_ERR_LAUNCH_UNINST         "启动卸载程序失败: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "重新启动 Windows 资源管理器"
+    IDS_PROMPT_RESTART_EXP_MSG    "必须重新启动 Windows 资源管理器才能加载 16 位图标角标。\n\n是否立即重新启动 Windows 资源管理器？"
 END
 

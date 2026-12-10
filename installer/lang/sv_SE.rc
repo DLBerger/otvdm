@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - borttaget."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - kvarvarande mappar borttagna."
     IDS_ERR_LAUNCH_UNINST         "Det gick inte att starta avinstallationsprogrammet: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Starta om Utforskaren"
+    IDS_PROMPT_RESTART_EXP_MSG    "Utforskaren måste startas om för att ladda 16-bitars ikonöverlägget.\n\nStarta om Utforskaren nu?"
 END
 

@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - odstraněno."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - zbývající složky odstraněny."
     IDS_ERR_LAUNCH_UNINST         "Nepodařilo se spustit odinstalátor: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Restartovat Průzkumníka Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Pro načtení 16bitového odznaku ikony je nutné restartovat Průzkumníka Windows.\n\nRestartovat Průzkumníka Windows nyní?"
 END
 

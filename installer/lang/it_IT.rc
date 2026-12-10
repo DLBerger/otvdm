@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - rimosso."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - cartelle residue rimosse."
     IDS_ERR_LAUNCH_UNINST         "Impossibile avviare il programma di disinstallazione: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Riavvia Esplora risorse"
+    IDS_PROMPT_RESTART_EXP_MSG    "È necessario riavviare Esplora risorse per caricare il badge dell'icona a 16 bit.\n\nRiavviare Esplora risorse ora?"
 END
 

@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - αφαιρέθηκε."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - αφαιρέθηκαν οι υπολειπόμενοι φάκελοι."
     IDS_ERR_LAUNCH_UNINST         "Αποτυχία εκκίνησης του προγράμματος απεγκατάστασης: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Επανεκκίνηση της Εξερεύνησης των Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Η Εξερεύνηση των Windows πρέπει να επανεκκινηθεί για να φορτωθεί η επικάλυψη εικονιδίου 16-bit.\n\nΕπανεκκίνηση τώρα;"
 END
 

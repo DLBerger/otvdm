@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - poistettu."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - jääneet kansiot poistettu."
     IDS_ERR_LAUNCH_UNINST         "Poisto-ohjelman käynnistys epäonnistui: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Käynnistä Resurssienhallinta uudelleen"
+    IDS_PROMPT_RESTART_EXP_MSG    "Windowsin Resurssienhallinta on käynnistettävä uudelleen 16-bittisen kuvakemerkinnän lataamiseksi.\n\nKäynnistetäänkö se uudelleen nyt?"
 END
 

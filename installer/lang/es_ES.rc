@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - eliminado."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - carpetas restantes eliminadas."
     IDS_ERR_LAUNCH_UNINST         "No se pudo iniciar el desinstalador: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Reiniciar el Explorador de Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Es necesario reiniciar el Explorador de Windows para cargar la insignia de icono de 16 bits.\n\n¿Reiniciar el Explorador de Windows ahora?"
 END
 

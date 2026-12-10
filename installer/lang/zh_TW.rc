@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - 已移除。"
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - 已移除殘留目錄。"
     IDS_ERR_LAUNCH_UNINST         "啟動解除安裝程式失敗: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "重新啟動 Windows 檔案總管"
+    IDS_PROMPT_RESTART_EXP_MSG    "必須重新啟動 Windows 檔案總管才能載入 16 位元圖示角標。\n\n是否立即重新啟動 Windows 檔案總管？"
 END
 

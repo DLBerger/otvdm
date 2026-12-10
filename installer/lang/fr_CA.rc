@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - supprimé."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - dossiers restants supprimés."
     IDS_ERR_LAUNCH_UNINST         "Échec du lancement du désinstalleur : %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Redémarrer l'Explorateur Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "L'Explorateur Windows doit être redémarré pour charger la superposition d'icône 16 bits.\n\nRedémarrer l'Explorateur Windows maintenant ?"
 END
 

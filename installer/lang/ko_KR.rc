@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - 제거되었습니다."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - 남은 디렉터리가 제거되었습니다."
     IDS_ERR_LAUNCH_UNINST         "제거 프로그램 실행 실패: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Windows 탐색기 다시 시작"
+    IDS_PROMPT_RESTART_EXP_MSG    "16비트 아이콘 오버레이를 로드하려면 Windows 탐색기를 다시 시작해야 합니다.\n\n지금 Windows 탐색기를 다시 시작하시겠습니까?"
 END
 

@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - verwijderd."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - achtergebleven mappen verwijderd."
     IDS_ERR_LAUNCH_UNINST         "Kan verwijderprogramma niet starten: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Windows Verkenner opnieuw opstarten"
+    IDS_PROMPT_RESTART_EXP_MSG    "Windows Verkenner moet opnieuw worden opgestart om de 16-bits pictogramoverlay te laden.\n\nNu opnieuw opstarten?"
 END
 

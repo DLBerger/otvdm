@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - usunięto."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - usunięto pozostałe katalogi."
     IDS_ERR_LAUNCH_UNINST         "Nie udało się uruchomić dezinstalatora: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Uruchom ponownie Eksplorator Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "Eksplorator Windows musi zostać uruchomiony ponownie, aby załadować 16-bitową nakładkę ikony.\n\nUruchomić ponownie teraz?"
 END
 

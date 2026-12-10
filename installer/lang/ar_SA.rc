@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - تمت الإزالة."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - تمت إزالة المجلدات المتبقية."
     IDS_ERR_LAUNCH_UNINST         "فشل تشغيل برنامج إلغاء التثبيت: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "إعادة تشغيل مستكشف Windows"
+    IDS_PROMPT_RESTART_EXP_MSG    "يجب إعادة تشغيل مستكشف Windows لتحميل شارة أيقونة 16 بت.\n\nهل تريد إعادة تشغيل مستكشف Windows الآن؟"
 END
 

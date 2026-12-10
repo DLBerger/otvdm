@@ -9,7 +9,7 @@
 * **Operating System:** Windows 10 or Windows 11 (x64 or x86).
 * **Privileges:** Administrator privileges are required (the executable automatically prompts for UAC elevation) in order to:
   * Install files into `%ProgramFiles(x86)%\otvdm`.
-  * Register 16-bit Windows integration (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64\0OTVDM`).
+  * Register 16-bit Windows integration (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64\0OTVDM`) and the 64-bit `otvdm_overlay.dll` `ShellIconOverlayIdentifiers` handler (`   OTVDM16`) so 16-bit NE `.exe` files display a `16` corner badge in Explorer without modifying `exefile\DefaultIcon`.
   * Register **OTVDM (16-bit Windows Emulator)** in Windows **Settings → Apps → Installed apps**.
   * Mount ISO images when deploying applications.
 
@@ -102,7 +102,7 @@ The **Install** page replaces the old Applications and Save/Execute pages with a
 ---
 
 ### Step 6: Uninstalling OTVDM
-* Removes `NtVdm64\0OTVDM` and legacy `NtVdm64\OTVDM` registry keys from both 32-bit and 64-bit registry views.
+* Removes `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, and the `otvdm_overlay.dll` `ShellIconOverlayIdentifiers\   OTVDM16` shell overlay registration from the registry.
 * Removes **OTVDM (16-bit Windows Emulator)** from **Installed apps** and cleans up Start Menu shortcuts.
 * If **Delete installed program files from disk** is checked, removes all files in the OTVDM folder (scheduling self-deletion of `otvdm-setup.exe` on exit if run from inside that folder).
 

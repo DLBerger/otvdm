@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - removido."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - pastas restantes removidas."
     IDS_ERR_LAUNCH_UNINST         "Falha ao iniciar o desinstalador: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Reiniciar o Windows Explorer"
+    IDS_PROMPT_RESTART_EXP_MSG    "O Windows Explorer precisa ser reiniciado para carregar a sobreposição do ícone de 16 bits.\n\nReiniciar agora?"
 END
 

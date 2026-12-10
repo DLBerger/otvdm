@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <shlwapi.h>
 
 #include <filesystem>
@@ -293,6 +294,48 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
         errorOut = L"Failed to set Uninstall registry values.";
         return false;
     }
+
+    if (has64) {
+        std::filesystem::path overlayDll = std::filesystem::path(installDir) / L"otvdm_overlay.dll";
+        std::error_code ec;
+        if (std::filesystem::exists(overlayDll, ec)) {
+            const wchar_t* kClsid = L"{7E5A9B21-4C3D-4F8A-9B12-16B1707D0002}";
+            const wchar_t* kDesc = L"OTVDM 16-bit Executable Icon Overlay";
+            const std::wstring clsidKey = std::wstring(L"SOFTWARE\\Classes\\CLSID\\") + kClsid;
+            const std::wstring inprocKey = clsidKey + L"\\InprocServer32";
+
+            HKEY hClsid = nullptr;
+            if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, clsidKey.c_str(), 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_WOW64_64KEY, nullptr, &hClsid, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hClsid, nullptr, kDesc);
+                RegCloseKey(hClsid);
+            }
+            HKEY hInproc = nullptr;
+            if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, inprocKey.c_str(), 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_WOW64_64KEY, nullptr, &hInproc, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hInproc, nullptr, overlayDll.wstring());
+                WriteRegString(hInproc, L"ThreadingModel", L"Apartment");
+                RegCloseKey(hInproc);
+            }
+            HKEY hApproved = nullptr;
+            if (RegCreateKeyExW(HKEY_LOCAL_MACHINE,
+                                L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved",
+                                0, nullptr, REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_WOW64_64KEY,
+                                nullptr, &hApproved, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hApproved, kClsid, kDesc);
+                RegCloseKey(hApproved);
+            }
+            HKEY hOverlay = nullptr;
+            if (RegCreateKeyExW(HKEY_LOCAL_MACHINE,
+                                L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellIconOverlayIdentifiers\\   OTVDM16",
+                                0, nullptr, REG_OPTION_NON_VOLATILE, KEY_WRITE | KEY_WOW64_64KEY,
+                                nullptr, &hOverlay, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hOverlay, nullptr, kClsid);
+                RegCloseKey(hOverlay);
+            }
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+        }
+    }
     return true;
 }
 
@@ -327,6 +370,31 @@ bool UninstallRegistryIntegration(std::wstring& errorOut) {
             errorOut = L"Failed to remove NtVdm64\\0OTVDM registry key. Ensure you are running as Administrator.";
             return false;
         }
+    }
+
+    if (has64) {
+        const wchar_t* kClsid = L"{7E5A9B21-4C3D-4F8A-9B12-16B1707D0002}";
+        HKEY hOverlayParent = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                          L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellIconOverlayIdentifiers",
+                          0, KEY_WRITE | KEY_WOW64_64KEY, &hOverlayParent) == ERROR_SUCCESS) {
+            RegDeleteTreeW(hOverlayParent, L"   OTVDM16");
+            RegCloseKey(hOverlayParent);
+        }
+        HKEY hClsidParent = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes\\CLSID",
+                          0, KEY_WRITE | KEY_WOW64_64KEY, &hClsidParent) == ERROR_SUCCESS) {
+            RegDeleteTreeW(hClsidParent, kClsid);
+            RegCloseKey(hClsidParent);
+        }
+        HKEY hApproved = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                          L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved",
+                          0, KEY_WRITE | KEY_WOW64_64KEY, &hApproved) == ERROR_SUCCESS) {
+            RegDeleteValueW(hApproved, kClsid);
+            RegCloseKey(hApproved);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     }
 
     return true;

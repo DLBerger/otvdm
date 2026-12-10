@@ -12,6 +12,7 @@
 #include <commdlg.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <tlhelp32.h>
 
 #include <atomic>
 #include <filesystem>
@@ -2519,6 +2520,7 @@ struct ExecStepsState {
     int textHeight = 16;
     bool stepInstallOtvdm = true;
     bool stepTest16 = false;
+    bool ranOtvdmStep = false;
     std::vector<bool> appChecked;
     std::vector<ExecStepRowWidgets> rows;
     std::atomic<bool> running{false};
@@ -2946,6 +2948,7 @@ void RunTest16ProofOfLife(HWND hDlg, WizardContext* ctx) {
 void StartCheckedInstallSteps(HWND hDlg, WizardContext* ctx, ExecStepsState* st) {
     if (!ctx || !st || st->running.exchange(true)) return;
     st->cancelRequested = false;
+    st->ranOtvdmStep = false;
 
     SendMessageW(GetParent(hDlg), PSM_SETWIZBUTTONS, 0, PSWIZB_DISABLEDFINISH);
     EnableWindow(GetDlgItem(hDlg, IDC_BTN_EXEC_ADD_APP), FALSE);
@@ -2974,6 +2977,7 @@ void StartCheckedInstallSteps(HWND hDlg, WizardContext* ctx, ExecStepsState* st)
         if (ok && doOtvdm && !st->cancelRequested.load()) {
             ok = ExecuteOtvdmStep(ctx->plan, ctx->loadedPlanDir, err, logCb);
             if (ok) {
+                st->ranOtvdmStep = true;
                 PostMessageW(hDlg, WM_APP_STEP_DONE, 0, 1);
                 ++doneSteps;
                 PostMessageW(hDlg, WM_APP_EXEC_PROG, static_cast<WPARAM>((doneSteps * 100) / totalSteps), 0);
@@ -3175,6 +3179,87 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             MessageBoxW(hDlg, resText->c_str(), LoadLocString(IDS_APP_TITLE, L"OTVDM Setup").c_str(),
                         MB_OK | (wParam ? MB_ICONINFORMATION : MB_ICONERROR));
             delete resText;
+        }
+        if (wParam && s_execSt.ranOtvdmStep) {
+            s_execSt.ranOtvdmStep = false;
+            int ans = MessageBoxW(
+                hDlg,
+                LoadLocString(IDS_PROMPT_RESTART_EXP_MSG,
+                              L"Windows Explorer must be restarted to load the 16-bit icon overlay.\n\nRestart Windows Explorer now?").c_str(),
+                LoadLocString(IDS_PROMPT_RESTART_EXP_TITLE, L"Restart Windows Explorer").c_str(),
+                MB_YESNO | MB_ICONQUESTION);
+            if (ans == IDYES) {
+                HANDLE hPrimaryTok = nullptr;
+                HWND hTray = FindWindowW(L"Shell_TrayWnd", nullptr);
+                DWORD trayPid = 0;
+                if (hTray) GetWindowThreadProcessId(hTray, &trayPid);
+                if (trayPid != 0) {
+                    HANDLE hExp = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, trayPid);
+                    if (hExp) {
+                        HANDLE hTok = nullptr;
+                        if (OpenProcessToken(hExp, TOKEN_DUPLICATE, &hTok)) {
+                            DuplicateTokenEx(hTok, TOKEN_ALL_ACCESS, nullptr,
+                                             SecurityImpersonation, TokenPrimary, &hPrimaryTok);
+                            CloseHandle(hTok);
+                        }
+                        CloseHandle(hExp);
+                    }
+                }
+
+                HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+                if (hSnap != INVALID_HANDLE_VALUE) {
+                    PROCESSENTRY32W pe = {};
+                    pe.dwSize = sizeof(pe);
+                    if (Process32FirstW(hSnap, &pe)) {
+                        do {
+                            if (_wcsicmp(pe.szExeFile, L"explorer.exe") == 0) {
+                                HANDLE hProc = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pe.th32ProcessID);
+                                if (hProc) {
+                                    TerminateProcess(hProc, 0);
+                                    WaitForSingleObject(hProc, 3000);
+                                    CloseHandle(hProc);
+                                }
+                            }
+                        } while (Process32NextW(hSnap, &pe));
+                    }
+                    CloseHandle(hSnap);
+                }
+
+                if (ctx && !ctx->existing.installDir.empty()) {
+                    std::error_code ec;
+                    for (const auto& entry : fs::directory_iterator(ctx->existing.installDir, ec)) {
+                        std::wstring fn = entry.path().filename().wstring();
+                        if (fn.rfind(L"otvdm_overlay.dll", 0) == 0 && fn.size() > 4 &&
+                            _wcsicmp(fn.c_str() + fn.size() - 4, L".old") == 0) {
+                            DeleteFileW(entry.path().c_str());
+                        }
+                    }
+                }
+
+                wchar_t winDir[MAX_PATH] = {};
+                std::wstring expExe = (GetWindowsDirectoryW(winDir, MAX_PATH) > 0)
+                                          ? (std::wstring(winDir) + L"\\explorer.exe")
+                                          : L"explorer.exe";
+                STARTUPINFOW si = {};
+                si.cb = sizeof(si);
+                PROCESS_INFORMATION pi = {};
+                std::vector<wchar_t> cmd(expExe.begin(), expExe.end());
+                cmd.push_back(L'\0');
+                BOOL started = FALSE;
+                if (hPrimaryTok) {
+                    started = CreateProcessWithTokenW(hPrimaryTok, 0, expExe.c_str(), cmd.data(),
+                                                      0, nullptr, nullptr, &si, &pi);
+                    CloseHandle(hPrimaryTok);
+                }
+                if (!started) {
+                    started = CreateProcessW(expExe.c_str(), cmd.data(), nullptr, nullptr, FALSE,
+                                             0, nullptr, nullptr, &si, &pi);
+                }
+                if (started) {
+                    CloseHandle(pi.hThread);
+                    CloseHandle(pi.hProcess);
+                }
+            }
         }
         return TRUE;
     }

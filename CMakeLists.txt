@@ -625,8 +625,15 @@ if (WIN32)
   )
   target_link_libraries(notepad_stub PRIVATE user32 shell32)
 
+  add_custom_target(otvdm_overlay_x64
+    COMMAND ${CMAKE_COMMAND} -S "${CMAKE_SOURCE_DIR}/tools/otvdm_overlay" -B "${CMAKE_BINARY_DIR}/otvdm_overlay_x64" -G "${CMAKE_GENERATOR}" -A x64
+    COMMAND ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}/otvdm_overlay_x64" --config $<CONFIG>
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_BINARY_DIR}/otvdm_overlay_x64/$<CONFIG>/otvdm_overlay.dll" "$<TARGET_FILE_DIR:otvdm>/otvdm_overlay.dll"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    COMMENT "Building 64-bit otvdm_overlay.dll shell icon overlay"
+  )
   set(_WINEVDM_PORTABLE_DEPS
-    otvdm otvdmw winhlp32 notepad_stub convspec libwine vm86 wow32 krnl386 user gdi win87em shell
+    otvdm otvdmw winhlp32 notepad_stub otvdm_overlay_x64 convspec libwine vm86 wow32 krnl386 user gdi win87em shell
     avifile comm commctrl commdlg compobj ctl3d ctl3dv2 ddeml dispdib display keyboard
     lzexpand mmsystem mouse msacm msvideo nddeapi ole2 ole2conv ole2disp ole2nls ole2prox
     ole2thk olecli olesvr regedit rmpatch sound storage system timer toolhelp typelib ver

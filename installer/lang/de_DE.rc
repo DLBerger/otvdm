@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - entfernt."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - Restordner entfernt."
     IDS_ERR_LAUNCH_UNINST         "Deinstallationsprogramm konnte nicht gestartet werden: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Windows-Explorer neu starten"
+    IDS_PROMPT_RESTART_EXP_MSG    "Der Windows-Explorer muss neu gestartet werden, um das 16-Bit-Symbol-Overlay zu laden.\n\nWindows-Explorer jetzt neu starten?"
 END
 

@@ -34,7 +34,7 @@ The upgraded `otvdm-setup.exe` will support:
 Currently implemented in `d:\GitHub\otvdm\installer\`:
 * `CMakeLists.txt` — builds `otvdm-setup.exe` (statically linked CRT, UAC `requireAdministrator`, embedded `otvdm-v<ver>.zip` `RCDATA` payload) and `otvdm-ini-merge-test.exe`.
 * `ini_merge.h` / `ini_merge.cpp` — comment-preserving smart merger for `otvdm.ini`.
-* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views, manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, `Uninstall\OTVDM`, `DisplayIcon` repair (using `otvdm-setup.exe,0` fallback), and 16-bit app uninstall discovery/execution.
+* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views, manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, `Uninstall\OTVDM`, the 64-bit `otvdm_overlay.dll` `16`-badge `IShellIconOverlayIdentifier`, `DisplayIcon` repair (using `otvdm-setup.exe,0` fallback), and 16-bit app uninstall discovery/execution.
 * `main.cpp` / `installer.rc` / `resource.h` / `installer.manifest` — current single-dialog GUI + CLI (`/install`, `/uninstall`, `/silent`, `/dir=`, etc.).
 
 ---

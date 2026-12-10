@@ -248,5 +248,7 @@ BEGIN
     IDS_UNINST_APP_REMOVED        "%1 - đã xóa."
     IDS_UNINST_APP_REMOVED_DIRS   "%1 - đã xóa thư mục còn lại."
     IDS_ERR_LAUNCH_UNINST         "Không thể khởi chạy trình gỡ cài đặt: %1"
+    IDS_PROMPT_RESTART_EXP_TITLE  "Khởi động lại Windows Explorer"
+    IDS_PROMPT_RESTART_EXP_MSG    "Cần khởi động lại Windows Explorer để tải lớp phủ biểu tượng 16-bit.\n\nKhởi động lại ngay bây giờ?"
 END
 
