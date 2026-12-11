@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Muokkaa sovelluksen otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Tyhjennä INI"
+    IDS_DLG_APP_CLEAR_INI       "Tyhjennä otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Käynnistä && Tallenna..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Kaikki valitut vaiheet suoritettu.
 
 Käynnistä Windowsin Resurssienhallinta uudelleen (tai kirjaudu ulos ja takaisin sisään) 16-bittisen kuvakemerkinnän lataamiseksi."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-ohjelmat"
+    IDS_INI_ADD_WINDIR_PROG       "Lisää ohjelmamääritys..."
+    IDS_INI_ADD_PROG_PROMPT       "Vanha suoritettava tiedosto (esim. CALC.EXE):"
 END
 

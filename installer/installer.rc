@@ -179,10 +179,10 @@ BEGIN
 
     AUTOCHECKBOX    "32-bit application with 16-bit installer", IDC_CHK_32BIT_APP, 10, 180, 290, 12
 
-    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 202, 110, 16
-    PUSHBUTTON      "Clear App INI", IDC_BTN_CLEAR_APP_INI, 124, 202, 72, 16
-    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 200, 202, 100, 16
-    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 304, 202, 82, 16
+    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 202, 108, 16
+    PUSHBUTTON      "Clear App otvdm.ini", IDC_BTN_CLEAR_APP_INI, 122, 202, 82, 16
+    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 208, 202, 96, 16
+    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 308, 202, 78, 16
     LTEXT           "Recorded steps: 0", IDC_STATIC_STEPS_INFO, 10, 224, 376, 12
 
     DEFPUSHBUTTON   "Save", IDOK, 270, 248, 56, 16

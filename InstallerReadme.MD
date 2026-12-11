@@ -9,7 +9,7 @@
 * **Operating System:** Windows 10 or Windows 11 (x64 or x86).
 * **Privileges:** Administrator privileges are required (the executable automatically prompts for UAC elevation) in order to:
   * Install files into `%ProgramFiles(x86)%\otvdm`.
-  * Register 16-bit Windows integration (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64\0OTVDM`) and the 64-bit `otvdm_overlay.dll` `ShellIconOverlayIdentifiers` handler (`   OTVDM16`) so 16-bit NE `.exe` files display a `16` corner badge in Explorer without modifying `exefile\DefaultIcon`.
+  * Register 16-bit Windows integration (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NtVdm64\0OTVDM`), the 64-bit `otvdm_overlay.dll` `ShellIconOverlayIdentifiers` handler (`   OTVDM16`) so 16-bit NE `.exe` files display a `16` corner badge in Explorer without modifying `exefile\DefaultIcon`, and the `.otvdm` file association (`otvdm.playback`) so double-clicking a `.otvdm` file opens it directly in the **Install** page.
   * Register **OTVDM (16-bit Windows Emulator)** in Windows **Settings → Apps → Installed apps**.
   * Mount ISO images when deploying applications.
 
@@ -80,8 +80,9 @@ You can queue any number of 16-bit applications to be installed as part of your 
    * Check **32-bit application with 16-bit installer** when a 16-bit installer installs a 32-bit main application.
    * Automatically sets `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%` (both expanded at launch), and `EnableRegistryRedirection=0` for the installer; requires OTVDM to already be installed or included in the installation plan.
 4. *(Optional)* **Per-Application `otvdm.ini`:**
-   * Click **Edit App `otvdm.ini`...** to set app-specific overrides or load/save an `.ini` file (for example, `AdjustDPI=120`, `ForceSingleProcessor=1`, or `EnableRegistryRedirection=1`), or click **Clear App INI** to remove all per-app overrides.
-   * Overrides are activated **before** launching the 16-bit installer (via `-ini=<file>` and `OTVDM_INI`) and also written to `otvdm.ini` in the application's installed folder afterward.
+   * Enabled when **32-bit application with 16-bit installer** is unchecked **and** **App Folder** is specified (since relative paths such as `WINDir=.` and `INIDir=.` resolve relative to the `otvdm.ini` file in that folder).
+   * Click **Edit App `otvdm.ini`...** to set app-specific overrides or load/save an `.ini` file (for example, `AdjustDPI=120`, `ForceSingleProcessor=1`, or `EnableRegistryRedirection=1`), or click **Clear App `otvdm.ini`** to remove all per-app overrides.
+   * Overrides are written to `<App Folder>\otvdm.ini` **before** launching the 16-bit installer (and activated via `-ini=<file>` and `OTVDM_INI`) so relative paths resolve directly to the application's folder during installation.
 5. **Live Capture ("Launch & Record"):**
    * Click **Launch & Record** to run the 16-bit installer under OTVDM while `otvdm-setup.exe` watches the full process tree (including InstallShield child processes).
    * Complete the application's setup normally—enter destination paths, names, serial keys, checkboxes, and button clicks (or click **Finish & Save** if the installer stays open after finishing).
@@ -94,15 +95,15 @@ You can queue any number of 16-bit applications to be installed as part of your 
 ### Step 4: Install (Steps, `.otvdm` Load/Save, & Execute)
 The **Install** page replaces the old Applications and Save/Execute pages with a single scrolling, borderless step checklist:
 * **Step 1 (`Install OTVDM` / `Upgrade OTVDM`):** Checked by default when installing/upgrading OTVDM; uncheck to skip OTVDM installation. Click **Edit...** to return to OTVDM Install Options and `otvdm.ini`.
-* **Step 2 (`Test 16-bit App`):** Unchecked by default; check to launch `WINDOWS\TEST16.EXE` on top of other windows during execution.
+* **Step 2 (`Test 16-bit App`):** Unchecked by default; check to launch `TEST16.EXE` on top of other windows during execution.
 * **Steps 3+ (`Install <application name>`):** One row per queued application with **Edit...**, **`-`** (delete), **`↑`**, and **`↓`** (reorder within application steps).
-* **Toolbar:** Use **Add 16-bit Application...** to add an app at any time, **Load `.otvdm`...** to load a playback file, and **Save `.otvdm` File...** to export the plan.
+* **Toolbar:** Use **Add 16-bit Application...** to add an app at any time, **Load `.otvdm`...** to load a playback file, and **Save `.otvdm` File...** to export the plan (defaulting to a sanitized version of the application name).
 * **Install / Finished & Cancel:** The wizard's primary button reads **Install** whenever any step is checked, unchecking each step as it completes and switching to **Finished** once all steps are unchecked. The wizard **Cancel** button is always active—normally exiting the installer, or aborting and unwinding the active step (terminating the installer process tree and cleaning up partial folders/ISOs) if clicked while running.
 
 ---
 
 ### Step 6: Uninstalling OTVDM
-* Removes `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, and the `otvdm_overlay.dll` `ShellIconOverlayIdentifiers\   OTVDM16` shell overlay registration from the registry.
+* Removes `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, the `otvdm_overlay.dll` `ShellIconOverlayIdentifiers\   OTVDM16` shell overlay registration, and the `.otvdm` (`otvdm.playback`) file association from the registry.
 * Removes **OTVDM (16-bit Windows Emulator)** from **Installed apps** and cleans up Start Menu shortcuts.
 * If **Delete installed program files from disk** is checked, removes all files in the OTVDM folder (scheduling self-deletion of `otvdm-setup.exe` on exit if run from inside that folder).
 
@@ -205,6 +206,6 @@ Playback files use UTF-8 JSON. Relative paths are resolved relative to the `.otv
 
 * **`otvdm.ini` Precedence:** OTVDM resolves settings in this order (highest to lowest): CLI flags → `OTVDM_*` environment variables → `-ini=<file>` / `OTVDM_INI` → `<app_dir>\otvdm.ini` → `<otvdm_dir>\otvdm.ini`.
 * **Custom-Drawn 16-bit Installers:** `otvdm-setup.exe` identifies controls by `controlId`, `caption`, deterministic `childIndex` (including nested panels/groupboxes), and UI Automation (`IUIAutomation`) before falling back to `ClickRelative` (`xPercent`, `yPercent`) and keystrokes (`SendKeys`).
-* **`notepad.exe readme.txt` on Windows 11:** `WINDOWS\notepad.exe` (`notepad_stub.exe`) probes native `Sysnative\notepad.exe`, `Windows\notepad.exe`, `System32\notepad.exe`, and `%LOCALAPPDATA%\Microsoft\WindowsApps\notepad.exe` with `ShellExecuteExW` fallback so installers that launch Notepad at completion succeed on Windows 11.
+* **`[WinDirPrograms]` & `NOTEPAD.EXE` on Windows 11:** When a 16-bit app or installer invokes a missing executable inside a redirected `WINDIR` (such as `NOTEPAD.EXE`), `krnl386` resolves it through `[WinDirPrograms]` in `otvdm.ini`, `<otvdmDir>\WINDOWS\`, `<otvdmDir>\`, and native `%SystemRoot%` / `%SystemRoot%\System32` (with `Sysnative` and `ShellExecuteExA` fallback for Windows 11 Store aliases). Both global and per-app `otvdm.ini` editors include a **WinDir Programs** category with **Add Program Mapping...** to customize or add entries.
 * **Antivirus / UAC:** Always run playback scripts from a trusted local or network location; UAC elevation is required once at launch for `otvdm-setup.exe`.
 * **Stuck ISO Mount:** If a playback run is aborted mid-install, any mounted ISO can be ejected from File Explorer or via PowerShell (`Dismount-DiskImage`).

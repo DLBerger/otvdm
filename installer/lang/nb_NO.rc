@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Rediger app otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Tøm app INI"
+    IDS_DLG_APP_CLEAR_INI       "Tøm app otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Start && Ta opp..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle valgte trinn er fullført.
 
 Start Windows Utforsker på nytt (eller logg av og på igjen) for å laste 16-bits ikonoverlegget."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmer"
+    IDS_INI_ADD_WINDIR_PROG       "Legg til programtilordning..."
+    IDS_INI_ADD_PROG_PROMPT       "Eldre kjørbar filnavn (f.eks. CALC.EXE):"
 END
 

@@ -196,8 +196,23 @@ const std::vector<IniOptionDef>& GetOtvdmIniSchema() {
          "Automatically unmount ISOs mounted by OTVDM when the program exits.\r\n"
          "Default: 1.",
          {"0", "1"}, {"0 - Keep mounted", "1 - Unmount on exit (default)"}},
+
+        {"NOTEPAD.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\notepad.exe",
+         "Target executable when a 16-bit app launches a missing NOTEPAD.EXE from redirected WINDIR."},
+        {"WRITE.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\notepad.exe",
+         "Target executable when a 16-bit app launches a missing WRITE.EXE from redirected WINDIR."},
+        {"PBRUSH.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\System32\\mspaint.exe",
+         "Target executable when a 16-bit app launches a missing PBRUSH.EXE from redirected WINDIR."},
+        {"WINHELP.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "winhlp32.exe",
+         "Target executable when a 16-bit app launches a missing WINHELP.EXE from redirected WINDIR (relative to OTVDM folder)."},
     };
     return schema;
+}
+
+const char* GetIniSectionForCategory(IniCategory cat) {
+    return (cat == IniCategory::WinDirPrograms)
+               ? otvdm_const::kIniSectionWinDirPrograms
+               : otvdm_const::kIniSectionOtvdm;
 }
 
 std::vector<IniSectionOverrides> ExtractIniOverridesFromContent(const std::string& iniContent) {

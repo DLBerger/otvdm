@@ -19,9 +19,9 @@
 + ウィザードでは以下の操作を行えます：
   + **OTVDM のインストール／アップグレード**（デフォルトは `%ProgramFiles(x86)%\otvdm` または既存のインストール先）。
   + **既存の `otvdm.ini` 設定の変更**: 現在の `otvdm.ini` を読み込み、カテゴリ別の詳細エディタで編集してインストール先へ保存します（`otvdm.ini.bak` を自動バックアップ）。
-  + **16-bit アプリケーションのインストールと操作記録（`.otvdm` 再生ファイル）**: `.exe` および `.iso`（マウント、コピー展開、非 2048 バイトセクタ ISO の一時／恒久 2048 バイト変換）に対応し、`controlId`・キャプション・`childIndex`・UI Automation を用いた解像度非依存の操作記録・再生、アプリ別 `otvdm.ini` の事前適用（`-ini=` / `OTVDM_INI`）およびアプリフォルダーへの保存、**16-bit インストーラー付き 32-bit アプリ**向けの一時 OTVDM インストール／自動アンインストール（`WINDIR=%windir%`・`EnableRegistryRedirection=0`）をサポートします。
-  + **`.otvdm` 再生ファイルの読み込み・実行**および **OTVDM のアンインストール**。
-+ `WINDOWS\TEST16.EXE`（動作確認）および Windows 11 対応の `WINDOWS\notepad.exe` スタブ（`notepad_stub.exe`）が同梱されます。
+  + **16-bit アプリケーションのインストールと操作記録（`.otvdm` 再生ファイル）**: `.exe` および `.iso`（マウント、コピー展開、非 2048 バイトセクタ ISO の一時／恒久 2048 バイト変換）に対応し、`controlId`・キャプション・`childIndex`・UI Automation を用いた解像度非依存の操作記録・再生、アプリフォルダー指定時の事前アプリ別 `otvdm.ini` 作成（`-ini=` / `OTVDM_INI`）、**16-bit インストーラー付き 32-bit アプリ**（`WINDIR=%SystemRoot%`・`INIDir=%SystemRoot%`・`EnableRegistryRedirection=0`）をサポートします。
+  + **16-bit アプリケーションのアンインストール**、**`.otvdm` 再生ファイルの読み込み・実行**（`.otvdm` ファイル関連付け対応）、および **OTVDM のアンインストール**。
++ `TEST16.EXE`（動作確認）および `otvdm.ini` の `[WinDirPrograms]` セクション（リダイレクトされた `WINDIR` 上の未存在実行ファイルを `winhlp32.exe` やネイティブの `%SystemRoot%\notepad.exe` 等へフォールバック）を備えています。
 
 ## 方法 2: ポータブル ZIP / 手動 INF
 
@@ -37,7 +37,7 @@ Windows 統合をアンインストールするには、Windows の **設定 →
 
 # 設定
 
-[otvdm.ini](otvdm.ini) を参照してください。`WINDIR` と `INIDir` では `%windir%` などの環境変数展開および必要ディレクトリ（`SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, `SYSTEM.INI`）の自動作成、`Desktop` の実デスクトップへのリダイレクトに対応しています。
+[otvdm.ini](otvdm.ini) を参照してください。`WINDIR` と `INIDir` では `%SystemRoot%` などの環境変数展開および必要ディレクトリ（`SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, `SYSTEM.INI`）の自動作成、`Desktop` の実デスクトップへのリダイレクト、`[WinDirPrograms]` による実行ファイルリダイレクトに対応しています。
 
 # コンパイル方法 (Visual Studio + CMake)
 

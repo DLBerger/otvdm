@@ -15,22 +15,23 @@ An altered version of [winevdm](https://github.com/otya128/winevdm) (a 16-bit Wi
 ## Option 1: Standalone Installer (`otvdm-setup`, recommended)
 
 + Download and run `otvdm-setup-v<version>.exe` (or `otvdm-setup.exe` from the build output).
-+ The Aero Wizard supports five workflows:
++ The Aero Wizard supports six workflows:
   + **Install or upgrade OTVDM (with optional apps)** (defaulting to `%ProgramFiles(x86)%\otvdm`, or your existing installation folder).
   + **Modify existing `otvdm.ini` configuration**: loads your active `otvdm.ini`, displays categorized options with descriptions and value editors, and saves changes back to the installation directory (with `otvdm.ini.bak` backup).
   + **Install and record 16-bit applications**:
     + Supports `.exe` installers and `.iso` disc images (mount directly or copy/extract with a live progress bar).
     + Automatically analyzes `.iso` sector geometry (`2048`, `1024`, `512`, `2352`, `2336`, `2448`-byte layouts). For non-2048-byte ISOs that Windows cannot mount directly, offers to create a temporary auto-deleted 2048-byte ISO, convert and save a permanent 2048-byte ISO (preserving original volume label and timestamps), or switch to Copy/Extract mode.
     + Records UI automation steps (`WaitWindow`, `SetText`, `SetCheck`, `SelectItem`, `ClickButton`, `SendKeys`) using `controlId`, `caption`, deterministic `childIndex`, and UI Automation (`IUIAutomation`) rather than screen-resolution pixel coordinates.
-    + Supports per-application `otvdm.ini` overrides: activated **before** launching the 16-bit installer via `-ini=<file>` / `OTVDM_INI` and saved into the installed app folder afterward.
-    + **32-bit application with 16-bit installer** option: sets `WINDIR=%windir%` and `EnableRegistryRedirection=0` for the installer, and if OTVDM is not already installed, temporarily installs OTVDM into `%TEMP%` and automatically uninstalls it when finished.
-  + **Load and run an `.otvdm` playback file**: executes saved unattended installation plans (with an option to review/modify settings and apps before running).
-  + **Uninstall OTVDM**: removes `NtVdm64` registry integration, shortcuts, and optionally installed files (including previous `install.inf` / `installw.inf` setups).
+    + Supports per-application `otvdm.ini` overrides (when **App Folder** is set and **32-bit application with 16-bit installer** is unchecked): written to `<App Folder>\otvdm.ini` **before** launching the 16-bit installer and activated via `-ini=<file>` / `OTVDM_INI` so relative paths (`WINDir=.`, `INIDir=.`) resolve directly to the app folder.
+    + **32-bit application with 16-bit installer** option: sets `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%`, and `EnableRegistryRedirection=0` for the 16-bit installer (requires OTVDM to already be installed or included in the plan).
+  + **Uninstall 16-bit application**: discovers OTVDM-managed and 16-bit Uninstall entries (or browses `.exe`/`.otvdm`), runs the uninstaller elevated, and cleans up leftover application folders.
+  + **Load and run an `.otvdm` playback file**: executes saved unattended installation plans (with an option to review/modify settings and apps before running; `.otvdm` files are associated with `otvdm-setup.exe` for double-click launch).
+  + **Uninstall OTVDM**: removes `NtVdm64`, `otvdm_overlay.dll`, `.otvdm` file association, shortcuts, and optionally installed files (including previous `install.inf` / `installw.inf` setups).
 + Additional features:
   + **Smart-merge `otvdm.ini`**: preserves active settings, custom keys, and custom sections (such as `[EnumFontLimitation]`) while adding newly introduced options and comments.
   + **Preserve `WINDOWS` user files**: keeps existing `WINDOWS\WIN.INI`, `WINDOWS\SYSTEM.INI`, and `WINDOWS\SYSTEM\MIDIMAP.CFG` when upgrading.
-  + **Test 16-bit App**: launches `WINDOWS\TEST16.EXE` on top of other windows to verify `NtVdm64` integration.
-  + **`WINDOWS\notepad.exe` stub**: Windows 11–compatible `notepad_stub.exe` launcher (handles WOW64 `Sysnative`, `WindowsApps` App Execution Aliases, and `ShellExecuteExW` fallback) so 16-bit installers that execute `notepad.exe readme.txt` succeed.
+  + **Test 16-bit App**: launches `TEST16.EXE` on top of other windows to verify `NtVdm64` integration.
+  + **`[WinDirPrograms]` & native Windows fallback**: when a 16-bit app launches a missing executable from the redirected `WINDIR` (such as `NOTEPAD.EXE`), `krnl386` checks `[WinDirPrograms]` in `otvdm.ini`, `<otvdmDir>\WINDOWS\`, `<otvdmDir>\`, and native `%SystemRoot%` / `%SystemRoot%\System32` (with `Sysnative` and `ShellExecuteExA` fallback for Windows 11 Store aliases).
 + Unattended/CLI flags are also supported (`/install`, `/uninstall`, `/silent`, `/dir=<path>`, `/noconsole`, `/console`, `/nomerge`, `/ini=<path>`, `/keepfiles`, `/play=<file.otvdm>`, `/?`).
 
 ## Option 2: Portable ZIP / Manual INF
@@ -50,7 +51,8 @@ To uninstall, remove **OTVDM (16-bit Windows Emulator)** from Windows **Settings
 See [otvdm.ini](otvdm.ini).
 
 + Option resolution precedence (`krnl386/conf.c`): CLI option → `OTVDM_<OPTION>` environment variable → `-ini=<file>` / `OTVDM_INI=<file>` → program directory `otvdm.ini` → global `otvdm.ini`.
-+ Directory paths (`WINDIR`, `INIDir`) support `%VAR%` environment variable expansion (e.g. `WINDIR=%windir%`), and missing `WINDOWS` (`SYSTEM`, `SYSTEM32`, `dummydll`) and `INIDir` (`WIN.INI`, `SYSTEM.INI`) structures are created automatically.
++ Directory paths (`WINDIR`, `INIDir`) support `%VAR%` environment variable expansion (e.g. `WINDIR=%SystemRoot%`), and missing `WINDOWS` (`SYSTEM`, `SYSTEM32`, `dummydll`) and `INIDir` (`WIN.INI`, `SYSTEM.INI`) structures are created automatically.
++ `[WinDirPrograms]` maps missing executables requested from a redirected `WINDIR` (e.g. `NOTEPAD.EXE=%SystemRoot%\notepad.exe`, `WRITE.EXE=%SystemRoot%\notepad.exe`, `PBRUSH.EXE=%SystemRoot%\System32\mspaint.exe`, `WINHELP.EXE=winhlp32.exe`). Standard INI comments (`;`) are allowed; the section ends at the next `[Section]` header or end of file.
 
 # How to compile (Visual Studio + CMake)
 

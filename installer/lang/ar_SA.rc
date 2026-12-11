@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "تحرير otvdm.ini للتطبيق..."
 
-    IDS_DLG_APP_CLEAR_INI       "مسح INI"
+    IDS_DLG_APP_CLEAR_INI       "مسح otvdm.ini"
 
     IDS_DLG_APP_RECORD          "تشغيل && تسجيل..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "اكتملت جميع الخطوات المحددة.
 
 أعد تشغيل مستكشف Windows (أو سجّل الخروج ثم ادخل مرة أخرى) لتحميل شارة أيقونة 16 بت."
+    IDS_INI_CAT_WINDIR_PROGS      "برامج WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "إضافة تعيين برنامج..."
+    IDS_INI_ADD_PROG_PROMPT       "اسم الملف التنفيذي القديم (مثل CALC.EXE):"
 END
 

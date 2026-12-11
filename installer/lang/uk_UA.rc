@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Змінити otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Очистити INI"
+    IDS_DLG_APP_CLEAR_INI       "Очистити otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Запуск && Запис..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Усі вибрані кроки завершено.
 
 Перезапустіть Провідник Windows (або вийдіть і знову ввійдіть у систему), щоб завантажити 16-бітний значок накладання."
+    IDS_INI_CAT_WINDIR_PROGS      "Програми WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Додати зіставлення..."
+    IDS_INI_ADD_PROG_PROMPT       "Ім'я старого виконуваного файлу (напр. CALC.EXE):"
 END
 

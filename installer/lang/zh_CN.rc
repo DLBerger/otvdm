@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "编辑应用 otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "清除应用 INI"
+    IDS_DLG_APP_CLEAR_INI       "清除应用 otvdm.ini"
 
     IDS_DLG_APP_RECORD          "启动并录制..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "所有选定步骤已完成。
 
 请重新启动 Windows 资源管理器（或注销并重新登录）以加载 16 位图标角标。"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir 程序"
+    IDS_INI_ADD_WINDIR_PROG       "添加程序映射..."
+    IDS_INI_ADD_PROG_PROMPT       "旧版可执行文件名 (例如 CALC.EXE):"
 END
 

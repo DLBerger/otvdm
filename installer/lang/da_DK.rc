@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Rediger app otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Ryd app INI"
+    IDS_DLG_APP_CLEAR_INI       "Ryd app otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Start && Optag..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle valgte trin er fuldført.
 
 Genstart Windows Stifinder (eller log ud og ind igen) for at indlæse 16-bit ikonoverlægget."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmer"
+    IDS_INI_ADD_WINDIR_PROG       "Tilføj programtilknytning..."
+    IDS_INI_ADD_PROG_PROMPT       "Ældre eksekverbart filnavn (f.eks. CALC.EXE):"
 END
 

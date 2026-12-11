@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Uygulama otvdm.ini Düzenle..."
 
-    IDS_DLG_APP_CLEAR_INI       "INI Temizle"
+    IDS_DLG_APP_CLEAR_INI       "otvdm.ini Temizle"
 
     IDS_DLG_APP_RECORD          "Başlat && Kaydet..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Seçilen tüm adımlar tamamlandı.
 
 16 bit simge kaplamasını yüklemek için Windows Gezgini'ni yeniden başlatın (veya oturumu kapatıp yeniden açın)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir Programları"
+    IDS_INI_ADD_WINDIR_PROG       "Program Eşlemesi Ekle..."
+    IDS_INI_ADD_PROG_PROMPT       "Eski yürütülebilir dosya adı (ör. CALC.EXE):"
 END
 

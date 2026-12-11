@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Επεξεργασία otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Εκκαθάριση INI"
+    IDS_DLG_APP_CLEAR_INI       "Εκκαθάριση otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Εκκίνηση && Εγγραφή..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Όλα τα επιλεγμένα βήματα ολοκληρώθηκαν.
 
 Επανεκκινήστε την Εξερεύνηση των Windows (ή αποσυνδεθείτε και συνδεθείτε ξανά) για να φορτωθεί η επικάλυψη εικονιδίου 16-bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Προγράμματα WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Προσθήκη αντιστοίχισης..."
+    IDS_INI_ADD_PROG_PROMPT       "Όνομα παλαιού εκτελέσιμου (π.χ. CALC.EXE):"
 END
 

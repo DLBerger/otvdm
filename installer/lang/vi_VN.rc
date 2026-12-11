@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Sửa otvdm.ini ứng dụng..."
 
-    IDS_DLG_APP_CLEAR_INI       "Xóa INI"
+    IDS_DLG_APP_CLEAR_INI       "Xóa otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Chạy && Ghi..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Tất cả các bước đã chọn đã hoàn tất.
 
 Hãy khởi động lại Windows Explorer (hoặc đăng xuất rồi đăng nhập lại) để tải lớp phủ biểu tượng 16-bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Chương trình WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Thêm ánh xạ chương trình..."
+    IDS_INI_ADD_PROG_PROMPT       "Tên tệp thực thi cũ (vd. CALC.EXE):"
 END
 

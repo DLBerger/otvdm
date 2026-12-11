@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Edit otvdm.ini Aplikasi..."
 
-    IDS_DLG_APP_CLEAR_INI       "Hapus INI"
+    IDS_DLG_APP_CLEAR_INI       "Hapus otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Jalankan && Rekam..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Semua langkah yang dipilih selesai.
 
 Mulai ulang Windows Explorer (atau keluar lalu masuk kembali) untuk memuat overlay ikon 16-bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Program WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Tambah Pemetaan Program..."
+    IDS_INI_ADD_PROG_PROMPT       "Nama file eksekusi lama (mis. CALC.EXE):"
 END
 

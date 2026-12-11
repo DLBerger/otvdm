@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Rediģēt lietotnes otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Notīrīt INI"
+    IDS_DLG_APP_CLEAR_INI       "Notīrīt otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Palaist && Ierakstīt..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Visas atlasītās darbības pabeigtas.
 
 Lai ielādētu 16 bitu ikonas pārklājumu, restartējiet Windows Explorer (vai izrakstieties un pierakstieties vēlreiz)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir programmas"
+    IDS_INI_ADD_WINDIR_PROG       "Pievienot programmas kartēšanu..."
+    IDS_INI_ADD_PROG_PROMPT       "Mantotā izpildfaila nosaukums (piem., CALC.EXE):"
 END
 

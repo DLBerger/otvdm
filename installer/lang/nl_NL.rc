@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bewerken..."
 
-    IDS_DLG_APP_CLEAR_INI       "App-INI wissen"
+    IDS_DLG_APP_CLEAR_INI       "App-otvdm.ini wissen"
 
     IDS_DLG_APP_RECORD          "Starten && Opnemen..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle geselecteerde stappen zijn voltooid.
 
 Start Windows Verkenner opnieuw (of meld u af en weer aan) om de 16-bits pictogramoverlay te laden."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programma's"
+    IDS_INI_ADD_WINDIR_PROG       "Programmakoppeling toevoegen..."
+    IDS_INI_ADD_PROG_PROMPT       "Oude uitvoerbare bestandsnaam (bijv. CALC.EXE):"
 END
 

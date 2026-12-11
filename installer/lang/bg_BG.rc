@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Редактиране otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Изчистване INI"
+    IDS_DLG_APP_CLEAR_INI       "Изчистване otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Старт && Запис..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Всички избрани стъпки завършиха.
 
 Рестартирайте Windows Explorer (или излезте и влезте отново), за да заредите 16-битовата значка на иконата."
+    IDS_INI_CAT_WINDIR_PROGS      "Програми в WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Добавяне на съответствие..."
+    IDS_INI_ADD_PROG_PROMPT       "Име на стария изпълним файл (напр. CALC.EXE):"
 END
 

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "アプリ otvdm.ini 編集..."
 
-    IDS_DLG_APP_CLEAR_INI       "アプリ INI 消去"
+    IDS_DLG_APP_CLEAR_INI       "アプリ otvdm.ini 消去"
 
     IDS_DLG_APP_RECORD          "起動して記録..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "選択したすべての手順が完了しました。
 
 16ビットアイコンオーバーレイを読み込むには、エクスプローラーを再起動する（またはサインアウトしてサインインし直す）必要があります。"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir プログラム"
+    IDS_INI_ADD_WINDIR_PROG       "プログラムの割り当てを追加..."
+    IDS_INI_ADD_PROG_PROMPT       "従来の実行ファイル名 (例: CALC.EXE):"
 END
 

@@ -336,6 +336,39 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
             SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
         }
     }
+
+    // Associate .otvdm playback files with otvdm-setup.exe
+    {
+        std::wstring setupCmdExe = uninstallerPath.empty()
+                                       ? (std::filesystem::path(installDir) / otvdm_const::kSetupExeName).wstring()
+                                       : uninstallerPath;
+        REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+        HKEY hExt = nullptr;
+        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes\\.otvdm", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hExt, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hExt, nullptr, L"otvdm.playback");
+            RegCloseKey(hExt);
+        }
+        HKEY hProg = nullptr;
+        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes\\otvdm.playback", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hProg, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hProg, nullptr, L"OTVDM Application Installation Plan");
+            HKEY hDefIcon = nullptr;
+            if (RegCreateKeyExW(hProg, L"DefaultIcon", 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hDefIcon, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hDefIcon, nullptr, L"\"" + setupCmdExe + L"\",0");
+                RegCloseKey(hDefIcon);
+            }
+            HKEY hCmd = nullptr;
+            if (RegCreateKeyExW(hProg, L"shell\\open\\command", 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hCmd, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hCmd, nullptr, L"\"" + setupCmdExe + L"\" \"%1\"");
+                RegCloseKey(hCmd);
+            }
+            RegCloseKey(hProg);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
     return true;
 }
 
@@ -393,6 +426,17 @@ bool UninstallRegistryIntegration(std::wstring& errorOut) {
                           0, KEY_WRITE | KEY_WOW64_64KEY, &hApproved) == ERROR_SUCCESS) {
             RegDeleteValueW(hApproved, kClsid);
             RegCloseKey(hApproved);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
+
+    {
+        REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+        HKEY hClasses = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes", 0, KEY_WRITE | clsView, &hClasses) == ERROR_SUCCESS) {
+            RegDeleteTreeW(hClasses, L".otvdm");
+            RegDeleteTreeW(hClasses, L"otvdm.playback");
+            RegCloseKey(hClasses);
         }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     }

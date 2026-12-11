@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App otvdm.ini szerkesztése..."
 
-    IDS_DLG_APP_CLEAR_INI       "App INI törlése"
+    IDS_DLG_APP_CLEAR_INI       "App otvdm.ini törlése"
 
     IDS_DLG_APP_RECORD          "Indítás && Rögzítés..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Minden kijelölt lépés befejeződött.
 
 A 16 bites ikonfedvény betöltéséhez indítsa újra a Windows Intézőt (vagy jelentkezzen ki és vissza)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programok"
+    IDS_INI_ADD_WINDIR_PROG       "Programhozzárendelés..."
+    IDS_INI_ADD_PROG_PROMPT       "Régi futtatható fájl neve (pl. CALC.EXE):"
 END
 

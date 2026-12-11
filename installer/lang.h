@@ -163,6 +163,9 @@
 #define IDS_ERR_LAUNCH_UNINST       2243
 #define IDS_EXEC_DONE               2244
 #define IDS_EXEC_DONE_RESTART_EXP   2245
+#define IDS_INI_CAT_WINDIR_PROGS    2246
+#define IDS_INI_ADD_WINDIR_PROG     2247
+#define IDS_INI_ADD_PROG_PROMPT     2248
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

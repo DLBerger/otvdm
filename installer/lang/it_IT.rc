@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Modifica otvdm.ini app..."
 
-    IDS_DLG_APP_CLEAR_INI       "Pulisci INI app"
+    IDS_DLG_APP_CLEAR_INI       "Pulisci otvdm.ini app"
 
     IDS_DLG_APP_RECORD          "Avvia && Registra..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Tutti i passaggi selezionati sono stati completati.
 
 Riavvia Esplora file (o disconnettiti e accedi di nuovo) per caricare la sovrapposizione dell'icona a 16 bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Programmi WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Aggiungi mappatura..."
+    IDS_INI_ADD_PROG_PROMPT       "Nome eseguibile legacy (es. CALC.EXE):"
 END
 

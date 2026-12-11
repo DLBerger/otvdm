@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Editar otvdm.ini de la app..."
 
-    IDS_DLG_APP_CLEAR_INI       "Borrar INI app"
+    IDS_DLG_APP_CLEAR_INI       "Borrar otvdm.ini app"
 
     IDS_DLG_APP_RECORD          "Iniciar && Grabar..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Se completaron todos los pasos seleccionados.
 
 Reinicie el Explorador de Windows (o cierre sesión y vuelva a iniciarla) para cargar la insignia de icono de 16 bits."
+    IDS_INI_CAT_WINDIR_PROGS      "Programas WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Agregar asignación..."
+    IDS_INI_ADD_PROG_PROMPT       "Nombre del ejecutable heredado (ej. CALC.EXE):"
 END
 

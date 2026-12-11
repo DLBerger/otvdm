@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "ऐप otvdm.ini संपादित करें..."
 
-    IDS_DLG_APP_CLEAR_INI       "INI साफ़ करें"
+    IDS_DLG_APP_CLEAR_INI       "otvdm.ini साफ़ करें"
 
     IDS_DLG_APP_RECORD          "लॉन्च && रिकॉर्ड करें..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "सभी चयनित चरण पूरे हो गए।
 
 16-बिट आइकन ओवरले लोड करने के लिए Windows Explorer को पुनरारंभ करें (या साइन आउट करके पुनः साइन इन करें)।"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir प्रोग्राम"
+    IDS_INI_ADD_WINDIR_PROG       "प्रोग्राम मैपिंग जोड़ें..."
+    IDS_INI_ADD_PROG_PROMPT       "लीगेसी निष्पादन योग्य नाम (उदा. CALC.EXE):"
 END
 

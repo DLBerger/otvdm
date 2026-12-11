@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "앱 otvdm.ini 편집..."
 
-    IDS_DLG_APP_CLEAR_INI       "앱 INI 지우기"
+    IDS_DLG_APP_CLEAR_INI       "앱 otvdm.ini 지우기"
 
     IDS_DLG_APP_RECORD          "실행 && 기록..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "선택한 모든 단계가 완료되었습니다.
 
 16비트 아이콘 오버레이를 로드하려면 Windows 탐색기를 다시 시작하거나 로그아웃 후 다시 로그인하세요."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir 프로그램"
+    IDS_INI_ADD_WINDIR_PROG       "프로그램 매핑 추가..."
+    IDS_INI_ADD_PROG_PROMPT       "레거시 실행 파일 이름(예: CALC.EXE):"
 END
 

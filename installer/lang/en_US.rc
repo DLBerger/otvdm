@@ -84,7 +84,7 @@ BEGIN
     IDS_DLG_APP_TARGET          "App Folder:"
     IDS_DLG_APP_32BIT           "32-bit application with 16-bit installer"
     IDS_DLG_APP_EDIT_INI        "Edit App otvdm.ini..."
-    IDS_DLG_APP_CLEAR_INI       "Clear App INI"
+    IDS_DLG_APP_CLEAR_INI       "Clear App otvdm.ini"
     IDS_DLG_APP_RECORD          "Launch && Record..."
     IDS_DLG_APP_CLEAR_STEPS     "Clear Steps"
     IDS_DLG_APP_STEPS_INIT      "Recorded steps: 0"
@@ -153,4 +153,7 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "All selected steps completed.
 
 Restart Windows Explorer (or sign out and back in) to load the 16-bit icon overlay."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir Programs"
+    IDS_INI_ADD_WINDIR_PROG       "Add Program Mapping..."
+    IDS_INI_ADD_PROG_PROMPT       "Legacy executable name (e.g. CALC.EXE):"
 END

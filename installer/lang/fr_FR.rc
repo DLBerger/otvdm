@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Modifier otvdm.ini app..."
 
-    IDS_DLG_APP_CLEAR_INI       "Effacer INI app"
+    IDS_DLG_APP_CLEAR_INI       "Effacer otvdm.ini app"
 
     IDS_DLG_APP_RECORD          "Lancer && Enregistrer..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Toutes les étapes sélectionnées sont terminées.
 
 Redémarrez l'Explorateur Windows (ou déconnectez-vous puis reconnectez-vous) pour charger la superposition d'icône 16 bits."
+    IDS_INI_CAT_WINDIR_PROGS      "Programmes WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Ajouter un mappage..."
+    IDS_INI_ADD_PROG_PROMPT       "Nom de l'exécutable hérité (ex. CALC.EXE) :"
 END
 

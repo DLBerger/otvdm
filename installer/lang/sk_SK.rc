@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Upraviť otvdm.ini aplikácie..."
 
-    IDS_DLG_APP_CLEAR_INI       "Vymazať INI"
+    IDS_DLG_APP_CLEAR_INI       "Vymazať otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Spustiť && Nahrať..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Všetky vybrané kroky boli dokončené.
 
 Na načítanie 16-bitového odznaku ikony reštartujte Prieskumníka Windows (alebo sa odhláste a znova prihláste)."
+    IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Pridať mapovanie programu..."
+    IDS_INI_ADD_PROG_PROMPT       "Názov staršieho spustiteľného súboru (napr. CALC.EXE):"
 END
 

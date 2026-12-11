@@ -52,9 +52,8 @@ if ($crtDir -and (Test-Path $crtDir)) {
 New-Item -ItemType Directory -Force -Path (Join-Path $dst "WINDOWS") > $null
 if (!(Test-Path (Join-Path $dst "WINDOWS/WIN.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/WIN.INI") > $null }
 if (!(Test-Path (Join-Path $dst "WINDOWS/SYSTEM.INI"))) { New-Item -ItemType File -Path (Join-Path $dst "WINDOWS/SYSTEM.INI") > $null }
-copy (Join-Path $src "notepad_stub.exe") (Join-Path $dst "WINDOWS/NOTEPAD.EXE")
-$test16Obj = Join-Path $dst "WINDOWS/test16.o"
-$test16Exe = Join-Path $dst "WINDOWS/TEST16.EXE"
+$test16Obj = Join-Path $dst "test16.o"
+$test16Exe = Join-Path $dst "TEST16.EXE"
 cmd.exe /c $as (Join-Path $root "tools/test16.S") -o $test16Obj
 cmd.exe /c $objcopy -O binary -j .data $test16Obj $test16Exe
 if (Test-Path $test16Obj) { rm $test16Obj }

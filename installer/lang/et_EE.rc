@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Muuda rakenduse otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Tühjenda INI"
+    IDS_DLG_APP_CLEAR_INI       "Tühjenda otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Käivita && Salvesta..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Kõik valitud toimingud on lõpetatud.
 
 16-bitise ikoonikatte laadimiseks taaskäivitage Windows Explorer (või logige välja ja uuesti sisse)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmid"
+    IDS_INI_ADD_WINDIR_PROG       "Lisa programmi vastendus..."
+    IDS_INI_ADD_PROG_PROMPT       "Vanema käivitusfaili nimi (nt CALC.EXE):"
 END
 

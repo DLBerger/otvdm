@@ -973,6 +973,52 @@ DWORD WINAPI krnl386_get_config_dir_path(LPCSTR keyname, LPCSTR def, LPSTR ret, 
     return (DWORD)strlen(ret);
 }
 
+DWORD WINAPI krnl386_get_windir_program(LPCSTR exe_name, LPSTR ret, DWORD size)
+{
+    char val[MAX_PATH] = "";
+    char key[MAX_PATH] = "";
+
+    if (!exe_name || !exe_name[0] || !ret || size == 0)
+        return 0;
+
+    ret[0] = '\0';
+    snprintf(key, sizeof(key), "%s", exe_name);
+    if (!krnl386_get_config_string("WinDirPrograms", key, "", val, sizeof(val)))
+    {
+        if (!strchr(key, '.') && strlen(key) + 4 < sizeof(key))
+        {
+            strcat(key, ".exe");
+            krnl386_get_config_string("WinDirPrograms", key, "", val, sizeof(val));
+        }
+    }
+    if (!val[0])
+        return 0;
+
+    if (strchr(val, '%'))
+    {
+        char exp_val[MAX_PATH] = "";
+        DWORD exp_len = ExpandEnvironmentStringsA(val, exp_val, sizeof(exp_val));
+        if (exp_len > 0 && exp_len < sizeof(exp_val))
+            snprintf(val, sizeof(val), "%s", exp_val);
+    }
+
+    if (PathIsRelativeA(val))
+    {
+        char otvdm_dir[MAX_PATH] = "";
+        char combined[MAX_PATH] = "";
+        if (GetModuleFileNameA(NULL, otvdm_dir, sizeof(otvdm_dir)) > 0)
+        {
+            PathRemoveFileSpecA(otvdm_dir);
+            PathCombineA(combined, otvdm_dir, val);
+            GetFullPathNameA(combined, size, ret, NULL);
+            return (DWORD)strlen(ret);
+        }
+    }
+
+    GetFullPathNameA(val, size, ret, NULL);
+    return (DWORD)strlen(ret);
+}
+
 INT WINAPI krnl386_get_iso_count(void)
 {
     char specs[OTVDM_MAX_ISOS][MAX_PATH];

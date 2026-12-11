@@ -277,7 +277,7 @@ void ShowSavedFilePathDialog(HWND hParent,
 // ============================================================================
 
 struct IniRowWidgets {
-    size_t schemaIdx = 0;
+    const IniOptionDef* opt = nullptr;
     HWND hLabel = nullptr;
     HWND hInfoBtn = nullptr;
     HWND hControl = nullptr;
@@ -288,9 +288,11 @@ struct IniRowWidgets {
 
 struct IniEditorState {
     std::vector<IniSectionOverrides>* overrides = nullptr;
-    std::vector<size_t> visibleSchemaIndices;
+    std::vector<std::string> dynamicWinDirKeys;
+    std::vector<IniOptionDef> dynamicWinDirOpts;
     HWND hParentDlg = nullptr;
     HWND hScrollPane = nullptr;
+    HWND hAddWinDirBtn = nullptr;
     HFONT hFont = nullptr;
     int scrollY = 0;
     int rowHeight = 38;
@@ -456,6 +458,90 @@ static void SyncIsoDriveComboToEntry(HWND hDlg, int entryIdx, const std::wstring
     RebuildIsoDriveCombo(hDlg, entryIdx, drv);
 }
 
+struct AddWinDirProgDlgData {
+    std::wstring title;
+    std::wstring prompt;
+    std::wstring value;
+};
+
+INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* data = reinterpret_cast<AddWinDirProgDlgData*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
+    switch (msg) {
+    case WM_INITDIALOG: {
+        data = reinterpret_cast<AddWinDirProgDlgData*>(lParam);
+        SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(data));
+        SetWindowTextW(hDlg, data->title.c_str());
+
+        RECT rc = {};
+        GetClientRect(hDlg, &rc);
+        int W = rc.right - rc.left;
+        int H = rc.bottom - rc.top;
+        HFONT hFont = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
+
+        HWND hLbl = CreateWindowExW(0, L"STATIC", data->prompt.c_str(),
+                                    WS_CHILD | WS_VISIBLE | SS_LEFT,
+                                    14, 12, W - 28, 18, hDlg, nullptr, GetModuleHandleW(nullptr), nullptr);
+        HWND hEd = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
+                                   WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
+                                   14, 34, W - 28, 22, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(101)),
+                                   GetModuleHandleW(nullptr), nullptr);
+        HWND hOk = CreateWindowExW(0, L"BUTTON", LoadLocString(IDS_BTN_OK, L"OK").c_str(),
+                                   WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
+                                   W - 168, H - 34, 72, 24, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDOK)),
+                                   GetModuleHandleW(nullptr), nullptr);
+        HWND hCancel = CreateWindowExW(0, L"BUTTON", LoadLocString(IDS_BTN_CANCEL, L"Cancel").c_str(),
+                                       WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+                                       W - 86, H - 34, 72, 24, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDCANCEL)),
+                                       GetModuleHandleW(nullptr), nullptr);
+        for (HWND h : {hLbl, hEd, hOk, hCancel}) {
+            SendMessageW(h, WM_SETFONT, reinterpret_cast<WPARAM>(hFont), FALSE);
+        }
+        SetFocus(hEd);
+        return FALSE;
+    }
+    case WM_COMMAND:
+        if (LOWORD(wParam) == IDOK && data) {
+            wchar_t buf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, 101, buf, MAX_PATH);
+            data->value = buf;
+            EndDialog(hDlg, IDOK);
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDCANCEL) {
+            EndDialog(hDlg, IDCANCEL);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+bool PromptAddWinDirProgram(HWND hParent, std::string& outExeKey) {
+    alignas(4) struct {
+        DLGTEMPLATE tmpl;
+        WORD menu;
+        WORD wndClass;
+        WORD titleChar;
+    } dlg = {};
+    dlg.tmpl.style = DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU;
+    dlg.tmpl.cx = 210;
+    dlg.tmpl.cy = 72;
+
+    AddWinDirProgDlgData data;
+    data.title = LoadLocString(IDS_INI_ADD_WINDIR_PROG, L"Add Program Mapping...");
+    data.prompt = LoadLocString(IDS_INI_ADD_PROG_PROMPT, L"Legacy executable name (e.g. CALC.EXE):");
+    if (DialogBoxIndirectParamW(GetModuleHandleW(nullptr), &dlg.tmpl, hParent,
+                                AddWinDirProgDlgProc, reinterpret_cast<LPARAM>(&data)) != IDOK) {
+        return false;
+    }
+    while (!data.value.empty() && iswspace(data.value.front())) data.value.erase(data.value.begin());
+    while (!data.value.empty() && iswspace(data.value.back())) data.value.pop_back();
+    if (data.value.empty()) return false;
+    if (data.value.find(L'.') == std::wstring::npos) data.value += L".EXE";
+    outExeKey = WideToUtf8(data.value);
+    return !outExeKey.empty();
+}
+
 INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     auto* st = reinterpret_cast<IniFieldEditState*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
     switch (msg) {
@@ -483,13 +569,14 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
         bool isIso = (isMulti && _stricmp(opt->key, "ISO") == 0);
         bool useCombo = (!isMulti && (opt->kind == IniValueKind::Bool01 || opt->kind == IniValueKind::Enum));
 
+        const char* secName = GetIniSectionForCategory(opt->category);
         std::vector<std::string> multiVals = isMulti
-            ? GetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt->key)
+            ? GetAllOverrideValues(*st->overrides, secName, opt->key)
             : std::vector<std::string>{};
         bool hasOverride = false;
         std::string curVal = isMulti
             ? (multiVals.empty() ? std::string("") : multiVals[0])
-            : GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt->key, hasOverride);
+            : GetOverrideValue(*st->overrides, secName, opt->key, hasOverride);
         if (isMulti) hasOverride = !multiVals.empty();
         std::string displayVal = hasOverride ? curVal : opt->defaultValue;
 
@@ -656,10 +743,11 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             return TRUE;
         }
         if (id == IDOK) {
+            const char* secName = GetIniSectionForCategory(st->opt->category);
             bool isDef = (IsDlgButtonChecked(hDlg, IDC_CHK_INI_DEFAULT) == BST_CHECKED);
             if (st->opt->allowMultiple) {
                 if (isDef) {
-                    SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, {});
+                    SetAllOverrideValues(*st->overrides, secName, st->opt->key, {});
                 } else {
                     HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
                     LRESULT cnt = SendMessageW(hLb, LB_GETCOUNT, 0, 0);
@@ -669,10 +757,10 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
                         SendMessageW(hLb, LB_GETTEXT, static_cast<WPARAM>(i), reinterpret_cast<LPARAM>(buf));
                         if (buf[0]) vals.push_back(WideToUtf8(buf));
                     }
-                    SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, vals);
+                    SetAllOverrideValues(*st->overrides, secName, st->opt->key, vals);
                 }
             } else if (isDef) {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, nullptr);
+                SetOverrideValue(*st->overrides, secName, st->opt->key, nullptr);
             } else {
                 bool useCombo = (st->opt->kind == IniValueKind::Bool01 || st->opt->kind == IniValueKind::Enum);
                 std::string val;
@@ -686,7 +774,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
                     GetDlgItemTextW(hDlg, IDC_EDIT_INI_VAL, buf, 512);
                     val = WideToUtf8(buf);
                 }
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, &val);
+                SetOverrideValue(*st->overrides, secName, st->opt->key, &val);
             }
             EndDialog(hDlg, IDOK);
             return TRUE;
@@ -701,6 +789,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
     return FALSE;
 }
 
+constexpr int kIdIniAddWinDirProg = 19999;
 constexpr int kIdIniInfoBase = 20000;
 constexpr int kIdIniCtrlBase = 21000;
 constexpr int kIdIniEditBase = 22000;
@@ -708,14 +797,15 @@ constexpr int kIdIniHintBase = 23000;
 
 std::wstring FormatComplexDisplayValue(IniEditorState* st, const IniOptionDef& opt, bool& outHasOverride) {
     outHasOverride = false;
+    const char* secName = GetIniSectionForCategory(opt.category);
     if (opt.allowMultiple) {
-        auto multi = GetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key);
+        auto multi = GetAllOverrideValues(*st->overrides, secName, opt.key);
         outHasOverride = !multi.empty();
         if (multi.size() == 1) return Utf8ToWide(multi[0]);
         if (multi.size() > 1) return std::to_wstring(multi.size()) + L" items (" + Utf8ToWide(multi[0]) + L", ...)";
         return L"Default (none)";
     }
-    std::string val = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, outHasOverride);
+    std::string val = GetOverrideValue(*st->overrides, secName, opt.key, outHasOverride);
     if (outHasOverride) return Utf8ToWide(val);
     std::wstring def = (!opt.defaultValue || !opt.defaultValue[0]) ? L"(empty)" : Utf8ToWide(opt.defaultValue);
     return L"Default (" + def + L")";
@@ -742,9 +832,9 @@ void SetSelectedIniRow(IniEditorState* st, int row) {
 }
 
 void CommitIntRowEdit(IniEditorState* st, size_t rowIdx) {
-    if (!st || rowIdx >= st->rows.size()) return;
+    if (!st || rowIdx >= st->rows.size() || !st->rows[rowIdx].opt) return;
     IniRowWidgets& row = st->rows[rowIdx];
-    const auto& opt = GetOtvdmIniSchema()[row.schemaIdx];
+    const auto& opt = *row.opt;
     if (opt.kind != IniValueKind::Int || !row.hControl) return;
 
     wchar_t buf[64] = {};
@@ -832,7 +922,7 @@ void LayoutIniScrollRows(IniEditorState* st) {
     int ctrlW = W - ctrlX - 10;
     if (ctrlW < 80) ctrlW = 80;
 
-    int nControls = 0;
+    int nControls = st->hAddWinDirBtn ? 1 : 0;
     for (const auto& r : st->rows) {
         if (r.hLabel) ++nControls;
         if (r.hInfoBtn) ++nControls;
@@ -843,10 +933,10 @@ void LayoutIniScrollRows(IniEditorState* st) {
     if (nControls == 0) return;
 
     HDWP hdwp = BeginDeferWindowPos(nControls);
-    const auto& schema = GetOtvdmIniSchema();
     for (size_t i = 0; i < st->rows.size(); ++i) {
         const auto& r = st->rows[i];
-        const auto& opt = schema[r.schemaIdx];
+        if (!r.opt) continue;
+        const auto& opt = *r.opt;
         int y = static_cast<int>(i) * st->rowHeight - st->scrollY;
 
         if (r.hLabel) {
@@ -882,6 +972,11 @@ void LayoutIniScrollRows(IniEditorState* st) {
             }
         }
     }
+    if (st->hAddWinDirBtn) {
+        int y = static_cast<int>(st->rows.size()) * st->rowHeight - st->scrollY;
+        int btnW = (ctrlW > 180) ? 180 : ctrlW;
+        hdwp = DeferWindowPos(hdwp, st->hAddWinDirBtn, nullptr, 10, y + (st->rowHeight - btnSize) / 2, btnW, btnSize, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
     EndDeferWindowPos(hdwp);
 }
 
@@ -890,7 +985,8 @@ void UpdateIniScrollBar(IniEditorState* st) {
     RECT rc = {};
     GetClientRect(st->hScrollPane, &rc);
     int pageH = rc.bottom - rc.top;
-    int totalH = static_cast<int>(st->rows.size()) * st->rowHeight;
+    size_t totalItems = st->rows.size() + (st->hAddWinDirBtn ? 1 : 0);
+    int totalH = static_cast<int>(totalItems) * st->rowHeight;
     int maxScroll = (totalH > pageH) ? (totalH - pageH) : 0;
     if (st->scrollY > maxScroll) st->scrollY = maxScroll;
     if (st->scrollY < 0) st->scrollY = 0;
@@ -910,7 +1006,8 @@ void ScrollIniPaneTo(IniEditorState* st, int newY) {
     RECT rc = {};
     GetClientRect(st->hScrollPane, &rc);
     int pageH = rc.bottom - rc.top;
-    int totalH = static_cast<int>(st->rows.size()) * st->rowHeight;
+    size_t totalItems = st->rows.size() + (st->hAddWinDirBtn ? 1 : 0);
+    int totalH = static_cast<int>(totalItems) * st->rowHeight;
     int maxScroll = (totalH > pageH) ? (totalH - pageH) : 0;
     if (newY < 0) newY = 0;
     if (newY > maxScroll) newY = maxScroll;
@@ -923,8 +1020,8 @@ void ScrollIniPaneTo(IniEditorState* st, int newY) {
 }
 
 void ShowIniOptionInfoPopup(HWND hDlg, IniEditorState* st, int row) {
-    if (row < 0 || static_cast<size_t>(row) >= st->visibleSchemaIndices.size()) return;
-    const auto& opt = GetOtvdmIniSchema()[st->visibleSchemaIndices[static_cast<size_t>(row)]];
+    if (row < 0 || static_cast<size_t>(row) >= st->rows.size() || !st->rows[static_cast<size_t>(row)].opt) return;
+    const auto& opt = *st->rows[static_cast<size_t>(row)].opt;
     std::wstring title = Utf8ToWide(opt.key) + L" - Option Info";
     std::wstring body = Utf8ToWide(opt.description) +
                         L"\r\n\r\nDefault value: " +
@@ -933,22 +1030,19 @@ void ShowIniOptionInfoPopup(HWND hDlg, IniEditorState* st, int row) {
 }
 
 void OpenSelectedIniFieldEditor(HWND hDlg, IniEditorState* st, int row) {
-    if (row < 0 || static_cast<size_t>(row) >= st->visibleSchemaIndices.size()) return;
-    size_t schemaIdx = st->visibleSchemaIndices[static_cast<size_t>(row)];
+    if (row < 0 || static_cast<size_t>(row) >= st->rows.size() || !st->rows[static_cast<size_t>(row)].opt) return;
     IniFieldEditState fst;
-    fst.opt = &GetOtvdmIniSchema()[schemaIdx];
+    fst.opt = st->rows[static_cast<size_t>(row)].opt;
     fst.overrides = st->overrides;
     if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_INI_FIELD_EDIT),
                         hDlg, IniFieldEditProc, reinterpret_cast<LPARAM>(&fst)) == IDOK) {
-        if (static_cast<size_t>(row) < st->rows.size()) {
-            IniRowWidgets& rw = st->rows[static_cast<size_t>(row)];
-            std::wstring text = FormatComplexDisplayValue(st, *fst.opt, rw.hasOverride);
-            if (rw.hControl) {
-                SetWindowTextW(rw.hControl, text.c_str());
-                InvalidateRect(rw.hControl, nullptr, TRUE);
-            }
-            UpdateResetCurrentButton(st);
+        IniRowWidgets& rw = st->rows[static_cast<size_t>(row)];
+        std::wstring text = FormatComplexDisplayValue(st, *fst.opt, rw.hasOverride);
+        if (rw.hControl) {
+            SetWindowTextW(rw.hControl, text.c_str());
+            InvalidateRect(rw.hControl, nullptr, TRUE);
         }
+        UpdateResetCurrentButton(st);
     }
 }
 
@@ -961,8 +1055,13 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
         if (r.hRangeHint) DestroyWindow(r.hRangeHint);
         if (r.hEditBtn) DestroyWindow(r.hEditBtn);
     }
+    if (st->hAddWinDirBtn) {
+        DestroyWindow(st->hAddWinDirBtn);
+        st->hAddWinDirBtn = nullptr;
+    }
     st->rows.clear();
-    st->visibleSchemaIndices.clear();
+    st->dynamicWinDirKeys.clear();
+    st->dynamicWinDirOpts.clear();
     st->scrollY = 0;
     st->selectedRow = -1;
 
@@ -970,15 +1069,50 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
     const auto& schema = GetOtvdmIniSchema();
     HINSTANCE hInst = GetModuleHandleW(nullptr);
 
+    std::vector<const IniOptionDef*> visibleOpts;
     for (size_t i = 0; i < schema.size(); ++i) {
         const auto& opt = schema[i];
         if (catSel > 0 && static_cast<int>(opt.category) != (catSel - 1)) continue;
+        visibleOpts.push_back(&opt);
+    }
 
-        int row = static_cast<int>(st->visibleSchemaIndices.size());
-        st->visibleSchemaIndices.push_back(i);
+    if ((catSel == 0 || catSel == 1 + static_cast<int>(IniCategory::WinDirPrograms)) && st->overrides) {
+        for (const auto& sec : *st->overrides) {
+            if (_stricmp(sec.section.c_str(), otvdm_const::kIniSectionWinDirPrograms) != 0) continue;
+            for (const auto& kv : sec.entries) {
+                bool inSchema = false;
+                for (const auto& opt : schema) {
+                    if (opt.category == IniCategory::WinDirPrograms && _stricmp(opt.key, kv.first.c_str()) == 0) {
+                        inSchema = true;
+                        break;
+                    }
+                }
+                if (!inSchema) {
+                    st->dynamicWinDirKeys.push_back(kv.first);
+                }
+            }
+        }
+        st->dynamicWinDirOpts.reserve(st->dynamicWinDirKeys.size());
+        for (const auto& keyStr : st->dynamicWinDirKeys) {
+            IniOptionDef dyn{};
+            dyn.key = keyStr.c_str();
+            dyn.category = IniCategory::WinDirPrograms;
+            dyn.kind = IniValueKind::String;
+            dyn.pathHint = IniPathHint::File;
+            dyn.defaultValue = "";
+            dyn.description = "Custom [WinDirPrograms] executable mapping.";
+            st->dynamicWinDirOpts.push_back(dyn);
+            visibleOpts.push_back(&st->dynamicWinDirOpts.back());
+        }
+    }
+
+    for (size_t rowIdx = 0; rowIdx < visibleOpts.size(); ++rowIdx) {
+        const auto& opt = *visibleOpts[rowIdx];
+        int row = static_cast<int>(rowIdx);
+        const char* secName = GetIniSectionForCategory(opt.category);
 
         IniRowWidgets rw;
-        rw.schemaIdx = i;
+        rw.opt = &opt;
 
         std::wstring wKey = Utf8ToWide(opt.key);
         rw.hLabel = CreateWindowExW(0, L"STATIC", wKey.c_str(),
@@ -1004,7 +1138,7 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
             SendMessageW(rw.hControl, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(defLabel.c_str()));
 
             bool hasOverride = false;
-            std::string curVal = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, hasOverride);
+            std::string curVal = GetOverrideValue(*st->overrides, secName, opt.key, hasOverride);
             int selIdx = 0;
             for (size_t c = 0; c < opt.enumChoices.size(); ++c) {
                 const char* label = (c < opt.enumLabels.size() && opt.enumLabels[c] && opt.enumLabels[c][0])
@@ -1019,7 +1153,7 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
             rw.hasOverride = hasOverride;
         } else if (opt.kind == IniValueKind::Int) {
             bool hasOverride = false;
-            std::string curVal = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, hasOverride);
+            std::string curVal = GetOverrideValue(*st->overrides, secName, opt.key, hasOverride);
             rw.hasOverride = hasOverride;
 
             rw.hControl = CreateWindowExW(0, L"EDIT", hasOverride ? Utf8ToWide(curVal).c_str() : L"",
@@ -1062,6 +1196,16 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
         }
 
         st->rows.push_back(rw);
+    }
+
+    if (catSel == 1 + static_cast<int>(IniCategory::WinDirPrograms)) {
+        st->hAddWinDirBtn = CreateWindowExW(0, L"BUTTON",
+                                            LoadLocString(IDS_INI_ADD_WINDIR_PROG, L"Add Program Mapping...").c_str(),
+                                            WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP,
+                                            0, 0, 160, 24, st->hScrollPane,
+                                            reinterpret_cast<HMENU>(static_cast<INT_PTR>(kIdIniAddWinDirProg)),
+                                            hInst, nullptr);
+        if (st->hFont) SendMessageW(st->hAddWinDirBtn, WM_SETFONT, reinterpret_cast<WPARAM>(st->hFont), FALSE);
     }
 
     UpdateIniScrollBar(st);
@@ -1196,6 +1340,26 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         if (!st) break;
         int id = LOWORD(wParam);
         WORD code = HIWORD(wParam);
+        if (id == kIdIniAddWinDirProg && code == BN_CLICKED) {
+            std::string exeKey;
+            if (PromptAddWinDirProgram(st->hParentDlg, exeKey)) {
+                IniOptionDef newOpt{};
+                newOpt.key = exeKey.c_str();
+                newOpt.category = IniCategory::WinDirPrograms;
+                newOpt.kind = IniValueKind::String;
+                newOpt.pathHint = IniPathHint::File;
+                newOpt.defaultValue = "";
+                newOpt.description = "Custom [WinDirPrograms] executable mapping.";
+                IniFieldEditState fst;
+                fst.opt = &newOpt;
+                fst.overrides = st->overrides;
+                if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_INI_FIELD_EDIT),
+                                    st->hParentDlg, IniFieldEditProc, reinterpret_cast<LPARAM>(&fst)) == IDOK) {
+                    PopulateIniList(st->hParentDlg, st);
+                }
+            }
+            return 0;
+        }
         if (id >= kIdIniInfoBase && id < kIdIniCtrlBase) {
             int row = id - kIdIniInfoBase;
             if (code == BN_SETFOCUS || code == BN_CLICKED) SetSelectedIniRow(st, row);
@@ -1214,8 +1378,9 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         }
         if (id >= kIdIniCtrlBase && id < kIdIniEditBase) {
             int row = id - kIdIniCtrlBase;
-            if (row < 0 || static_cast<size_t>(row) >= st->rows.size()) break;
-            const auto& opt = GetOtvdmIniSchema()[st->rows[static_cast<size_t>(row)].schemaIdx];
+            if (row < 0 || static_cast<size_t>(row) >= st->rows.size() || !st->rows[static_cast<size_t>(row)].opt) break;
+            const auto& opt = *st->rows[static_cast<size_t>(row)].opt;
+            const char* secName = GetIniSectionForCategory(opt.category);
             if (code == CBN_SETFOCUS || code == EN_SETFOCUS) {
                 SetSelectedIniRow(st, row);
                 return 0;
@@ -1225,11 +1390,11 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 HWND hCb = st->rows[static_cast<size_t>(row)].hControl;
                 LRESULT sel = SendMessageW(hCb, CB_GETCURSEL, 0, 0);
                 if (sel == 0) {
-                    SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                    SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
                     st->rows[static_cast<size_t>(row)].hasOverride = false;
                 } else if (sel > 0 && static_cast<size_t>(sel - 1) < opt.enumChoices.size()) {
                     std::string val = opt.enumChoices[static_cast<size_t>(sel - 1)];
-                    SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, &val);
+                    SetOverrideValue(*st->overrides, secName, opt.key, &val);
                     st->rows[static_cast<size_t>(row)].hasOverride = true;
                 }
                 UpdateResetCurrentButton(st);
@@ -1257,6 +1422,7 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
     case WM_DESTROY:
         if (st) {
             st->rows.clear();
+            st->hAddWinDirBtn = nullptr;
             st->hScrollPane = nullptr;
         }
         break;
@@ -1318,9 +1484,11 @@ void InitIniEditorControls(HWND hDlg, IniEditorState* st) {
 
     HWND hCat = GetDlgItem(hDlg, IDC_COMBO_INI_CAT);
     SendMessageW(hCat, CB_RESETCONTENT, 0, 0);
+    std::wstring winDirCatLabel = LoadLocString(IDS_INI_CAT_WINDIR_PROGS, L"WinDir Programs");
     const wchar_t* cats[] = {
         L"All Categories", L"Display & Windowing", L"VM & CPU",
-        L"Directories & Redirection", L"Fonts & Compatibility", L"Debug & ISO"
+        L"Directories & Redirection", L"Fonts & Compatibility", L"Debug & ISO",
+        winDirCatLabel.c_str()
     };
     for (const wchar_t* c : cats) SendMessageW(hCat, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(c));
     SendMessageW(hCat, CB_SETCURSEL, 0, 0);
@@ -1367,13 +1535,14 @@ bool HandleIniEditorCommand(HWND hDlg, IniEditorState* st, WPARAM wParam) {
         return true;
     }
     if (id == IDC_BTN_INI_RESET_CUR) {
-        if (st->selectedRow >= 0 && static_cast<size_t>(st->selectedRow) < st->rows.size()) {
+        if (st->selectedRow >= 0 && static_cast<size_t>(st->selectedRow) < st->rows.size() && st->rows[static_cast<size_t>(st->selectedRow)].opt) {
             IniRowWidgets& rw = st->rows[static_cast<size_t>(st->selectedRow)];
-            const auto& opt = GetOtvdmIniSchema()[rw.schemaIdx];
+            const auto& opt = *rw.opt;
+            const char* secName = GetIniSectionForCategory(opt.category);
             if (opt.allowMultiple) {
-                SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, {});
+                SetAllOverrideValues(*st->overrides, secName, opt.key, {});
             } else {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
             }
             rw.hasOverride = false;
             if (opt.kind == IniValueKind::Bool01 || opt.kind == IniValueKind::Enum) {
@@ -1390,13 +1559,14 @@ bool HandleIniEditorCommand(HWND hDlg, IniEditorState* st, WPARAM wParam) {
         return true;
     }
     if (id == IDC_BTN_INI_RESET_ALL) {
-        const auto& schema = GetOtvdmIniSchema();
-        for (size_t idx : st->visibleSchemaIndices) {
-            const auto& opt = schema[idx];
+        for (const auto& r : st->rows) {
+            if (!r.opt) continue;
+            const auto& opt = *r.opt;
+            const char* secName = GetIniSectionForCategory(opt.category);
             if (opt.allowMultiple) {
-                SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, {});
+                SetAllOverrideValues(*st->overrides, secName, opt.key, {});
             } else {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
             }
         }
         PopulateIniList(hDlg, st);
@@ -1737,6 +1907,18 @@ bool PromptNonStandardIso(HWND hDlg,
 void UpdateAppEditEnableStates(HWND hDlg) {
     bool isIso = (IsDlgButtonChecked(hDlg, IDC_RAD_SRC_ISO) == BST_CHECKED);
     bool isCopy = (IsDlgButtonChecked(hDlg, IDC_RAD_ISO_COPY) == BST_CHECKED);
+    bool is32Bit = (IsDlgButtonChecked(hDlg, IDC_CHK_32BIT_APP) == BST_CHECKED);
+
+    wchar_t targetBuf[MAX_PATH] = {};
+    GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
+    bool hasTargetDir = false;
+    for (const wchar_t* p = targetBuf; *p; ++p) {
+        if (!iswspace(*p)) {
+            hasTargetDir = true;
+            break;
+        }
+    }
+    bool canEditAppIni = (!is32Bit && hasTargetDir);
 
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ISO_MOUNT), isIso);
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ISO_COPY), isIso);
@@ -1744,6 +1926,8 @@ void UpdateAppEditEnableStates(HWND hDlg) {
     EnableWindow(GetDlgItem(hDlg, IDC_CHK_ISO_TEMP), isIso && isCopy);
     EnableWindow(GetDlgItem(hDlg, IDC_EDIT_ISO_COPY_DIR), isIso && isCopy);
     EnableWindow(GetDlgItem(hDlg, IDC_BTN_BROWSE_ISOCOPY), isIso && isCopy);
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_APP_INI), canEditAppIni);
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_CLEAR_APP_INI), canEditAppIni);
 }
 
 void UpdateStepsLabel(HWND hDlg, const AppInstallPlan& app) {
@@ -1818,7 +2002,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             {IDC_BTN_BROWSE_TARGET, IDS_BTN_BROWSE,        L"Browse..."},
             {IDC_CHK_32BIT_APP,   IDS_DLG_APP_32BIT,       L"32-bit application with 16-bit installer"},
             {IDC_BTN_APP_INI,     IDS_DLG_APP_EDIT_INI,    L"Edit App otvdm.ini..."},
-            {IDC_BTN_CLEAR_APP_INI, IDS_DLG_APP_CLEAR_INI, L"Clear App INI"},
+            {IDC_BTN_CLEAR_APP_INI, IDS_DLG_APP_CLEAR_INI, L"Clear App otvdm.ini"},
             {IDC_BTN_APP_RECORD,  IDS_DLG_APP_RECORD,      L"Launch && Record..."},
             {IDC_BTN_CLEAR_STEPS, IDS_DLG_APP_CLEAR_STEPS, L"Clear Steps"},
             {IDC_STATIC_STEPS_INFO, IDS_DLG_APP_STEPS_INIT, L"Recorded steps: 0"},
@@ -1902,9 +2086,16 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (!f.empty()) SetDlgItemTextW(hDlg, IDC_EDIT_ISO_COPY_DIR, f.c_str());
             return TRUE;
         }
+        if (id == IDC_EDIT_APP_TARGET && HIWORD(wParam) == EN_CHANGE) {
+            UpdateAppEditEnableStates(hDlg);
+            return TRUE;
+        }
         if (id == IDC_BTN_BROWSE_TARGET) {
             std::wstring f = BrowseFolderDialog(hDlg, LoadLocString(IDS_BROWSE_APP_TARGET_DIR, L"Select application installation folder:").c_str());
-            if (!f.empty()) SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, f.c_str());
+            if (!f.empty()) {
+                SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, f.c_str());
+                UpdateAppEditEnableStates(hDlg);
+            }
             return TRUE;
         }
         if (id == IDC_CHK_32BIT_APP) {
@@ -1912,6 +2103,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (st->app.is32BitWith16BitInstaller) {
                 EnsureWinDirEnvFor32BitApp(st->app.perAppIniOverrides);
             }
+            UpdateAppEditEnableStates(hDlg);
             UpdateStepsLabel(hDlg, st->app);
             return TRUE;
         }
@@ -2092,10 +2284,25 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             DirectorySnapshot beforeSnap = CaptureDirectorySnapshot(watchRoots);
 
             ScopedAppIniLaunch scopedIni;
-            if (!scopedIni.Activate(otvdmDir, st->app.perAppIniOverrides, err)) {
-                UpdateStepsLabel(hDlg, st->app);
-                MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
-                return TRUE;
+            bool wroteRecIniBefore = false;
+            if (!st->app.perAppIniOverrides.empty()) {
+                std::wstring recTargetDir = Utf8ToWide(st->app.targetDir);
+                if (!st->app.is32BitWith16BitInstaller && !recTargetDir.empty()) {
+                    std::wstring writtenIni;
+                    if (!WritePerAppOtvdmIni(otvdmDir, recTargetDir, st->app.perAppIniOverrides, writtenIni, err)) {
+                        UpdateStepsLabel(hDlg, st->app);
+                        MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
+                        return TRUE;
+                    }
+                    if (!writtenIni.empty()) {
+                        scopedIni.ActivateExisting(writtenIni);
+                        wroteRecIniBefore = true;
+                    }
+                } else if (!scopedIni.Activate(otvdmDir, st->app.perAppIniOverrides, err)) {
+                    UpdateStepsLabel(hDlg, st->app);
+                    MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
+                    return TRUE;
+                }
             }
 
             std::wstring launchArgs;
@@ -2138,8 +2345,9 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (!newDirs.empty() && st->app.targetDir.empty()) {
                 st->app.targetDir = WideToUtf8(newDirs.front());
                 SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, newDirs.front().c_str());
+                UpdateAppEditEnableStates(hDlg);
             }
-            if (!st->app.perAppIniOverrides.empty()) {
+            if (!st->app.perAppIniOverrides.empty() && !st->app.is32BitWith16BitInstaller && !wroteRecIniBefore) {
                 wchar_t targetBuf[MAX_PATH] = {};
                 GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
                 std::wstring targetDir = targetBuf[0] ? std::wstring(targetBuf) : Utf8ToWide(st->app.targetDir);
@@ -2886,6 +3094,7 @@ LRESULT CALLBACK ExecStepsPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
     case WM_DESTROY:
         if (st) {
             st->rows.clear();
+            st->hAddWinDirBtn = nullptr;
             st->hScrollPane = nullptr;
         }
         break;
@@ -3114,7 +3323,19 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             ctx->plan.otvdm.action = s_execSt.stepInstallOtvdm
                                          ? (ctx->existing.isInstalled ? otvdm_const::kActionUpgrade : otvdm_const::kActionInstall)
                                          : otvdm_const::kActionSkip;
-            std::wstring path = SaveFileDialog(hDlg, otvdm_const::kDefaultPlanName,
+            std::wstring defaultName = otvdm_const::kDefaultPlanName;
+            if (!ctx->loadedPlanPath.empty()) {
+                std::wstring fn = fs::path(ctx->loadedPlanPath).filename().wstring();
+                if (!fn.empty()) defaultName = fn;
+            } else if (!ctx->plan.applications.empty() && !ctx->plan.applications[0].name.empty()) {
+                std::wstring san = Utf8ToWide(ctx->plan.applications[0].name);
+                san.erase(std::remove_if(san.begin(), san.end(), [](wchar_t ch) {
+                              return ch < 0x20 || wcschr(L"<>:\"/\\|?*", ch) != nullptr;
+                          }),
+                          san.end());
+                if (!san.empty()) defaultName = san + otvdm_const::kExtOtvdm;
+            }
+            std::wstring path = SaveFileDialog(hDlg, defaultName.c_str(),
                                                otvdm_const::kPlanFilter,
                                                otvdm_const::kPlanDefExt, L"Save Playback File");
             if (!path.empty()) {

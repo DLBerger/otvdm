@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Uredi otvdm.ini aplikacije..."
 
-    IDS_DLG_APP_CLEAR_INI       "Počisti INI"
+    IDS_DLG_APP_CLEAR_INI       "Počisti otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Zaženi && Posnemi..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Vsi izbrani koraki so dokončani.
 
 Za nalaganje 16-bitne prekrivne ikone znova zaženite Raziskovalca Windows (ali se odjavite in znova prijavite)."
+    IDS_INI_CAT_WINDIR_PROGS      "Programi WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Dodaj preslikavo programa..."
+    IDS_INI_ADD_PROG_PROMPT       "Ime starejše izvedljive datoteke (npr. CALC.EXE):"
 END
 

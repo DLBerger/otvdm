@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Redaguoti programos otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Išvalyti INI"
+    IDS_DLG_APP_CLEAR_INI       "Išvalyti otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Paleisti && Įrašyti..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Visi pasirinkti veiksmai atlikti.
 
 Norėdami įkelti 16 bitų piktogramos perdangą, paleiskite „Windows Explorer“ iš naujo (arba atsijunkite ir vėl prisijunkite)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir programos"
+    IDS_INI_ADD_WINDIR_PROG       "Pridėti susiejimą..."
+    IDS_INI_ADD_PROG_PROMPT       "Seno vykdomojo failo pavadinimas (pvz., CALC.EXE):"
 END
 

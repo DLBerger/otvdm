@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "แก้ไข otvdm.ini ของแอป..."
 
-    IDS_DLG_APP_CLEAR_INI       "ล้าง INI"
+    IDS_DLG_APP_CLEAR_INI       "ล้าง otvdm.ini"
 
     IDS_DLG_APP_RECORD          "เปิด && บันทึก..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "ดำเนินการขั้นตอนที่เลือกทั้งหมดเสร็จสิ้นแล้ว
 
 รีสตาร์ท Windows Explorer (หรือลงชื่อออกแล้วเข้าสู่ระบบใหม่) เพื่อโหลดป้ายไอคอน 16 บิต"
+    IDS_INI_CAT_WINDIR_PROGS      "โปรแกรม WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "เพิ่มการจับคู่โปรแกรม..."
+    IDS_INI_ADD_PROG_PROMPT       "ชื่อไฟล์ปฏิบัติการเดิม (เช่น CALC.EXE):"
 END
 

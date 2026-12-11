@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bearbeiten..."
 
-    IDS_DLG_APP_CLEAR_INI       "App-INI löschen"
+    IDS_DLG_APP_CLEAR_INI       "App-otvdm.ini löschen"
 
     IDS_DLG_APP_RECORD          "Starten && Aufzeichnen..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle ausgewählten Schritte wurden abgeschlossen.
 
 Starten Sie den Windows-Explorer neu (oder melden Sie sich ab und wieder an), um das 16-Bit-Symbol-Overlay zu laden."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-Programme"
+    IDS_INI_ADD_WINDIR_PROG       "Programmzuordnung hinzufügen..."
+    IDS_INI_ADD_PROG_PROMPT       "Name der alten Programmdatei (z. B. CALC.EXE):"
 END
 

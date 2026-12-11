@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Editare otvdm.ini aplicație..."
 
-    IDS_DLG_APP_CLEAR_INI       "Ștergere INI"
+    IDS_DLG_APP_CLEAR_INI       "Ștergere otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Lansare && Înregistrare..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Toți pașii selectați au fost finalizați.
 
 Reporniți Windows Explorer (sau deconectați-vă și conectați-vă din nou) pentru a încărca suprapunerea de pictogramă pe 16 biți."
+    IDS_INI_CAT_WINDIR_PROGS      "Programe WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Adăugare mapare program..."
+    IDS_INI_ADD_PROG_PROMPT       "Nume executabil vechi (de ex. CALC.EXE):"
 END
 

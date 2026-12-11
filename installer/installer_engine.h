@@ -61,6 +61,7 @@ public:
     bool Activate(const std::wstring& otvdmDir,
                   const std::vector<IniSectionOverrides>& overrides,
                   std::wstring& errorOut);
+    bool ActivateExisting(const std::wstring& existingIniPath);
 
     bool active() const { return !tempIniPath_.empty(); }
     const std::wstring& iniPath() const { return tempIniPath_; }
@@ -70,6 +71,7 @@ private:
     std::wstring tempIniPath_;
     std::wstring prevEnvIni_;
     bool hadPrevEnv_ = false;
+    bool deleteOnExit_ = true;
 };
 
 // Installs or upgrades OTVDM, applying optional mainIniOverrides.

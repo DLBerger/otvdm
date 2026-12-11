@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Edytuj otvdm.ini aplikacji..."
 
-    IDS_DLG_APP_CLEAR_INI       "Wyczyść INI"
+    IDS_DLG_APP_CLEAR_INI       "Wyczyść otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Uruchom && Nagraj..."
 
@@ -252,5 +252,8 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Wszystkie wybrane kroki zostały ukończone.
 
 Uruchom ponownie Eksplorator Windows (lub wyloguj się i zaloguj ponownie), aby załadować 16-bitową nakładkę ikony."
+    IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Dodaj mapowanie..."
+    IDS_INI_ADD_PROG_PROMPT       "Nazwa starszego pliku wykonywalnego (np. CALC.EXE):"
 END
 

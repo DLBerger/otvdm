@@ -10,7 +10,8 @@ enum class IniCategory {
     VmCpu,
     Directories,
     FontsCompat,
-    DebugIso
+    DebugIso,
+    WinDirPrograms
 };
 
 enum class IniValueKind {
@@ -40,8 +41,11 @@ struct IniOptionDef {
     int maxInt = 0;
 };
 
-// Returns the full schema of known [otvdm] options matching otvdm.ini.
+// Returns the full schema of known [otvdm] and [WinDirPrograms] options matching otvdm.ini.
 const std::vector<IniOptionDef>& GetOtvdmIniSchema();
+
+// Returns the INI section name for a given option category.
+const char* GetIniSectionForCategory(IniCategory cat);
 
 // Parses active (uncommented) [Section] Key=Value entries from INI content.
 std::vector<IniSectionOverrides> ExtractIniOverridesFromContent(const std::string& iniContent);
