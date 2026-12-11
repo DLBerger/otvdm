@@ -23,6 +23,7 @@
 #define IDD_INI_FIELD_EDIT      313
 #define IDD_ISO_NONSTANDARD     314
 #define IDD_ISO_PROGRESS        315
+#define IDD_ADD_WINDIR_PROG     316
 
 // Welcome Page Controls
 #define IDC_STATIC_STATUS       1001
@@ -141,6 +142,8 @@
 #define IDC_CHK_UNINST_APP_FILES   1163
 #define IDC_BTN_UNINST_APP_NOW     1164
 #define IDC_STATIC_UNINST_APP_INFO 1165
+#define IDC_STATIC_ADD_PROG_PROMPT 1170
+#define IDC_EDIT_ADD_PROG_NAME     1171
 
 // Static Label / Groupbox IDs for Localization
 #define IDC_LBL_WELCOME_STATUS_GRP 1200

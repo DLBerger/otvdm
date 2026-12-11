@@ -457,8 +457,6 @@ static void SyncIsoDriveComboToEntry(HWND hDlg, int entryIdx, const std::wstring
 }
 
 struct AddWinDirProgDlgData {
-    std::wstring title;
-    std::wstring prompt;
     std::wstring value;
 };
 
@@ -468,39 +466,19 @@ INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     case WM_INITDIALOG: {
         data = reinterpret_cast<AddWinDirProgDlgData*>(lParam);
         SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(data));
-        SetWindowTextW(hDlg, data->title.c_str());
-
-        RECT rc = {};
-        GetClientRect(hDlg, &rc);
-        int W = rc.right - rc.left;
-        int H = rc.bottom - rc.top;
-        HFONT hFont = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
-
-        HWND hLbl = CreateWindowExW(0, L"STATIC", data->prompt.c_str(),
-                                    WS_CHILD | WS_VISIBLE | SS_LEFT,
-                                    14, 12, W - 28, 18, hDlg, nullptr, GetModuleHandleW(nullptr), nullptr);
-        HWND hEd = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
-                                   WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
-                                   14, 34, W - 28, 22, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(101)),
-                                   GetModuleHandleW(nullptr), nullptr);
-        HWND hOk = CreateWindowExW(0, L"BUTTON", LoadLocString(IDS_BTN_OK, L"OK").c_str(),
-                                   WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
-                                   W - 168, H - 34, 72, 24, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDOK)),
-                                   GetModuleHandleW(nullptr), nullptr);
-        HWND hCancel = CreateWindowExW(0, L"BUTTON", LoadLocString(IDS_BTN_CANCEL, L"Cancel").c_str(),
-                                       WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-                                       W - 86, H - 34, 72, 24, hDlg, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDCANCEL)),
-                                       GetModuleHandleW(nullptr), nullptr);
-        for (HWND h : {hLbl, hEd, hOk, hCancel}) {
-            SendMessageW(h, WM_SETFONT, reinterpret_cast<WPARAM>(hFont), FALSE);
-        }
-        SetFocus(hEd);
+        static const CtrlLocEntry kAddProgLoc[] = {
+            {IDC_STATIC_ADD_PROG_PROMPT, IDS_INI_ADD_PROG_PROMPT, L"Legacy executable name (e.g. CALC.EXE):"},
+            {IDOK,                       IDS_BTN_OK,              L"OK"},
+            {IDCANCEL,                   IDS_BTN_CANCEL,          L"Cancel"},
+        };
+        LocalizeDialog(hDlg, IDS_INI_ADD_WINDIR_PROG, L"Add Program Mapping...", kAddProgLoc);
+        SetFocus(GetDlgItem(hDlg, IDC_EDIT_ADD_PROG_NAME));
         return FALSE;
     }
     case WM_COMMAND:
         if (LOWORD(wParam) == IDOK && data) {
             wchar_t buf[MAX_PATH] = {};
-            GetDlgItemTextW(hDlg, 101, buf, MAX_PATH);
+            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, buf, MAX_PATH);
             data->value = buf;
             EndDialog(hDlg, IDOK);
             return TRUE;
@@ -515,21 +493,9 @@ INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
 }
 
 bool PromptAddWinDirProgram(HWND hParent, std::string& outExeKey) {
-    alignas(4) struct {
-        DLGTEMPLATE tmpl;
-        WORD menu;
-        WORD wndClass;
-        WORD titleChar;
-    } dlg = {};
-    dlg.tmpl.style = DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU;
-    dlg.tmpl.cx = 210;
-    dlg.tmpl.cy = 72;
-
     AddWinDirProgDlgData data;
-    data.title = LoadLocString(IDS_INI_ADD_WINDIR_PROG, L"Add Program Mapping...");
-    data.prompt = LoadLocString(IDS_INI_ADD_PROG_PROMPT, L"Legacy executable name (e.g. CALC.EXE):");
-    if (DialogBoxIndirectParamW(GetModuleHandleW(nullptr), &dlg.tmpl, hParent,
-                                AddWinDirProgDlgProc, reinterpret_cast<LPARAM>(&data)) != IDOK) {
+    if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_ADD_WINDIR_PROG),
+                        hParent, AddWinDirProgDlgProc, reinterpret_cast<LPARAM>(&data)) != IDOK) {
         return false;
     }
     while (!data.value.empty() && iswspace(data.value.front())) data.value.erase(data.value.begin());
