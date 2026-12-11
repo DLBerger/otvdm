@@ -70,7 +70,7 @@ std::wstring BrowseFolderDialog(HWND owner, const wchar_t* title) {
     return result;
 }
 
-std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* title) {
+std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* title, const wchar_t* initialDir = nullptr) {
     wchar_t buf[MAX_PATH] = {};
     OPENFILENAMEW ofn = {};
     ofn.lStructSize = sizeof(ofn);
@@ -79,6 +79,7 @@ std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* ti
     ofn.lpstrFile = buf;
     ofn.nMaxFile = MAX_PATH;
     ofn.lpstrTitle = title;
+    ofn.lpstrInitialDir = (initialDir && initialDir[0]) ? initialDir : nullptr;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
     if (GetOpenFileNameW(&ofn)) return buf;
     return L"";
@@ -502,6 +503,7 @@ bool PromptAddWinDirProgram(HWND hParent, std::string& outExeKey) {
     while (!data.value.empty() && iswspace(data.value.back())) data.value.pop_back();
     if (data.value.empty()) return false;
     if (data.value.find(L'.') == std::wstring::npos) data.value += L".EXE";
+    for (wchar_t& c : data.value) c = static_cast<wchar_t>(towupper(c));
     outExeKey = WideToUtf8(data.value);
     return !outExeKey.empty();
 }
@@ -670,8 +672,22 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             if (isWinDirProg) {
                 std::string exeKey;
                 if (PromptAddWinDirProgram(hDlg, exeKey)) {
-                    std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kExeFilter, L"Select Target Executable");
+                    wchar_t sysRoot[MAX_PATH] = {};
+                    UINT srLen = GetSystemWindowsDirectoryW(sysRoot, MAX_PATH);
+                    if (srLen == 0 || srLen >= MAX_PATH) {
+                        srLen = GetWindowsDirectoryW(sysRoot, MAX_PATH);
+                    }
+                    while (srLen > 0 && (sysRoot[srLen - 1] == L'\\' || sysRoot[srLen - 1] == L'/')) {
+                        sysRoot[--srLen] = L'\0';
+                    }
+                    std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kExeFilter, L"Select Target Executable",
+                                                         srLen > 0 ? sysRoot : nullptr);
                     if (!chosen.empty()) {
+                        if (srLen > 0 && chosen.size() > srLen &&
+                            _wcsnicmp(chosen.c_str(), sysRoot, srLen) == 0 &&
+                            (chosen[srLen] == L'\\' || chosen[srLen] == L'/')) {
+                            chosen = L"%SystemRoot%" + chosen.substr(srLen);
+                        }
                         addedEntry = Utf8ToWide(exeKey) + L"=" + chosen;
                     }
                 }
