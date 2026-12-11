@@ -1,5 +1,6 @@
 #include "ini_model.h"
 #include "ini_merge.h"
+#include "constants.h"
 
 #include <algorithm>
 #include <cctype>
@@ -197,14 +198,11 @@ const std::vector<IniOptionDef>& GetOtvdmIniSchema() {
          "Default: 1.",
          {"0", "1"}, {"0 - Keep mounted", "1 - Unmount on exit (default)"}},
 
-        {"NOTEPAD.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\notepad.exe",
-         "Target executable when a 16-bit app launches a missing NOTEPAD.EXE from redirected WINDIR."},
-        {"WRITE.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\notepad.exe",
-         "Target executable when a 16-bit app launches a missing WRITE.EXE from redirected WINDIR."},
-        {"PBRUSH.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "%SystemRoot%\\System32\\mspaint.exe",
-         "Target executable when a 16-bit app launches a missing PBRUSH.EXE from redirected WINDIR."},
-        {"WINHELP.EXE", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File, "winhlp32.exe",
-         "Target executable when a 16-bit app launches a missing WINHELP.EXE from redirected WINDIR (relative to OTVDM folder)."},
+        {"WinDirPrograms", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File,
+         "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
+         "Maps missing executables requested from redirected WINDIR (e.g. NOTEPAD.EXE=%SystemRoot%\\notepad.exe). "
+         "Pre-populated with NOTEPAD.EXE, WRITE.EXE, PBRUSH.EXE, and WINHELP.EXE.",
+         {}, {}, true},
     };
     return schema;
 }
