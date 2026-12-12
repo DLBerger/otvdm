@@ -3343,10 +3343,16 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             std::wstring path = OpenFileDialog(hDlg, otvdm_const::kPlanFilter, L"Load .otvdm Playback File");
             if (!path.empty()) {
                 std::string err;
-                if (LoadOtvdmPlanFile(path, ctx->plan, err)) {
+                OtvdmPlan loadedPlan;
+                if (LoadOtvdmPlanFile(path, loadedPlan, err)) {
                     ctx->loadedPlanPath = path;
                     ctx->loadedPlanDir = fs::path(path).parent_path().wstring();
-                    s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+                    if (loadedPlan.otvdm.action == otvdm_const::kActionSkip && s_execSt.stepInstallOtvdm) {
+                        ctx->plan.applications = std::move(loadedPlan.applications);
+                    } else {
+                        ctx->plan = std::move(loadedPlan);
+                        s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+                    }
                     s_execSt.stepTest16 = false;
                     s_execSt.appChecked.assign(ctx->plan.applications.size(), true);
                     PopulateExecSteps(hDlg, &s_execSt);
