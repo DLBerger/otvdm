@@ -1019,6 +1019,109 @@ DWORD WINAPI krnl386_get_windir_program(LPCSTR exe_name, LPSTR ret, DWORD size)
     return (DWORD)strlen(ret);
 }
 
+BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size)
+{
+    const char *GetRedirectWindowsDir(void);
+    if (!name || !name[0] || !resolved || resolved_size == 0)
+        return FALSE;
+
+    const char *win_dir = GetRedirectWindowsDir();
+    BOOL allow_fallback = !strchr(name, '\\') && !strchr(name, '/') && !strchr(name, ':');
+
+    if (!allow_fallback && win_dir && win_dir[0])
+    {
+        size_t wlen = strlen(win_dir);
+        if (!_strnicmp(name, win_dir, wlen) && (name[wlen] == '\\' || name[wlen] == '/'))
+        {
+            allow_fallback = TRUE;
+        }
+        else
+        {
+            char full_name[MAX_PATH] = "";
+            char full_win[MAX_PATH] = "";
+            if (GetFullPathNameA(name, sizeof(full_name), full_name, NULL) > 0 &&
+                GetFullPathNameA(win_dir, sizeof(full_win), full_win, NULL) > 0)
+            {
+                size_t fwlen = strlen(full_win);
+                if (!_strnicmp(full_name, full_win, fwlen) && (full_name[fwlen] == '\\' || full_name[fwlen] == '/'))
+                    allow_fallback = TRUE;
+            }
+        }
+    }
+
+    if (!allow_fallback)
+        return FALSE;
+
+    const char *fname = PathFindFileNameA(name);
+    if (!fname || !fname[0])
+        return FALSE;
+
+    char exe_name[MAX_PATH] = "";
+    snprintf(exe_name, sizeof(exe_name), "%s", fname);
+    if (!strchr(exe_name, '.') && strlen(exe_name) + 4 < sizeof(exe_name))
+        strcat(exe_name, ".exe");
+
+    if (krnl386_get_windir_program(exe_name, resolved, resolved_size) > 0 &&
+        GetFileAttributesA(resolved) != INVALID_FILE_ATTRIBUTES)
+    {
+        return TRUE;
+    }
+
+    char otvdm_dir[MAX_PATH] = "";
+    if (GetModuleFileNameA(NULL, otvdm_dir, sizeof(otvdm_dir)) > 0)
+    {
+        PathRemoveFileSpecA(otvdm_dir);
+        char cand[MAX_PATH] = "";
+        snprintf(cand, sizeof(cand), "%s\\WINDOWS\\%s", otvdm_dir, exe_name);
+        if (GetFileAttributesA(cand) != INVALID_FILE_ATTRIBUTES)
+        {
+            snprintf(resolved, resolved_size, "%s", cand);
+            return TRUE;
+        }
+        snprintf(cand, sizeof(cand), "%s\\%s", otvdm_dir, exe_name);
+        if (GetFileAttributesA(cand) != INVALID_FILE_ATTRIBUTES)
+        {
+            snprintf(resolved, resolved_size, "%s", cand);
+            return TRUE;
+        }
+    }
+
+    char sys_win[MAX_PATH] = "";
+    UINT sys_win_len = GetSystemWindowsDirectoryA(sys_win, sizeof(sys_win));
+    if (sys_win_len == 0 || sys_win_len >= sizeof(sys_win))
+        sys_win_len = GetWindowsDirectoryA(sys_win, sizeof(sys_win));
+
+    if (sys_win_len > 0 && sys_win_len < sizeof(sys_win))
+    {
+        char cand[MAX_PATH] = "";
+        BOOL is_wow64 = FALSE;
+        IsWow64Process(GetCurrentProcess(), &is_wow64);
+        if (is_wow64)
+        {
+            snprintf(cand, sizeof(cand), "%s\\Sysnative\\%s", sys_win, exe_name);
+            if (GetFileAttributesA(cand) != INVALID_FILE_ATTRIBUTES)
+            {
+                snprintf(resolved, resolved_size, "%s", cand);
+                return TRUE;
+            }
+        }
+        snprintf(cand, sizeof(cand), "%s\\%s", sys_win, exe_name);
+        if (GetFileAttributesA(cand) != INVALID_FILE_ATTRIBUTES)
+        {
+            snprintf(resolved, resolved_size, "%s", cand);
+            return TRUE;
+        }
+        snprintf(cand, sizeof(cand), "%s\\System32\\%s", sys_win, exe_name);
+        if (GetFileAttributesA(cand) != INVALID_FILE_ATTRIBUTES)
+        {
+            snprintf(resolved, resolved_size, "%s", cand);
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 INT WINAPI krnl386_get_iso_count(void)
 {
     char specs[OTVDM_MAX_ISOS][MAX_PATH];

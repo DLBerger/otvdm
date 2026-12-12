@@ -726,6 +726,13 @@ HFILE16 WINAPI OpenFile16( LPCSTR name, OFSTRUCT *ofs, UINT16 mode )
           ((mode & OF_REOPEN )==OF_REOPEN)?"OF_REOPEN ":""
         );
     name = RedirectSystemDir(name, redir, MAX_PATH);
+    if (!(mode & (OF_CREATE | OF_WRITE | OF_READWRITE)) && !(mode & OF_REOPEN) &&
+        name && GetFileAttributesA(name) == INVALID_FILE_ATTRIBUTES)
+    {
+        BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+        if (krnl386_resolve_windir_program(name, redir, MAX_PATH))
+            name = redir;
+    }
 
     if ((mode & (OF_CREATE | OF_SHARE_EXCLUSIVE)) == (OF_CREATE | OF_SHARE_EXCLUSIVE))
     {
@@ -1011,11 +1018,17 @@ HFILE16 WINAPI _lopen16( LPCSTR path, INT16 mode )
 {
     HFILE fh;
     CHAR buf[MAX_PATH];
+    CHAR fallback[MAX_PATH];
+    BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+    TRACE("%s %x\n", debugstr_a(path), mode);
     path = RedirectSystemDir(path, buf, MAX_PATH);
     if (path && isalpha((unsigned char)path[0]) && path[1] == ':' && krnl386_isofs_is_drive(path[0]))
         return isofs_open_file(path, NULL, mode);
     path = RedirectDriveRoot(path, buf, MAX_PATH, FALSE);
     fh =_lopen(path, mode);
+    if ((fh == INVALID_HANDLE_VALUE) && ((mode & 3) == OF_READ) &&
+        krnl386_resolve_windir_program(path, fallback, sizeof(fallback)))
+        fh = _lopen(fallback, mode);
     if((fh == INVALID_HANDLE_VALUE) && (GetLastError() == ERROR_ACCESS_DENIED) && is_cdrom_file(path))
         fh = _lopen(path, OF_READ);
     return Win32HandleToDosFileHandle((HANDLE)fh);
