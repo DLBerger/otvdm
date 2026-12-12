@@ -1266,7 +1266,7 @@ int entry_point( int argc, char *argv[] )
         char debug_log_path[MAX_PATH] = "";
         if (krnl386_get_config_dir_path(OTVDM_OPT_WINE_DEBUG_LOG, "", debug_log_path, sizeof(debug_log_path)) > 0)
         {
-            FILE *fp = freopen(debug_log_path, compat_mode_child ? "a" : "w", stderr);
+            FILE *fp = freopen(debug_log_path, "a", stderr);
             if (!fp)
             {
                 snprintf(conf_err, sizeof(conf_err), "Failed to open WINEDEBUG_LOG file '%s'.", debug_log_path);
