@@ -1538,7 +1538,7 @@ static BOOL resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_s
     return FALSE;
 }
 
-HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
+static HINSTANCE16 load_module16_impl( LPCSTR name, LPVOID paramBlock, BOOL do_redirect )
 {
     BOOL lib_only = !paramBlock || (paramBlock == (LPVOID)-1);
     LOADPARAMS16 *params;
@@ -1550,7 +1550,8 @@ HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
     if (name == NULL) return 0;
 
     char buf[MAX_PATH];
-    name = RedirectSystemDir(name, buf, MAX_PATH);
+    if (do_redirect)
+        name = RedirectSystemDir(name, buf, MAX_PATH);
     TRACE("name %s, paramBlock %p\n", name, paramBlock);
 
     /* Load module */
@@ -1635,6 +1636,11 @@ HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
         curdir = (LPCSTR)params->reserved;
     }
     return NE_CreateThread( pModule, cmdShow, cmdline, curdir);
+}
+
+HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
+{
+    return load_module16_impl( name, paramBlock, TRUE );
 }
 
 
@@ -2193,7 +2199,7 @@ HINSTANCE16 WINAPI WinExec16(LPCSTR lpCmdLine, UINT16 nCmdShow)
     {
         char fallback[MAX_PATH] = "";
         if (resolve_windir_program(name, fallback, sizeof(fallback)))
-            ret = LoadModule16(fallback, &params);
+            ret = load_module16_impl(fallback, &params, FALSE);
         else
             ret = ERROR_FILE_NOT_FOUND;
     }
