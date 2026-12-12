@@ -1573,7 +1573,25 @@ static HINSTANCE16 load_module16_impl( LPCSTR name, LPVOID paramBlock, BOOL do_r
         /* Main case: load first instance of NE module */
         params = paramBlock;
         SEGPTR cmdline = IsBadReadPtr(params, 8) ? NULL : params->cmdLine;
-        if ((hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline)) < 32)
+        if (!do_redirect && !lib_only)
+        {
+            DWORD binType = 0;
+            DWORD attrs = GetFileAttributesA(name);
+            if (GetBinaryTypeA(name, &binType) ||
+                (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT)))
+            {
+                hModule = 21; /* Win32/Win64 PE binary - bypass OpenFile16/RedirectSystemDir */
+            }
+            else
+            {
+                hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline);
+            }
+        }
+        else
+        {
+            hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline);
+        }
+        if (hModule < 32)
         {
             if (!lib_only && hModule == ERROR_FILE_NOT_FOUND)
             {
