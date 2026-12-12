@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "Програми в WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Добавяне на съответствие..."
     IDS_INI_ADD_PROG_PROMPT       "Име на стария изпълним файл (напр. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Целеви изпълним файл:"
 END
 

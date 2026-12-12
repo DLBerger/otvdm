@@ -255,5 +255,6 @@ Start Windows Verkenner opnieuw (of meld u af en weer aan) om de 16-bits pictogr
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-programma's"
     IDS_INI_ADD_WINDIR_PROG       "Programmakoppeling toevoegen..."
     IDS_INI_ADD_PROG_PROMPT       "Oude uitvoerbare bestandsnaam (bijv. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Doelprogramma:"
 END
 

@@ -255,5 +255,6 @@ Start Windows Utforsker på nytt (eller logg av og på igjen) for å laste 16-bi
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmer"
     IDS_INI_ADD_WINDIR_PROG       "Legg til programtilordning..."
     IDS_INI_ADD_PROG_PROMPT       "Eldre kjørbar filnavn (f.eks. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Målprogram:"
 END
 

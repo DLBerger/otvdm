@@ -255,5 +255,6 @@ Käynnistä Windowsin Resurssienhallinta uudelleen (tai kirjaudu ulos ja takaisi
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-ohjelmat"
     IDS_INI_ADD_WINDIR_PROG       "Lisää ohjelmamääritys..."
     IDS_INI_ADD_PROG_PROMPT       "Vanha suoritettava tiedosto (esim. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Kohdeohjelma:"
 END
 

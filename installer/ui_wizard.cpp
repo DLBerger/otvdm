@@ -458,8 +458,41 @@ static void SyncIsoDriveComboToEntry(HWND hDlg, int entryIdx, const std::wstring
 }
 
 struct AddWinDirProgDlgData {
-    std::wstring value;
+    std::wstring name;
+    std::wstring target;
 };
+
+std::wstring GetSystemRootNoSlash() {
+    wchar_t sysRoot[MAX_PATH] = {};
+    UINT srLen = GetSystemWindowsDirectoryW(sysRoot, MAX_PATH);
+    if (srLen == 0 || srLen >= MAX_PATH) {
+        srLen = GetWindowsDirectoryW(sysRoot, MAX_PATH);
+    }
+    while (srLen > 0 && (sysRoot[srLen - 1] == L'\\' || sysRoot[srLen - 1] == L'/')) {
+        sysRoot[--srLen] = L'\0';
+    }
+    return sysRoot;
+}
+
+std::wstring NormalizeSystemRootPrefix(const std::wstring& path) {
+    std::wstring sysRoot = GetSystemRootNoSlash();
+    if (!sysRoot.empty() && path.size() > sysRoot.size() &&
+        _wcsnicmp(path.c_str(), sysRoot.c_str(), sysRoot.size()) == 0 &&
+        (path[sysRoot.size()] == L'\\' || path[sysRoot.size()] == L'/')) {
+        return L"%SystemRoot%" + path.substr(sysRoot.size());
+    }
+    return path;
+}
+
+const std::vector<std::string>& GetDefaultWinDirProgramsList() {
+    static const std::vector<std::string> kDefaults = {
+        "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
+        "WRITE.EXE=%SystemRoot%\\notepad.exe",
+        "PBRUSH.EXE=%SystemRoot%\\System32\\mspaint.exe",
+        "WINHELP.EXE=winhlp32.exe",
+    };
+    return kDefaults;
+}
 
 INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     auto* data = reinterpret_cast<AddWinDirProgDlgData*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
@@ -469,6 +502,8 @@ INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
         SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(data));
         static const CtrlLocEntry kAddProgLoc[] = {
             {IDC_STATIC_ADD_PROG_PROMPT, IDS_INI_ADD_PROG_PROMPT, L"Legacy executable name (e.g. CALC.EXE):"},
+            {IDC_STATIC_ADD_PROG_TARGET, IDS_INI_ADD_PROG_TARGET, L"Target executable:"},
+            {IDC_BTN_ADD_PROG_BROWSE,    IDS_BTN_BROWSE,          L"Browse..."},
             {IDOK,                       IDS_BTN_OK,              L"OK"},
             {IDCANCEL,                   IDS_BTN_CANCEL,          L"Cancel"},
         };
@@ -477,10 +512,34 @@ INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
         return FALSE;
     }
     case WM_COMMAND:
+        if (LOWORD(wParam) == IDC_BTN_ADD_PROG_BROWSE) {
+            std::wstring sysRoot = GetSystemRootNoSlash();
+            std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kExeFilter, L"Select Target Executable",
+                                                 sysRoot.empty() ? nullptr : sysRoot.c_str());
+            if (!chosen.empty()) {
+                std::wstring normTarget = NormalizeSystemRootPrefix(chosen);
+                SetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_TARGET, normTarget.c_str());
+                wchar_t curName[MAX_PATH] = {};
+                GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, curName, MAX_PATH);
+                bool hasName = false;
+                for (const wchar_t* p = curName; *p; ++p) {
+                    if (!iswspace(*p)) { hasName = true; break; }
+                }
+                if (!hasName) {
+                    std::wstring fn = fs::path(chosen).filename().wstring();
+                    for (wchar_t& c : fn) c = static_cast<wchar_t>(towupper(c));
+                    SetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, fn.c_str());
+                }
+            }
+            return TRUE;
+        }
         if (LOWORD(wParam) == IDOK && data) {
-            wchar_t buf[MAX_PATH] = {};
-            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, buf, MAX_PATH);
-            data->value = buf;
+            wchar_t nameBuf[MAX_PATH] = {};
+            wchar_t targetBuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, nameBuf, MAX_PATH);
+            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_TARGET, targetBuf, MAX_PATH);
+            data->name = nameBuf;
+            data->target = targetBuf;
             EndDialog(hDlg, IDOK);
             return TRUE;
         }
@@ -493,19 +552,24 @@ INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     return FALSE;
 }
 
-bool PromptAddWinDirProgram(HWND hParent, std::string& outExeKey) {
+bool PromptAddWinDirProgram(HWND hParent, std::wstring& outEntry) {
     AddWinDirProgDlgData data;
     if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_ADD_WINDIR_PROG),
                         hParent, AddWinDirProgDlgProc, reinterpret_cast<LPARAM>(&data)) != IDOK) {
         return false;
     }
-    while (!data.value.empty() && iswspace(data.value.front())) data.value.erase(data.value.begin());
-    while (!data.value.empty() && iswspace(data.value.back())) data.value.pop_back();
-    if (data.value.empty()) return false;
-    if (data.value.find(L'.') == std::wstring::npos) data.value += L".EXE";
-    for (wchar_t& c : data.value) c = static_cast<wchar_t>(towupper(c));
-    outExeKey = WideToUtf8(data.value);
-    return !outExeKey.empty();
+    auto trim = [](std::wstring& s) {
+        while (!s.empty() && iswspace(s.front())) s.erase(s.begin());
+        while (!s.empty() && iswspace(s.back())) s.pop_back();
+    };
+    trim(data.name);
+    trim(data.target);
+    if (data.name.empty() || data.target.empty()) return false;
+    if (data.name.find(L'.') == std::wstring::npos) data.name += L".EXE";
+    for (wchar_t& c : data.name) c = static_cast<wchar_t>(towupper(c));
+    data.target = NormalizeSystemRootPrefix(data.target);
+    outEntry = data.name + L"=" + data.target;
+    return true;
 }
 
 INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -556,12 +620,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             : GetOverrideValue(*st->overrides, secName, opt->key, hasOverride);
         if (isMulti) hasOverride = !multiVals.empty();
         if (isWinDirProg && !hasOverride) {
-            multiVals = {
-                "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
-                "WRITE.EXE=%SystemRoot%\\notepad.exe",
-                "PBRUSH.EXE=%SystemRoot%\\System32\\mspaint.exe",
-                "WINHELP.EXE=winhlp32.exe",
-            };
+            multiVals = GetDefaultWinDirProgramsList();
         }
         std::string displayVal = hasOverride ? curVal : opt->defaultValue;
 
@@ -629,6 +688,14 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
         WORD code = HIWORD(wParam);
         if (id == IDC_CHK_INI_DEFAULT) {
             bool isDef = (IsDlgButtonChecked(hDlg, IDC_CHK_INI_DEFAULT) == BST_CHECKED);
+            if (isDef && _stricmp(st->opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
+                SendMessageW(hLb, LB_RESETCONTENT, 0, 0);
+                for (const auto& v : GetDefaultWinDirProgramsList()) {
+                    SendMessageW(hLb, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Utf8ToWide(v).c_str()));
+                }
+                SendMessageW(hLb, LB_SETCURSEL, 0, 0);
+            }
             EnableWindow(GetDlgItem(hDlg, IDC_EDIT_INI_VAL), isDef ? FALSE : TRUE);
             EnableWindow(GetDlgItem(hDlg, IDC_COMBO_INI_VAL), isDef ? FALSE : TRUE);
             EnableWindow(GetDlgItem(hDlg, IDC_BTN_FIELD_BROWSE), isDef ? FALSE : TRUE);
@@ -670,27 +737,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             bool isWinDirProg = (_stricmp(st->opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0);
             std::wstring addedEntry;
             if (isWinDirProg) {
-                std::string exeKey;
-                if (PromptAddWinDirProgram(hDlg, exeKey)) {
-                    wchar_t sysRoot[MAX_PATH] = {};
-                    UINT srLen = GetSystemWindowsDirectoryW(sysRoot, MAX_PATH);
-                    if (srLen == 0 || srLen >= MAX_PATH) {
-                        srLen = GetWindowsDirectoryW(sysRoot, MAX_PATH);
-                    }
-                    while (srLen > 0 && (sysRoot[srLen - 1] == L'\\' || sysRoot[srLen - 1] == L'/')) {
-                        sysRoot[--srLen] = L'\0';
-                    }
-                    std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kExeFilter, L"Select Target Executable",
-                                                         srLen > 0 ? sysRoot : nullptr);
-                    if (!chosen.empty()) {
-                        if (srLen > 0 && chosen.size() > srLen &&
-                            _wcsnicmp(chosen.c_str(), sysRoot, srLen) == 0 &&
-                            (chosen[srLen] == L'\\' || chosen[srLen] == L'/')) {
-                            chosen = L"%SystemRoot%" + chosen.substr(srLen);
-                        }
-                        addedEntry = Utf8ToWide(exeKey) + L"=" + chosen;
-                    }
-                }
+                PromptAddWinDirProgram(hDlg, addedEntry);
             } else {
                 const wchar_t* filter = isIso ? otvdm_const::kIsoFilter : L"All Files (*.*)\0*.*\0";
                 std::wstring chosen = OpenFileDialog(hDlg, filter, L"Add Item");

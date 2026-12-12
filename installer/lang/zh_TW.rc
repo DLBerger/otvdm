@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir 程式"
     IDS_INI_ADD_WINDIR_PROG       "新增程式對應..."
     IDS_INI_ADD_PROG_PROMPT       "舊版可執行檔名稱 (例如 CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "目標可執行檔:"
 END
 

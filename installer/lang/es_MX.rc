@@ -255,5 +255,6 @@ Reinicie el Explorador de Windows (o cierre sesión y vuelva a iniciarla) para c
     IDS_INI_CAT_WINDIR_PROGS      "Programas WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Agregar asignación..."
     IDS_INI_ADD_PROG_PROMPT       "Nombre del ejecutable heredado (ej. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ejecutable de destino:"
 END
 

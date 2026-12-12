@@ -255,5 +255,6 @@ Pro načtení 16bitového odznaku ikony restartujte Průzkumníka Windows (nebo 
     IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Přidat mapování programu..."
     IDS_INI_ADD_PROG_PROMPT       "Název staršího spustitelného souboru (např. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Cílový spustitelný soubor:"
 END
 

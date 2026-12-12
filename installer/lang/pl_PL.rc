@@ -255,5 +255,6 @@ Uruchom ponownie Eksplorator Windows (lub wyloguj się i zaloguj ponownie), aby 
     IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Dodaj mapowanie..."
     IDS_INI_ADD_PROG_PROMPT       "Nazwa starszego pliku wykonywalnego (np. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Docelowy plik wykonywalny:"
 END
 

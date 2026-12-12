@@ -255,5 +255,6 @@ Riavvia Esplora file (o disconnettiti e accedi di nuovo) per caricare la sovrapp
     IDS_INI_CAT_WINDIR_PROGS      "Programmi WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Aggiungi mappatura..."
     IDS_INI_ADD_PROG_PROMPT       "Nome eseguibile legacy (es. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Eseguibile di destinazione:"
 END
 

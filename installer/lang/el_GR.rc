@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "Προγράμματα WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Προσθήκη αντιστοίχισης..."
     IDS_INI_ADD_PROG_PROMPT       "Όνομα παλαιού εκτελέσιμου (π.χ. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Εκτελέσιμο προορισμού:"
 END
 

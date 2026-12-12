@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir プログラム"
     IDS_INI_ADD_WINDIR_PROG       "プログラムの割り当てを追加..."
     IDS_INI_ADD_PROG_PROMPT       "従来の実行ファイル名 (例: CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "ターゲット実行ファイル:"
 END
 

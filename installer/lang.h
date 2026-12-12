@@ -166,6 +166,7 @@
 #define IDS_INI_CAT_WINDIR_PROGS    2246
 #define IDS_INI_ADD_WINDIR_PROG     2247
 #define IDS_INI_ADD_PROG_PROMPT     2248
+#define IDS_INI_ADD_PROG_TARGET     2249
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

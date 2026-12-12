@@ -255,5 +255,6 @@ Mulai ulang Windows Explorer (atau keluar lalu masuk kembali) untuk memuat overl
     IDS_INI_CAT_WINDIR_PROGS      "Program WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Tambah Pemetaan Program..."
     IDS_INI_ADD_PROG_PROMPT       "Nama file eksekusi lama (mis. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Program target:"
 END
 

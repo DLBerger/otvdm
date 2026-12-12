@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "Программы WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Добавить сопоставление..."
     IDS_INI_ADD_PROG_PROMPT       "Имя старого исполняемого файла (напр. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Целевой исполняемый файл:"
 END
 

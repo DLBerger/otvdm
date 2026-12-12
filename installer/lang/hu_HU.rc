@@ -255,5 +255,6 @@ A 16 bites ikonfedvény betöltéséhez indítsa újra a Windows Intézőt (vagy
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-programok"
     IDS_INI_ADD_WINDIR_PROG       "Programhozzárendelés..."
     IDS_INI_ADD_PROG_PROMPT       "Régi futtatható fájl neve (pl. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Célprogram:"
 END
 

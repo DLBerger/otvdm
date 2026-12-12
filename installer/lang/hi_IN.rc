@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir प्रोग्राम"
     IDS_INI_ADD_WINDIR_PROG       "प्रोग्राम मैपिंग जोड़ें..."
     IDS_INI_ADD_PROG_PROMPT       "लीगेसी निष्पादन योग्य नाम (उदा. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "लक्ष्य निष्पादन योग्य:"
 END
 

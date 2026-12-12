@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir 程序"
     IDS_INI_ADD_WINDIR_PROG       "添加程序映射..."
     IDS_INI_ADD_PROG_PROMPT       "旧版可执行文件名 (例如 CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "目标可执行文件:"
 END
 

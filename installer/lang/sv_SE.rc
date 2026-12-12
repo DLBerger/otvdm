@@ -255,5 +255,6 @@ Starta om Utforskaren (eller logga ut och in igen) för att ladda 16-bitars ikon
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-program"
     IDS_INI_ADD_WINDIR_PROG       "Lägg till programkoppling..."
     IDS_INI_ADD_PROG_PROMPT       "Äldre körbar filnamn (t.ex. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Målprogram:"
 END
 

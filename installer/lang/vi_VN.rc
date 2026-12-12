@@ -255,5 +255,6 @@ Hãy khởi động lại Windows Explorer (hoặc đăng xuất rồi đăng nh
     IDS_INI_CAT_WINDIR_PROGS      "Chương trình WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Thêm ánh xạ chương trình..."
     IDS_INI_ADD_PROG_PROMPT       "Tên tệp thực thi cũ (vd. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Tệp thực thi đích:"
 END
 

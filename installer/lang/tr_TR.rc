@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir Programları"
     IDS_INI_ADD_WINDIR_PROG       "Program Eşlemesi Ekle..."
     IDS_INI_ADD_PROG_PROMPT       "Eski yürütülebilir dosya adı (ör. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Hedef yürütülebilir dosya:"
 END
 

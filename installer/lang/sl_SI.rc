@@ -255,5 +255,6 @@ Za nalaganje 16-bitne prekrivne ikone znova zaženite Raziskovalca Windows (ali 
     IDS_INI_CAT_WINDIR_PROGS      "Programi WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Dodaj preslikavo programa..."
     IDS_INI_ADD_PROG_PROMPT       "Ime starejše izvedljive datoteke (npr. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ciljna izvedljiva datoteka:"
 END
 

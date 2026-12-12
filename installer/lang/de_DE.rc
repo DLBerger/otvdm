@@ -255,5 +255,6 @@ Starten Sie den Windows-Explorer neu (oder melden Sie sich ab und wieder an), um
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-Programme"
     IDS_INI_ADD_WINDIR_PROG       "Programmzuordnung hinzufügen..."
     IDS_INI_ADD_PROG_PROMPT       "Name der alten Programmdatei (z. B. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Zielprogramm:"
 END
 

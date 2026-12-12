@@ -156,4 +156,5 @@ Restart Windows Explorer (or sign out and back in) to load the 16-bit icon overl
     IDS_INI_CAT_WINDIR_PROGS      "WinDir Programs"
     IDS_INI_ADD_WINDIR_PROG       "Add Program Mapping..."
     IDS_INI_ADD_PROG_PROMPT       "Legacy executable name (e.g. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Target executable:"
 END

@@ -255,5 +255,6 @@ Genstart Windows Stifinder (eller log ud og ind igen) for at indlæse 16-bit iko
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmer"
     IDS_INI_ADD_WINDIR_PROG       "Tilføj programtilknytning..."
     IDS_INI_ADD_PROG_PROMPT       "Ældre eksekverbart filnavn (f.eks. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Målprogram:"
 END
 

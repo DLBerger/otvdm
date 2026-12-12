@@ -255,5 +255,6 @@ Lai ielādētu 16 bitu ikonas pārklājumu, restartējiet Windows Explorer (vai 
     IDS_INI_CAT_WINDIR_PROGS      "WinDir programmas"
     IDS_INI_ADD_WINDIR_PROG       "Pievienot programmas kartēšanu..."
     IDS_INI_ADD_PROG_PROMPT       "Mantotā izpildfaila nosaukums (piem., CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Mērķa izpildfails:"
 END
 

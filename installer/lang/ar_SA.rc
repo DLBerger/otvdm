@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "برامج WinDir"
     IDS_INI_ADD_WINDIR_PROG       "إضافة تعيين برنامج..."
     IDS_INI_ADD_PROG_PROMPT       "اسم الملف التنفيذي القديم (مثل CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "البرنامج الهدف:"
 END
 

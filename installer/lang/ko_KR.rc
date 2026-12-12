@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir 프로그램"
     IDS_INI_ADD_WINDIR_PROG       "프로그램 매핑 추가..."
     IDS_INI_ADD_PROG_PROMPT       "레거시 실행 파일 이름(예: CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "대상 실행 파일:"
 END
 

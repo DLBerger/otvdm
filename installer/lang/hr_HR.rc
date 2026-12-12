@@ -255,5 +255,6 @@ Ponovno pokrenite Windows Explorer (ili se odjavite i ponovno prijavite) kako bi
     IDS_INI_CAT_WINDIR_PROGS      "WinDir programi"
     IDS_INI_ADD_WINDIR_PROG       "Dodaj mapiranje programa..."
     IDS_INI_ADD_PROG_PROMPT       "Naziv starije izvršne datoteke (npr. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ciljna izvršna datoteka:"
 END
 

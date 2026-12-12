@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmid"
     IDS_INI_ADD_WINDIR_PROG       "Lisa programmi vastendus..."
     IDS_INI_ADD_PROG_PROMPT       "Vanema käivitusfaili nimi (nt CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Sihtkäivitusfail:"
 END
 

@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "תוכניות WinDir"
     IDS_INI_ADD_WINDIR_PROG       "הוסף מיפוי תוכנית..."
     IDS_INI_ADD_PROG_PROMPT       "שם קובץ הפעלה ישן (למשל CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "קובץ הפעלה יעד:"
 END
 

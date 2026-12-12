@@ -255,5 +255,6 @@ Norėdami įkelti 16 bitų piktogramos perdangą, paleiskite „Windows Explorer
     IDS_INI_CAT_WINDIR_PROGS      "WinDir programos"
     IDS_INI_ADD_WINDIR_PROG       "Pridėti susiejimą..."
     IDS_INI_ADD_PROG_PROMPT       "Seno vykdomojo failo pavadinimas (pvz., CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Tikslinis vykdomasis failas:"
 END
 

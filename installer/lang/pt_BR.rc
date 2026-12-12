@@ -255,5 +255,6 @@ Reinicie o Windows Explorer (ou saia e entre novamente) para carregar a sobrepos
     IDS_INI_CAT_WINDIR_PROGS      "Programas WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Adicionar mapeamento..."
     IDS_INI_ADD_PROG_PROMPT       "Nome do executável legado (ex.: CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Executável de destino:"
 END
 

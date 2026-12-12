@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "โปรแกรม WinDir"
     IDS_INI_ADD_WINDIR_PROG       "เพิ่มการจับคู่โปรแกรม..."
     IDS_INI_ADD_PROG_PROMPT       "ชื่อไฟล์ปฏิบัติการเดิม (เช่น CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "ไฟล์ปฏิบัติการเป้าหมาย:"
 END
 

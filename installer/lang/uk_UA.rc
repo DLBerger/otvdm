@@ -255,5 +255,6 @@ BEGIN
     IDS_INI_CAT_WINDIR_PROGS      "Програми WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Додати зіставлення..."
     IDS_INI_ADD_PROG_PROMPT       "Ім'я старого виконуваного файлу (напр. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Цільовий виконуваний файл:"
 END
 

@@ -255,5 +255,6 @@ Redémarrez l'Explorateur Windows (ou déconnectez-vous puis reconnectez-vous) p
     IDS_INI_CAT_WINDIR_PROGS      "Programmes WinDir"
     IDS_INI_ADD_WINDIR_PROG       "Ajouter un mappage..."
     IDS_INI_ADD_PROG_PROMPT       "Nom de l'exécutable hérité (ex. CALC.EXE) :"
+    IDS_INI_ADD_PROG_TARGET       "Exécutable cible :"
 END
 
