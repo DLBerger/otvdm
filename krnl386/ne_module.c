@@ -1435,7 +1435,7 @@ LPCSTR RedirectSystemDir(LPCSTR path, LPSTR to, size_t max_len);
 /**********************************************************************
  *          LoadModule      (KERNEL.45)
  */
-BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
 
 static HINSTANCE16 load_module16_impl( LPCSTR name, LPVOID paramBlock, BOOL do_redirect )
 {

@@ -1019,7 +1019,7 @@ DWORD WINAPI krnl386_get_windir_program(LPCSTR exe_name, LPSTR ret, DWORD size)
     return (DWORD)strlen(ret);
 }
 
-BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size)
+BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size)
 {
     const char *GetRedirectWindowsDir(void);
     if (!name || !name[0] || !resolved || resolved_size == 0)

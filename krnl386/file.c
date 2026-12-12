@@ -729,7 +729,7 @@ HFILE16 WINAPI OpenFile16( LPCSTR name, OFSTRUCT *ofs, UINT16 mode )
     if (!(mode & (OF_CREATE | OF_WRITE | OF_READWRITE)) && !(mode & OF_REOPEN) &&
         name && GetFileAttributesA(name) == INVALID_FILE_ATTRIBUTES)
     {
-        BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+        BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
         if (krnl386_resolve_windir_program(name, redir, MAX_PATH))
             name = redir;
     }
@@ -1019,7 +1019,7 @@ HFILE16 WINAPI _lopen16( LPCSTR path, INT16 mode )
     HFILE fh;
     CHAR buf[MAX_PATH];
     CHAR fallback[MAX_PATH];
-    BOOL krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+    BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
     TRACE("%s %x\n", debugstr_a(path), mode);
     path = RedirectSystemDir(path, buf, MAX_PATH);
     if (path && isalpha((unsigned char)path[0]) && path[1] == ':' && krnl386_isofs_is_drive(path[0]))

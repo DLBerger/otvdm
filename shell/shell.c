@@ -721,6 +721,26 @@ HINSTANCE16 WINAPI ShellExecute16( HWND16 hWnd, LPCSTR lpOperation,
                                    LPCSTR lpFile, LPCSTR lpParameters,
                                    LPCSTR lpDirectory, INT16 iShowCmd )
 {
+    if (lpFile && (!lpOperation || !_stricmp(lpOperation, "open")) &&
+        GetFileAttributesA(lpFile) == INVALID_FILE_ATTRIBUTES)
+    {
+        HMODULE hKrnl = GetModuleHandleA("krnl386.exe16");
+        if (!hKrnl) hKrnl = GetModuleHandleA("krnl386");
+        if (hKrnl)
+        {
+            typedef BOOL (WINAPI *PFN_RESOLVE)(LPCSTR, LPSTR, DWORD);
+            PFN_RESOLVE pResolve = (PFN_RESOLVE)GetProcAddress(hKrnl, "krnl386_resolve_windir_program");
+            char resolved[MAX_PATH] = "";
+            if (pResolve && pResolve(lpFile, resolved, sizeof(resolved)))
+            {
+                HINSTANCE rret = ShellExecuteA(HWND_32(hWnd), lpOperation, resolved, lpParameters,
+                                               lpDirectory, iShowCmd);
+                if (rret >= (HINSTANCE)32)
+                    return HINSTANCE_16(rret);
+                return (HINSTANCE16)(ULONG_PTR)rret;
+            }
+        }
+    }
     void *callback = is_reactos_or_wine() ? (void*)SHELL_Execute16 : (void*)SHELL_Execute16_Windows;
     HINSTANCE rret1632 = WOWShellExecute(HWND_32(hWnd), lpOperation, lpFile, lpParameters,
         lpDirectory, iShowCmd, callback);
