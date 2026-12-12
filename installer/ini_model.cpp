@@ -200,7 +200,7 @@ const std::vector<IniOptionDef>& GetOtvdmIniSchema() {
 
         {"WinDirPrograms", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File,
          "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
-         "Maps missing executables requested from redirected WINDIR (e.g. NOTEPAD.EXE=%SystemRoot%\\notepad.exe). "
+         "Maps missing executables requested from redirected WINDIR (e.g., NOTEPAD.EXE=%SystemRoot%\\notepad.exe).\r\n"
          "Pre-populated with NOTEPAD.EXE, WRITE.EXE, PBRUSH.EXE, and WINHELP.EXE.",
          {}, {}, true},
     };
