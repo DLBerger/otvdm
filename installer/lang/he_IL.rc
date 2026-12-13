@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "בחר תיקיית התקנה של OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "נדרש OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM עדיין לא מותקן בתיקיית היעד. להתקין את OTVDM כעת כדי שניתן יהיה להקליט את היישום?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "הסר התקנת יישום 16 סיביות"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "הסר יישומי 16-סיביות"
     IDS_WIZARD_UNINST_APP_TITLE     "הסרת יישום 16 סיביות"
     IDS_WIZARD_UNINST_APP_SUB       "הסרת יישומי 16 סיביות או יישומים שהותקנו עם OTVDM ותיקיות שנותרו."
     IDS_DLG_UNINST_APP_LIST         "יישומי 16 סיביות / OTVDM שזוהו:"
     IDS_DLG_UNINST_APP_BROWSE       "עיון ב-Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "רענן"
     IDS_DLG_UNINST_APP_FILES        "הסר תיקיית יישום שנותרה וקובץ ISO שהועתק, אם קיימים"
-    IDS_DLG_UNINST_APP_NOW          "הסר את הנבחר"
     IDS_COL_APPLICATION             "יישום"
     IDS_COL_VERSION                 "גרסה"
     IDS_COL_LOCATION                "מיקום"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "הוסף מיפוי תוכנית..."
     IDS_INI_ADD_PROG_PROMPT       "שם קובץ הפעלה ישן (למשל CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "קובץ הפעלה יעד:"
+    IDS_BTN_UNINSTALL               "הסר"
 END
 

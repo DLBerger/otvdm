@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Selectați folderul de instalare OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM necesar"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM nu este încă instalat în folderul țintă. Instalați OTVDM acum pentru a putea înregistra aplicația?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Dezinstalează aplicație pe 16 biți"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Dezinstalează aplicații pe 16 biți"
     IDS_WIZARD_UNINST_APP_TITLE     "Dezinstalare aplicație pe 16 biți"
     IDS_WIZARD_UNINST_APP_SUB       "Elimină aplicații pe 16 biți sau instalate prin OTVDM și folderele rămase."
     IDS_DLG_UNINST_APP_LIST         "Aplicații 16 biți / OTVDM detectate:"
     IDS_DLG_UNINST_APP_BROWSE       "Răsfoire Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Reîmprospătare"
     IDS_DLG_UNINST_APP_FILES        "Elimină folderul rămas al aplicației și ISO-ul copiat, dacă există"
-    IDS_DLG_UNINST_APP_NOW          "Dezinstalează selecția"
     IDS_COL_APPLICATION             "Aplicație"
     IDS_COL_VERSION                 "Versiune"
     IDS_COL_LOCATION                "Locație"
@@ -256,5 +255,6 @@ Reporniți Windows Explorer (sau deconectați-vă și conectați-vă din nou) pe
     IDS_INI_ADD_WINDIR_PROG       "Adăugare mapare program..."
     IDS_INI_ADD_PROG_PROMPT       "Nume executabil vechi (de ex. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Executabil țintă:"
+    IDS_BTN_UNINSTALL               "Dezinstalează"
 END
 

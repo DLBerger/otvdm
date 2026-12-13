@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Vælg OTVDM-installationsmappe:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM påkrævet"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM er ikke installeret i destinationsmappen endnu. Installer OTVDM nu, så programmet kan optages?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Afinstaller 16-bit program"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Afinstaller 16-bit programmer"
     IDS_WIZARD_UNINST_APP_TITLE     "Afinstaller 16-bit program"
     IDS_WIZARD_UNINST_APP_SUB       "Fjern 16-bit eller OTVDM-installerede programmer og resterende mapper."
     IDS_DLG_UNINST_APP_LIST         "Fundne 16-bit / OTVDM-programmer:"
     IDS_DLG_UNINST_APP_BROWSE       "Gennemse Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Opdater"
     IDS_DLG_UNINST_APP_FILES        "Fjern resterende programmappe og kopieret ISO, hvis til stede"
-    IDS_DLG_UNINST_APP_NOW          "Afinstaller valgte"
     IDS_COL_APPLICATION             "Program"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Placering"
@@ -256,5 +255,6 @@ Genstart Windows Stifinder (eller log ud og ind igen) for at indlæse 16-bit iko
     IDS_INI_ADD_WINDIR_PROG       "Tilføj programtilknytning..."
     IDS_INI_ADD_PROG_PROMPT       "Ældre eksekverbart filnavn (f.eks. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Målprogram:"
+    IDS_BTN_UNINSTALL               "Afinstaller"
 END
 

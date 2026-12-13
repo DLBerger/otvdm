@@ -235,7 +235,6 @@ BEGIN
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm ब्राउज़ करें..."
     IDS_DLG_UNINST_APP_REFRESH      "रीफ़्रेश"
     IDS_DLG_UNINST_APP_FILES        "यदि मौजूद हो तो बचा हुआ ऐप फ़ोल्डर और कॉपी किया गया ISO हटाएं"
-    IDS_DLG_UNINST_APP_NOW          "चयनित अनइंस्टॉल करें"
     IDS_COL_APPLICATION             "एप्लिकेशन"
     IDS_COL_VERSION                 "संस्करण"
     IDS_COL_LOCATION                "स्थान"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "प्रोग्राम मैपिंग जोड़ें..."
     IDS_INI_ADD_PROG_PROMPT       "लीगेसी निष्पादन योग्य नाम (उदा. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "लक्ष्य निष्पादन योग्य:"
+    IDS_BTN_UNINSTALL               "अनइंस्टॉल करें"
 END
 

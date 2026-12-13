@@ -148,7 +148,6 @@
 #define IDS_DLG_UNINST_APP_BROWSE   2228
 #define IDS_DLG_UNINST_APP_REFRESH  2229
 #define IDS_DLG_UNINST_APP_FILES    2230
-#define IDS_DLG_UNINST_APP_NOW      2231
 #define IDS_COL_APPLICATION         2232
 #define IDS_COL_VERSION             2233
 #define IDS_COL_LOCATION            2234
@@ -167,6 +166,7 @@
 #define IDS_INI_ADD_WINDIR_PROG     2247
 #define IDS_INI_ADD_PROG_PROMPT     2248
 #define IDS_INI_ADD_PROG_TARGET     2249
+#define IDS_BTN_UNINSTALL           2250
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

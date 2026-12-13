@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Odaberite instalacijsku mapu za OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Potreban je OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM još nije instaliran u ciljnoj mapi. Želite li sada instalirati OTVDM kako bi se aplikacija mogla snimiti?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Deinstaliraj 16-bitnu aplikaciju"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Deinstaliraj 16-bitne aplikacije"
     IDS_WIZARD_UNINST_APP_TITLE     "Deinstaliraj 16-bitnu aplikaciju"
     IDS_WIZARD_UNINST_APP_SUB       "Uklanjanje 16-bitnih ili OTVDM aplikacija i preostalih mapa."
     IDS_DLG_UNINST_APP_LIST         "Otkrivene 16-bitne / OTVDM aplikacije:"
     IDS_DLG_UNINST_APP_BROWSE       "Pregledaj Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Osvježi"
     IDS_DLG_UNINST_APP_FILES        "Ukloni preostalu mapu aplikacije i kopirani ISO, ako postoje"
-    IDS_DLG_UNINST_APP_NOW          "Deinstaliraj odabrano"
     IDS_COL_APPLICATION             "Aplikacija"
     IDS_COL_VERSION                 "Verzija"
     IDS_COL_LOCATION                "Lokacija"
@@ -256,5 +255,6 @@ Ponovno pokrenite Windows Explorer (ili se odjavite i ponovno prijavite) kako bi
     IDS_INI_ADD_WINDIR_PROG       "Dodaj mapiranje programa..."
     IDS_INI_ADD_PROG_PROMPT       "Naziv starije izvršne datoteke (npr. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Ciljna izvršna datoteka:"
+    IDS_BTN_UNINSTALL               "Deinstaliraj"
 END
 

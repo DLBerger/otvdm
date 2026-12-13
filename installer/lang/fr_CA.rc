@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Sélectionner le dossier d'installation d'OTVDM :"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM requis"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM n'est pas encore installé dans le dossier cible. Installer OTVDM maintenant pour enregistrer l'application ?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Désinstaller une application 16 bits"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Désinstaller les applications 16 bits"
     IDS_WIZARD_UNINST_APP_TITLE     "Désinstaller une application 16 bits"
     IDS_WIZARD_UNINST_APP_SUB       "Supprimer les applications 16 bits ou OTVDM et les dossiers restants."
     IDS_DLG_UNINST_APP_LIST         "Applications 16 bits / OTVDM détectées :"
     IDS_DLG_UNINST_APP_BROWSE       "Parcourir Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Actualiser"
     IDS_DLG_UNINST_APP_FILES        "Supprimer le dossier d'application restant et l'ISO copiée, le cas échéant"
-    IDS_DLG_UNINST_APP_NOW          "Désinstaller la sélection"
     IDS_COL_APPLICATION             "Application"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Emplacement"
@@ -256,5 +255,6 @@ Redémarrez l'Explorateur Windows (ou déconnectez-vous puis reconnectez-vous) p
     IDS_INI_ADD_WINDIR_PROG       "Ajouter un mappage..."
     IDS_INI_ADD_PROG_PROMPT       "Nom de l'exécutable hérité (ex. CALC.EXE) :"
     IDS_INI_ADD_PROG_TARGET       "Exécutable cible :"
+    IDS_BTN_UNINSTALL               "Désinstaller"
 END
 

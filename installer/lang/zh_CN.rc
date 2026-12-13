@@ -235,7 +235,6 @@ BEGIN
     IDS_DLG_UNINST_APP_BROWSE       "浏览 Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "刷新"
     IDS_DLG_UNINST_APP_FILES        "移除残留的应用程序文件夹和复制的 ISO（如果存在）"
-    IDS_DLG_UNINST_APP_NOW          "卸载所选程序"
     IDS_COL_APPLICATION             "应用程序"
     IDS_COL_VERSION                 "版本"
     IDS_COL_LOCATION                "位置"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "添加程序映射..."
     IDS_INI_ADD_PROG_PROMPT       "旧版可执行文件名 (例如 CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "目标可执行文件:"
+    IDS_BTN_UNINSTALL               "卸载"
 END
 

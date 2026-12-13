@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Izberite namestitveno mapo OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Potreben je OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM še ni nameščen v ciljni mapi. Ali želite zdaj namestiti OTVDM za snemanje aplikacije?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odstrani 16-bitno aplikacijo"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odstrani 16-bitne aplikacije"
     IDS_WIZARD_UNINST_APP_TITLE     "Odstrani 16-bitno aplikacijo"
     IDS_WIZARD_UNINST_APP_SUB       "Odstranitev 16-bitnih ali OTVDM aplikacij in preostalih map."
     IDS_DLG_UNINST_APP_LIST         "Zaznane 16-bitne / OTVDM aplikacije:"
     IDS_DLG_UNINST_APP_BROWSE       "Prebrskaj Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Osveži"
     IDS_DLG_UNINST_APP_FILES        "Odstrani preostalo mapo aplikacije in kopirani ISO, če obstajata"
-    IDS_DLG_UNINST_APP_NOW          "Odstrani izbrano"
     IDS_COL_APPLICATION             "Aplikacija"
     IDS_COL_VERSION                 "Različica"
     IDS_COL_LOCATION                "Mesto"
@@ -256,5 +255,6 @@ Za nalaganje 16-bitne prekrivne ikone znova zaženite Raziskovalca Windows (ali 
     IDS_INI_ADD_WINDIR_PROG       "Dodaj preslikavo programa..."
     IDS_INI_ADD_PROG_PROMPT       "Ime starejše izvedljive datoteke (npr. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Ciljna izvedljiva datoteka:"
+    IDS_BTN_UNINSTALL               "Odstrani"
 END
 

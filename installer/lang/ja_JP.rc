@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "OTVDM のインストール先フォルダーを選択:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM が必要です"
     IDS_PROMPT_OTVDM_REQ_MSG     "対象フォルダーに OTVDM がまだインストールされていません。アプリを記録するために今すぐ OTVDM をインストールしますか？"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16ビット アプリケーションのアンインストール"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16ビット アプリをアンインストール"
     IDS_WIZARD_UNINST_APP_TITLE     "16ビット アプリケーションのアンインストール"
     IDS_WIZARD_UNINST_APP_SUB       "16ビットまたは OTVDM 経由でインストールされたアプリと残存フォルダーを削除します。"
     IDS_DLG_UNINST_APP_LIST         "検出された 16ビット / OTVDM アプリ:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm を参照..."
     IDS_DLG_UNINST_APP_REFRESH      "更新"
     IDS_DLG_UNINST_APP_FILES        "残存するアプリフォルダとコピーされた ISO を削除する (存在する場合)"
-    IDS_DLG_UNINST_APP_NOW          "選択したアプリを削除"
     IDS_COL_APPLICATION             "アプリケーション"
     IDS_COL_VERSION                 "バージョン"
     IDS_COL_LOCATION                "場所"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "プログラムの割り当てを追加..."
     IDS_INI_ADD_PROG_PROMPT       "従来の実行ファイル名 (例: CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "ターゲット実行ファイル:"
+    IDS_BTN_UNINSTALL               "アンインストール"
 END
 

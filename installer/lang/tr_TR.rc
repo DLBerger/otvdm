@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "OTVDM kurulum klasörünü seçin:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Gerekli"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM henüz hedef klasöre kurulmadı. Uygulamayı kaydedebilmek için OTVDM şimdi kurulsun mu?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bit uygulamayı kaldır"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bit uygulamaları kaldır"
     IDS_WIZARD_UNINST_APP_TITLE     "16 Bit Uygulamayı Kaldır"
     IDS_WIZARD_UNINST_APP_SUB       "16 bit veya OTVDM ile kurulan uygulamaları ve kalan klasörleri kaldırın."
     IDS_DLG_UNINST_APP_LIST         "Algılanan 16 bit / OTVDM uygulamaları:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm Gözat..."
     IDS_DLG_UNINST_APP_REFRESH      "Yenile"
     IDS_DLG_UNINST_APP_FILES        "Varsa kalan uygulama klasörünü ve kopyalanan ISO'yu kaldır"
-    IDS_DLG_UNINST_APP_NOW          "Seçileni Kaldır"
     IDS_COL_APPLICATION             "Uygulama"
     IDS_COL_VERSION                 "Sürüm"
     IDS_COL_LOCATION                "Konum"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "Program Eşlemesi Ekle..."
     IDS_INI_ADD_PROG_PROMPT       "Eski yürütülebilir dosya adı (ör. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Hedef yürütülebilir dosya:"
+    IDS_BTN_UNINSTALL               "Kaldır"
 END
 

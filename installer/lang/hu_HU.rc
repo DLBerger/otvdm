@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Válassza ki az OTVDM telepítési mappáját:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM szükséges"
     IDS_PROMPT_OTVDM_REQ_MSG     "Az OTVDM még nincs telepítve a célmappába. Telepíti most az OTVDM-et az alkalmazás rögzítéséhez?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bites alkalmazás eltávolítása"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bites alkalmazások eltávolítása"
     IDS_WIZARD_UNINST_APP_TITLE     "16 bites alkalmazás eltávolítása"
     IDS_WIZARD_UNINST_APP_SUB       "16 bites vagy OTVDM alkalmazások és visszamaradt mappák törlése."
     IDS_DLG_UNINST_APP_LIST         "Észlelt 16 bites / OTVDM alkalmazások:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm tallózása..."
     IDS_DLG_UNINST_APP_REFRESH      "Frissítés"
     IDS_DLG_UNINST_APP_FILES        "Visszamaradt alkalmazásmappa és másolt ISO törlése, ha létezik"
-    IDS_DLG_UNINST_APP_NOW          "Kijelölt eltávolítása"
     IDS_COL_APPLICATION             "Alkalmazás"
     IDS_COL_VERSION                 "Verzió"
     IDS_COL_LOCATION                "Hely"
@@ -256,5 +255,6 @@ A 16 bites ikonfedvény betöltéséhez indítsa újra a Windows Intézőt (vagy
     IDS_INI_ADD_WINDIR_PROG       "Programhozzárendelés..."
     IDS_INI_ADD_PROG_PROMPT       "Régi futtatható fájl neve (pl. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Célprogram:"
+    IDS_BTN_UNINSTALL               "Eltávolítás"
 END
 

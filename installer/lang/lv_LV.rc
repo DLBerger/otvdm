@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Atlasiet OTVDM instalēšanas mapi:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Nepieciešams OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM vēl nav instalēts mērķa mapē. Vai instalēt OTVDM tūlīt, lai varētu ierakstīt lietotni?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Atinstalēt 16 bitu lietotni"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Atinstalēt 16 bitu lietotnes"
     IDS_WIZARD_UNINST_APP_TITLE     "Atinstalēt 16 bitu lietotni"
     IDS_WIZARD_UNINST_APP_SUB       "Noņemt 16 bitu vai OTVDM instalētās lietotnes un atlikušās mapes."
     IDS_DLG_UNINST_APP_LIST         "Atrastās 16 bitu / OTVDM lietotnes:"
     IDS_DLG_UNINST_APP_BROWSE       "Pārlūkot Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Atsvaidzināt"
     IDS_DLG_UNINST_APP_FILES        "Noņemt atlikušo lietotnes mapi un kopēto ISO, ja tādi ir"
-    IDS_DLG_UNINST_APP_NOW          "Atinstalēt atlasīto"
     IDS_COL_APPLICATION             "Lietotne"
     IDS_COL_VERSION                 "Versija"
     IDS_COL_LOCATION                "Atrašanās vieta"
@@ -256,5 +255,6 @@ Lai ielādētu 16 bitu ikonas pārklājumu, restartējiet Windows Explorer (vai 
     IDS_INI_ADD_WINDIR_PROG       "Pievienot programmas kartēšanu..."
     IDS_INI_ADD_PROG_PROMPT       "Mantotā izpildfaila nosaukums (piem., CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Mērķa izpildfails:"
+    IDS_BTN_UNINSTALL               "Atinstalēt"
 END
 

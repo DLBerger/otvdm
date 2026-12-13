@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Выберите папку установки OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Требуется OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ещё не установлен в целевую папку. Установить OTVDM сейчас, чтобы записать приложение?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Удалить 16-битное приложение"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Удалить 16-разрядные приложения"
     IDS_WIZARD_UNINST_APP_TITLE     "Удаление 16-битного приложения"
     IDS_WIZARD_UNINST_APP_SUB       "Удаление 16-битных или установленных через OTVDM приложений и папок."
     IDS_DLG_UNINST_APP_LIST         "Обнаруженные 16-битные / OTVDM приложения:"
     IDS_DLG_UNINST_APP_BROWSE       "Обзор Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Обновить"
     IDS_DLG_UNINST_APP_FILES        "Удалить оставшуюся папку приложения и скопированный ISO, если есть"
-    IDS_DLG_UNINST_APP_NOW          "Удалить выбранное"
     IDS_COL_APPLICATION             "Приложение"
     IDS_COL_VERSION                 "Версия"
     IDS_COL_LOCATION                "Расположение"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "Добавить сопоставление..."
     IDS_INI_ADD_PROG_PROMPT       "Имя старого исполняемого файла (напр. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Целевой исполняемый файл:"
+    IDS_BTN_UNINSTALL               "Удалить"
 END
 

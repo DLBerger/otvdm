@@ -235,7 +235,6 @@ BEGIN
     IDS_DLG_UNINST_APP_BROWSE       "Telusuri Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Segarkan"
     IDS_DLG_UNINST_APP_FILES        "Hapus sisa folder aplikasi dan ISO yang disalin, jika ada"
-    IDS_DLG_UNINST_APP_NOW          "Copot yang Dipilih"
     IDS_COL_APPLICATION             "Aplikasi"
     IDS_COL_VERSION                 "Versi"
     IDS_COL_LOCATION                "Lokasi"
@@ -256,5 +255,6 @@ Mulai ulang Windows Explorer (atau keluar lalu masuk kembali) untuk memuat overl
     IDS_INI_ADD_WINDIR_PROG       "Tambah Pemetaan Program..."
     IDS_INI_ADD_PROG_PROMPT       "Nama file eksekusi lama (mis. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Program target:"
+    IDS_BTN_UNINSTALL               "Copot"
 END
 

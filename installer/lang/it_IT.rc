@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Seleziona la cartella di installazione di OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM richiesto"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM non è ancora installato nella cartella di destinazione. Installare OTVDM ora per poter registrare l'applicazione?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Disinstalla applicazione a 16 bit"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Disinstalla applicazioni a 16 bit"
     IDS_WIZARD_UNINST_APP_TITLE     "Disinstalla applicazione a 16 bit"
     IDS_WIZARD_UNINST_APP_SUB       "Rimuove applicazioni a 16 bit o OTVDM e cartelle residue."
     IDS_DLG_UNINST_APP_LIST         "Applicazioni a 16 bit / OTVDM rilevate:"
     IDS_DLG_UNINST_APP_BROWSE       "Sfoglia Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Aggiorna"
     IDS_DLG_UNINST_APP_FILES        "Rimuovi cartella applicazione residua e ISO copiata, se presenti"
-    IDS_DLG_UNINST_APP_NOW          "Disinstalla selezionata"
     IDS_COL_APPLICATION             "Applicazione"
     IDS_COL_VERSION                 "Versione"
     IDS_COL_LOCATION                "Percorso"
@@ -256,5 +255,6 @@ Riavvia Esplora file (o disconnettiti e accedi di nuovo) per caricare la sovrapp
     IDS_INI_ADD_WINDIR_PROG       "Aggiungi mappatura..."
     IDS_INI_ADD_PROG_PROMPT       "Nome eseguibile legacy (es. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Eseguibile di destinazione:"
+    IDS_BTN_UNINSTALL               "Disinstalla"
 END
 

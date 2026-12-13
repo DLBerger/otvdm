@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Pasirinkite OTVDM diegimo aplanką:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Reikalingas OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM dar neįdiegtas paskirties aplanke. Įdiegti OTVDM dabar, kad būtų galima įrašyti programą?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Pašalinti 16 bitų programą"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Pašalinti 16 bitų programas"
     IDS_WIZARD_UNINST_APP_TITLE     "Pašalinti 16 bitų programą"
     IDS_WIZARD_UNINST_APP_SUB       "Pašalinti 16 bitų ar OTVDM įdiegtas programas ir likusius aplankus."
     IDS_DLG_UNINST_APP_LIST         "Aptiktos 16 bitų / OTVDM programos:"
     IDS_DLG_UNINST_APP_BROWSE       "Naršyti Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Atnaujinti"
     IDS_DLG_UNINST_APP_FILES        "Pašalinti likusį programos aplanką ir nukopijuotą ISO, jei yra"
-    IDS_DLG_UNINST_APP_NOW          "Pašalinti pasirinktą"
     IDS_COL_APPLICATION             "Programa"
     IDS_COL_VERSION                 "Versija"
     IDS_COL_LOCATION                "Vieta"
@@ -256,5 +255,6 @@ Norėdami įkelti 16 bitų piktogramos perdangą, paleiskite „Windows Explorer
     IDS_INI_ADD_WINDIR_PROG       "Pridėti susiejimą..."
     IDS_INI_ADD_PROG_PROMPT       "Seno vykdomojo failo pavadinimas (pvz., CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Tikslinis vykdomasis failas:"
+    IDS_BTN_UNINSTALL               "Pašalinti"
 END
 

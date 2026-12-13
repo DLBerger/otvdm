@@ -21,7 +21,7 @@ BEGIN
     AUTORADIOBUTTON "Modify existing otvdm.ini configuration", IDC_RAD_ACTION_INI, 14, 86, 300, 12
     AUTORADIOBUTTON "Uninstall OTVDM", IDC_RAD_ACTION_UNINST, 14, 106, 300, 12
     AUTORADIOBUTTON "Install and record 16-bit applications", IDC_RAD_ACTION_APPS, 14, 126, 300, 12
-    AUTORADIOBUTTON "Uninstall 16-bit application", IDC_RAD_ACTION_UNINST_APP, 14, 146, 300, 12
+    AUTORADIOBUTTON "Uninstall 16-bit applications", IDC_RAD_ACTION_UNINST_APP, 14, 146, 300, 12
 END
 
 // Page 2: OTVDM Install Options
@@ -113,8 +113,7 @@ BEGIN
     PUSHBUTTON      "Browse Exe / .otvdm...", IDC_BTN_UNINST_APP_BROWSE, 8, 136, 150, 16
     PUSHBUTTON      "Refresh", IDC_BTN_UNINST_APP_REFRESH, 164, 136, 72, 16
     AUTOCHECKBOX    "Remove leftover application folder and copied ISO, if present", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
-    PUSHBUTTON      "Uninstall Selected", IDC_BTN_UNINST_APP_NOW, 8, 174, 128, 18
-    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 142, 176, 190, 24
+    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 8, 174, 324, 24
 END
 
 // INI Option Detail Sub-Panel

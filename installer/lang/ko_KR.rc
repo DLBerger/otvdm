@@ -235,7 +235,6 @@ BEGIN
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm 찾아보기..."
     IDS_DLG_UNINST_APP_REFRESH      "새로 고침"
     IDS_DLG_UNINST_APP_FILES        "남은 응용 프로그램 폴더 및 복사된 ISO 제거(있는 경우)"
-    IDS_DLG_UNINST_APP_NOW          "선택 항목 제거"
     IDS_COL_APPLICATION             "응용 프로그램"
     IDS_COL_VERSION                 "버전"
     IDS_COL_LOCATION                "위치"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "프로그램 매핑 추가..."
     IDS_INI_ADD_PROG_PROMPT       "레거시 실행 파일 이름(예: CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "대상 실행 파일:"
+    IDS_BTN_UNINSTALL               "제거"
 END
 

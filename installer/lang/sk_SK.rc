@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Vyberte inštalačný priečinok OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Vyžaduje sa OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ešte nie je nainštalovaný v cieľovom priečinku. Nainštalovať OTVDM teraz, aby bolo možné aplikáciu zaznamenať?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinštalovať 16-bitovú aplikáciu"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinštalovať 16-bitové aplikácie"
     IDS_WIZARD_UNINST_APP_TITLE     "Odinštalovať 16-bitovú aplikáciu"
     IDS_WIZARD_UNINST_APP_SUB       "Odstrániť 16-bitové alebo OTVDM aplikácie a zvyšné priečinky."
     IDS_DLG_UNINST_APP_LIST         "Zistené 16-bitové / OTVDM aplikácie:"
     IDS_DLG_UNINST_APP_BROWSE       "Prehľadávať Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Obnoviť"
     IDS_DLG_UNINST_APP_FILES        "Odstrániť zvyšný priečinok aplikácie a skopírované ISO, ak existujú"
-    IDS_DLG_UNINST_APP_NOW          "Odinštalovať vybranú"
     IDS_COL_APPLICATION             "Aplikácia"
     IDS_COL_VERSION                 "Verzia"
     IDS_COL_LOCATION                "Umiestnenie"
@@ -256,5 +255,6 @@ Na načítanie 16-bitového odznaku ikony reštartujte Prieskumníka Windows (al
     IDS_INI_ADD_WINDIR_PROG       "Pridať mapovanie programu..."
     IDS_INI_ADD_PROG_PROMPT       "Názov staršieho spustiteľného súboru (napr. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Cieľový spustiteľný súbor:"
+    IDS_BTN_UNINSTALL               "Odinštalovať"
 END
 

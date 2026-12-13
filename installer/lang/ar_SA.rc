@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "حدد مجلد تثبيت OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM مطلوب"
     IDS_PROMPT_OTVDM_REQ_MSG     "لم يتم تثبيت OTVDM في المجلد الهدف بعد. هل تريد تثبيت OTVDM الآن لتسجيل التطبيق؟"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "إلغاء تثبيت تطبيق 16 بت"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "إلغاء تثبيت تطبيقات 16-بت"
     IDS_WIZARD_UNINST_APP_TITLE     "إلغاء تثبيت تطبيق 16 بت"
     IDS_WIZARD_UNINST_APP_SUB       "إزالة تطبيقات 16 بت أو المثبتة عبر OTVDM والمجلدات المتبقية."
     IDS_DLG_UNINST_APP_LIST         "التطبيقات المكتشفة (16 بت / OTVDM):"
     IDS_DLG_UNINST_APP_BROWSE       "استعراض Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "تحديث"
     IDS_DLG_UNINST_APP_FILES        "إزالة مجلد التطبيق المتبقي وملف ISO المنسوخ، إن وجد"
-    IDS_DLG_UNINST_APP_NOW          "إلغاء تثبيت المحدد"
     IDS_COL_APPLICATION             "التطبيق"
     IDS_COL_VERSION                 "الإصدار"
     IDS_COL_LOCATION                "الموقع"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "إضافة تعيين برنامج..."
     IDS_INI_ADD_PROG_PROMPT       "اسم الملف التنفيذي القديم (مثل CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "البرنامج الهدف:"
+    IDS_BTN_UNINSTALL               "إلغاء التثبيت"
 END
 

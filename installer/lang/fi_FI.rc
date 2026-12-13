@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Valitse OTVDM-asennuskansio:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vaaditaan"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole vielä asennettu kohdekansioon. Asennetaanko OTVDM nyt, jotta sovellus voidaan tallentaa?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Poista 16-bittinen sovellus"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Poista 16-bittisten sovellusten asennus"
     IDS_WIZARD_UNINST_APP_TITLE     "Poista 16-bittinen sovellus"
     IDS_WIZARD_UNINST_APP_SUB       "Poista 16-bittiset tai OTVDM-asennetut sovellukset ja jääneet kansiot."
     IDS_DLG_UNINST_APP_LIST         "Havaitut 16-bittiset / OTVDM-sovellukset:"
     IDS_DLG_UNINST_APP_BROWSE       "Selaa Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Päivitä"
     IDS_DLG_UNINST_APP_FILES        "Poista jäljelle jäänyt sovelluskansio ja kopioitu ISO, jos niitä on"
-    IDS_DLG_UNINST_APP_NOW          "Poista valittu"
     IDS_COL_APPLICATION             "Sovellus"
     IDS_COL_VERSION                 "Versio"
     IDS_COL_LOCATION                "Sijainti"
@@ -256,5 +255,6 @@ Käynnistä Windowsin Resurssienhallinta uudelleen (tai kirjaudu ulos ja takaisi
     IDS_INI_ADD_WINDIR_PROG       "Lisää ohjelmamääritys..."
     IDS_INI_ADD_PROG_PROMPT       "Vanha suoritettava tiedosto (esim. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Kohdeohjelma:"
+    IDS_BTN_UNINSTALL               "Poista"
 END
 

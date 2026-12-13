@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Valige OTVDM installikaust:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM on nõutav"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole veel sihtkausta installitud. Kas installida OTVDM kohe, et rakendust salvestada?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalli 16-bitine rakendus"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalli 16-bitised rakendused"
     IDS_WIZARD_UNINST_APP_TITLE     "Desinstalli 16-bitine rakendus"
     IDS_WIZARD_UNINST_APP_SUB       "Eemalda 16-bitised või OTVDM-iga installitud rakendused ja jääkkaustad."
     IDS_DLG_UNINST_APP_LIST         "Tuvastatud 16-bitised / OTVDM rakendused:"
     IDS_DLG_UNINST_APP_BROWSE       "Sirvi Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Värskenda"
     IDS_DLG_UNINST_APP_FILES        "Eemalda järelejäänud rakenduse kaust ja kopeeritud ISO, kui need on olemas"
-    IDS_DLG_UNINST_APP_NOW          "Desinstalli valitud"
     IDS_COL_APPLICATION             "Rakendus"
     IDS_COL_VERSION                 "Versioon"
     IDS_COL_LOCATION                "Asukoht"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "Lisa programmi vastendus..."
     IDS_INI_ADD_PROG_PROMPT       "Vanema käivitusfaili nimi (nt CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Sihtkäivitusfail:"
+    IDS_BTN_UNINSTALL               "Desinstalli"
 END
 

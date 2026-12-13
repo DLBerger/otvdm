@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "เลือกโฟลเดอร์ติดตั้ง OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "จำเป็นต้องมี OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "ยังไม่ได้ติดตั้ง OTVDM ในโฟลเดอร์เป้าหมาย ต้องการติดตั้ง OTVDM ตอนนี้เพื่อบันทึกแอปหรือไม่?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "ถอนการติดตั้งแอป 16 บิต"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "ถอนการติดตั้งแอปพลิเคชัน 16 บิต"
     IDS_WIZARD_UNINST_APP_TITLE     "ถอนการติดตั้งแอปพลิเคชัน 16 บิต"
     IDS_WIZARD_UNINST_APP_SUB       "ลบแอป 16 บิต หรือแอปที่ติดตั้งผ่าน OTVDM และโฟลเดอร์ที่เหลืออยู่"
     IDS_DLG_UNINST_APP_LIST         "แอป 16 บิต / OTVDM ที่ตรวจพบ:"
     IDS_DLG_UNINST_APP_BROWSE       "เรียกดู Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "รีเฟรช"
     IDS_DLG_UNINST_APP_FILES        "ลบโฟลเดอร์แอปที่เหลืออยู่และ ISO ที่คัดลอกไว้ หากมี"
-    IDS_DLG_UNINST_APP_NOW          "ถอนการติดตั้งที่เลือก"
     IDS_COL_APPLICATION             "แอปพลิเคชัน"
     IDS_COL_VERSION                 "เวอร์ชัน"
     IDS_COL_LOCATION                "ตำแหน่ง"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "เพิ่มการจับคู่โปรแกรม..."
     IDS_INI_ADD_PROG_PROMPT       "ชื่อไฟล์ปฏิบัติการเดิม (เช่น CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "ไฟล์ปฏิบัติการเป้าหมาย:"
+    IDS_BTN_UNINSTALL               "ถอนการติดตั้ง"
 END
 

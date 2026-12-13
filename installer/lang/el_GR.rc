@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Επιλέξτε φάκελο εγκατάστασης OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Απαιτείται OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "Το OTVDM δεν είναι εγκατεστημένο στον φάκελο προορισμού. Να εγκατασταθεί το OTVDM τώρα για να καταγραφεί η εφαρμογή;"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Απεγκατάσταση εφαρμογής 16-bit"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Απεγκατάσταση εφαρμογών 16-bit"
     IDS_WIZARD_UNINST_APP_TITLE     "Απεγκατάσταση εφαρμογής 16-bit"
     IDS_WIZARD_UNINST_APP_SUB       "Κατάργηση εφαρμογών 16-bit ή OTVDM και υπολειπόμενων φακέλων."
     IDS_DLG_UNINST_APP_LIST         "Εντοπισμένες εφαρμογές 16-bit / OTVDM:"
     IDS_DLG_UNINST_APP_BROWSE       "Αναζήτηση Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Ανανέωση"
     IDS_DLG_UNINST_APP_FILES        "Κατάργηση υπολειπόμενου φακέλου εφαρμογής και αντιγραμμένου ISO, εάν υπάρχουν"
-    IDS_DLG_UNINST_APP_NOW          "Απεγκατάσταση επιλεγμένης"
     IDS_COL_APPLICATION             "Εφαρμογή"
     IDS_COL_VERSION                 "Έκδοση"
     IDS_COL_LOCATION                "Τοποθεσία"
@@ -256,5 +255,6 @@ BEGIN
     IDS_INI_ADD_WINDIR_PROG       "Προσθήκη αντιστοίχισης..."
     IDS_INI_ADD_PROG_PROMPT       "Όνομα παλαιού εκτελέσιμου (π.χ. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Εκτελέσιμο προορισμού:"
+    IDS_BTN_UNINSTALL               "Απεγκατάσταση"
 END
 

@@ -228,14 +228,13 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Selecteer OTVDM-installatiemap:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vereist"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM is nog niet geïnstalleerd in de doelmap. OTVDM nu installeren zodat de app kan worden opgenomen?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-bits toepassing verwijderen"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-bits toepassingen verwijderen"
     IDS_WIZARD_UNINST_APP_TITLE     "16-bits toepassing verwijderen"
     IDS_WIZARD_UNINST_APP_SUB       "Verwijder 16-bits of met OTVDM geïnstalleerde apps en achtergebleven mappen."
     IDS_DLG_UNINST_APP_LIST         "Gedetecteerde 16-bits / OTVDM-toepassingen:"
     IDS_DLG_UNINST_APP_BROWSE       "Bladeren Exe / .otvdm..."
     IDS_DLG_UNINST_APP_REFRESH      "Vernieuwen"
     IDS_DLG_UNINST_APP_FILES        "Achtergebleven toepassingsmap en gekopieerde ISO verwijderen, indien aanwezig"
-    IDS_DLG_UNINST_APP_NOW          "Geselecteerde verwijderen"
     IDS_COL_APPLICATION             "Toepassing"
     IDS_COL_VERSION                 "Versie"
     IDS_COL_LOCATION                "Locatie"
@@ -256,5 +255,6 @@ Start Windows Verkenner opnieuw (of meld u af en weer aan) om de 16-bits pictogr
     IDS_INI_ADD_WINDIR_PROG       "Programmakoppeling toevoegen..."
     IDS_INI_ADD_PROG_PROMPT       "Oude uitvoerbare bestandsnaam (bijv. CALC.EXE):"
     IDS_INI_ADD_PROG_TARGET       "Doelprogramma:"
+    IDS_BTN_UNINSTALL               "Verwijderen"
 END
 
