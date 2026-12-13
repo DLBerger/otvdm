@@ -3613,6 +3613,54 @@ static void UpdateUninstallAppSelectionInfo(HWND hDlg, const UninstallAppPageSta
                               LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
 }
 
+static void AdjustUninstallAppListColumns(HWND hList, const UninstallAppPageState* st) {
+    if (!hList || !st) return;
+    HDC hdc = GetDC(hList);
+    HFONT f = reinterpret_cast<HFONT>(SendMessageW(hList, WM_GETFONT, 0, 0));
+    HGDIOBJ oldF = f ? SelectObject(hdc, f) : nullptr;
+    auto measureText = [&](const std::wstring& s) -> int {
+        if (!hdc || s.empty()) return 0;
+        SIZE sz = {};
+        GetTextExtentPoint32W(hdc, s.c_str(), static_cast<int>(s.size()), &sz);
+        return sz.cx;
+    };
+
+    const int kCellPad = 18;
+    const int kHeaderPad = 20;
+    int col0 = measureText(LoadLocString(IDS_COL_APPLICATION, L"Application")) + kHeaderPad;
+    int col1 = measureText(LoadLocString(IDS_COL_VERSION, L"Version")) + kHeaderPad;
+    int col2 = measureText(LoadLocString(IDS_COL_LOCATION, L"Location")) + kHeaderPad;
+
+    for (const auto& e : st->entries) {
+        std::wstring appName = e.displayName.size() > 36 ? e.displayName.substr(0, 36) : e.displayName;
+        int w0 = measureText(appName) + kCellPad;
+        if (w0 > col0) col0 = w0;
+
+        if (!e.displayVersion.empty()) {
+            int w1 = measureText(e.displayVersion) + kCellPad;
+            if (w1 > col1) col1 = w1;
+        }
+
+        const std::wstring& loc = !e.installDir.empty() ? e.installDir : e.uninstallCmd;
+        if (!loc.empty()) {
+            int w2 = measureText(loc) + kCellPad;
+            if (w2 > col2) col2 = w2;
+        }
+    }
+
+    if (oldF) SelectObject(hdc, oldF);
+    if (hdc) ReleaseDC(hList, hdc);
+
+    RECT rc = {};
+    GetClientRect(hList, &rc);
+    int minCol2 = (rc.right - rc.left) - col0 - col1;
+    if (minCol2 > col2) col2 = minCol2;
+
+    ListView_SetColumnWidth(hList, 0, col0);
+    ListView_SetColumnWidth(hList, 1, col1);
+    ListView_SetColumnWidth(hList, 2, col2);
+}
+
 static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
     HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
     if (!hList || !st) return;
@@ -3635,7 +3683,7 @@ static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
     if (!st->entries.empty()) {
         ListView_SetItemState(hList, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
     }
-    ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE_USEHEADER);
+    AdjustUninstallAppListColumns(hList, st);
     UpdateUninstallAppSelectionInfo(hDlg, st);
 }
 
