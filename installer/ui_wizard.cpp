@@ -3756,21 +3756,45 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
         }
         if (LOWORD(wParam) == IDC_BTN_UNINST_APP_NOW && st->wiz) {
             HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
-            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
-            if (sel < 0 || sel >= static_cast<int>(st->entries.size())) return TRUE;
+            std::vector<int> selectedIndices;
+            if (hList) {
+                int sel = -1;
+                while ((sel = ListView_GetNextItem(hList, sel, LVNI_SELECTED)) >= 0) {
+                    if (sel < static_cast<int>(st->entries.size())) {
+                        selectedIndices.push_back(sel);
+                    }
+                }
+            }
+            if (selectedIndices.empty()) return TRUE;
 
             bool deleteDirs = (IsDlgButtonChecked(hDlg, IDC_CHK_UNINST_APP_FILES) == BST_CHECKED);
-            std::wstring summary, err;
             HWND hSheet = GetParent(hDlg);
-            bool ok = PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err);
+            std::wstring allSummaries, allErrors;
+            int okCount = 0;
+            for (int sel : selectedIndices) {
+                std::wstring summary, err;
+                if (PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err)) {
+                    ++okCount;
+                    if (!summary.empty()) {
+                        if (!allSummaries.empty()) allSummaries += L"\r\n\r\n";
+                        allSummaries += summary;
+                    }
+                } else if (!err.empty()) {
+                    if (!allErrors.empty()) allErrors += L"\r\n\r\n";
+                    allErrors += err;
+                }
+            }
             SetForegroundWindow(hSheet);
-            if (ok) {
-                MessageBoxW(hDlg, summary.c_str(),
+            if (!allSummaries.empty()) {
+                MessageBoxW(hDlg, allSummaries.c_str(),
                             LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall").c_str(), MB_OK | MB_ICONINFORMATION);
-                RefreshUninstallAppList(hDlg, st);
-            } else {
-                MessageBoxW(hDlg, err.c_str(),
+            }
+            if (!allErrors.empty()) {
+                MessageBoxW(hDlg, allErrors.c_str(),
                             LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(), MB_OK | MB_ICONERROR);
+            }
+            if (okCount > 0) {
+                RefreshUninstallAppList(hDlg, st);
             }
             return TRUE;
         }
@@ -3780,6 +3804,14 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
         if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_ITEMCHANGED) {
             UpdateUninstallAppSelectionInfo(hDlg, st);
             return TRUE;
+        }
+        if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_KEYDOWN) {
+            auto* kd = reinterpret_cast<NMLVKEYDOWN*>(lParam);
+            if ((kd->wVKey == 'A' || kd->wVKey == 'a') && (GetKeyState(VK_CONTROL) & 0x8000)) {
+                HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+                if (hList) ListView_SetItemState(hList, -1, LVIS_SELECTED, LVIS_SELECTED);
+                return TRUE;
+            }
         }
         if (nm->code == PSN_SETACTIVE && st) {
             RefreshUninstallAppList(hDlg, st);
