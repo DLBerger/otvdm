@@ -2484,12 +2484,12 @@ void ApplyUniformWizardButtons(HWND hDlg, DWORD wizButtons, const std::wstring& 
     std::wstring paddedPrimary = PadLabelToWidth(hDlg, f, primaryText, maxW);
     std::wstring paddedCancel  = PadLabelToWidth(hDlg, f, cancelTxt, maxW);
     HWND hSheet = GetParent(hDlg);
-    SendMessageW(hSheet, PSM_SETWIZBUTTONS, 0, wizButtons);
     if (wizButtons & (PSWIZB_FINISH | PSWIZB_DISABLEDFINISH)) {
         SendMessageW(hSheet, PSM_SETFINISHTEXTW, 0, reinterpret_cast<LPARAM>(paddedPrimary.c_str()));
     } else if (wizButtons & PSWIZB_NEXT) {
         SendMessageW(hSheet, PSM_SETNEXTTEXTW, 0, reinterpret_cast<LPARAM>(paddedPrimary.c_str()));
     }
+    SendMessageW(hSheet, PSM_SETWIZBUTTONS, 0, wizButtons);
     SendMessageW(hSheet, PSM_SETBUTTONTEXTW, PSWIZB_CANCEL, reinterpret_cast<LPARAM>(paddedCancel.c_str()));
 }
 
@@ -3608,9 +3608,9 @@ static void UpdateUninstallAppSelectionInfo(HWND hDlg, const UninstallAppPageSta
                                         L"%1 application(s) detected.  %2 selected to uninstall.",
                                         {std::to_wstring(st->entries.size()), std::to_wstring(selCount)}).c_str());
     }
-    ApplyUniformWizardButtons(hDlg, PSWIZB_BACK | PSWIZB_FINISH,
-                              selCount > 0 ? LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall")
-                                           : LoadLocString(IDS_BTN_FINISHED, L"Finished"));
+    ApplyUniformWizardButtons(hDlg,
+                              PSWIZB_BACK | (selCount > 0 ? PSWIZB_FINISH : PSWIZB_DISABLEDFINISH),
+                              LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
 }
 
 static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
@@ -3635,6 +3635,7 @@ static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
     if (!st->entries.empty()) {
         ListView_SetItemState(hList, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
     }
+    ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE_USEHEADER);
     UpdateUninstallAppSelectionInfo(hDlg, st);
 }
 
