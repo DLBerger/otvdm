@@ -3593,6 +3593,24 @@ static std::wstring FindUninstallerCommandInDir(const std::wstring& dir) {
     return L"";
 }
 
+static void UpdateUninstallAppSelectionInfo(HWND hDlg, const UninstallAppPageState* st) {
+    if (!st) return;
+    HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+    if (st->entries.empty()) {
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        LoadLocString(IDS_UNINST_APP_NONE,
+                                      L"No detected 16-bit apps. Use Browse to select an exe or .otvdm file.").c_str());
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), FALSE);
+    } else {
+        UINT selCount = hList ? ListView_GetSelectedCount(hList) : 0;
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        FormatLocString(IDS_UNINST_APP_COUNT,
+                                        L"%1 application(s) detected.  %2 selected to uninstall.",
+                                        {std::to_wstring(st->entries.size()), std::to_wstring(selCount)}).c_str());
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), selCount > 0 ? TRUE : FALSE);
+    }
+}
+
 static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
     HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
     if (!hList || !st) return;
@@ -3612,19 +3630,10 @@ static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
         }
     }
 
-    if (st->entries.empty()) {
-        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
-                        LoadLocString(IDS_UNINST_APP_NONE,
-                                      L"No detected 16-bit apps. Use Browse to select an exe or .otvdm file.").c_str());
-        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), FALSE);
-    } else {
+    if (!st->entries.empty()) {
         ListView_SetItemState(hList, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
-        std::wstring cnt = std::to_wstring(st->entries.size());
-        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
-                        FormatLocString(IDS_UNINST_APP_COUNT,
-                                        L"%1 application(s) detected. Select one to uninstall.", {cnt}).c_str());
-        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), TRUE);
     }
+    UpdateUninstallAppSelectionInfo(hDlg, st);
 }
 
 static void RefreshUninstallAppList(HWND hDlg, UninstallAppPageState* st) {
@@ -3648,7 +3657,7 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
             {IDC_LBL_UNINST_APP_LIST,    IDS_DLG_UNINST_APP_LIST,    L"Detected 16-bit / OTVDM-installed applications:"},
             {IDC_BTN_UNINST_APP_BROWSE,  IDS_DLG_UNINST_APP_BROWSE,  L"Browse Exe / .otvdm..."},
             {IDC_BTN_UNINST_APP_REFRESH, IDS_DLG_UNINST_APP_REFRESH, L"Refresh"},
-            {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO"},
+            {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO, if present"},
             {IDC_BTN_UNINST_APP_NOW,     IDS_DLG_UNINST_APP_NOW,     L"Uninstall Selected"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kUninstAppLoc);
@@ -3769,9 +3778,7 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     case WM_NOTIFY: {
         auto* nm = reinterpret_cast<NMHDR*>(lParam);
         if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_ITEMCHANGED) {
-            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
-            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
-            EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), sel >= 0 ? TRUE : FALSE);
+            UpdateUninstallAppSelectionInfo(hDlg, st);
             return TRUE;
         }
         if (nm->code == PSN_SETACTIVE && st) {

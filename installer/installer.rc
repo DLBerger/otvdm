@@ -112,7 +112,7 @@ BEGIN
     CONTROL         "", IDC_LIST_UNINST_APPS, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 18, 324, 112
     PUSHBUTTON      "Browse Exe / .otvdm...", IDC_BTN_UNINST_APP_BROWSE, 8, 136, 150, 16
     PUSHBUTTON      "Refresh", IDC_BTN_UNINST_APP_REFRESH, 164, 136, 72, 16
-    AUTOCHECKBOX    "Remove leftover application folder and copied ISO", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
+    AUTOCHECKBOX    "Remove leftover application folder and copied ISO, if present", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
     PUSHBUTTON      "Uninstall Selected", IDC_BTN_UNINST_APP_NOW, 8, 174, 128, 18
     LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 142, 176, 190, 24
 END
