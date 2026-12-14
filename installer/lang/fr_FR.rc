@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Modifier otvdm.ini app..."
 
-    IDS_DLG_APP_CLEAR_INI       "Effacer INI app"
+    IDS_DLG_APP_CLEAR_INI       "Effacer otvdm.ini app"
 
     IDS_DLG_APP_RECORD          "Lancer && Enregistrer..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Sélectionner le dossier d'installation d'OTVDM :"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM requis"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM n'est pas encore installé dans le dossier cible. Installer OTVDM maintenant pour enregistrer l'application ?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Désinstaller une application 16 bits"
-    IDS_WIZARD_UNINST_APP_TITLE     "Désinstaller une application 16 bits"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Désinstaller les applications 16 bits"
+    IDS_WIZARD_UNINST_APP_TITLE     "Désinstaller les applications 16 bits"
     IDS_WIZARD_UNINST_APP_SUB       "Supprimer les applications 16 bits ou OTVDM et les dossiers restants."
     IDS_DLG_UNINST_APP_LIST         "Applications 16 bits / OTVDM détectées :"
     IDS_DLG_UNINST_APP_BROWSE       "Parcourir Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Actualiser"
-    IDS_DLG_UNINST_APP_FILES        "Supprimer le dossier d'application restant et l'ISO copiée"
-    IDS_DLG_UNINST_APP_NOW          "Désinstaller la sélection"
+    IDS_DLG_UNINST_APP_FILES        "Supprimer le dossier d'application restant et l'ISO copiée, le cas échéant"
     IDS_COL_APPLICATION             "Application"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Emplacement"
     IDS_UNINST_APP_NONE             "Aucune application 16 bits détectée. Utilisez Parcourir."
-    IDS_UNINST_APP_COUNT            "%1 application(s) détectée(s). Sélectionnez-en une."
+    IDS_UNINST_APP_COUNT            "%1 application(s) détectée(s).  %2 sélectionnée(s) pour désinstallation."
     IDS_UNINST_APP_BROWSE_TITLE     "Sélectionner un désinstalleur, Exe ou fichier .otvdm"
     IDS_ERR_COPY_FILE             "Échec de la copie du fichier : %1\nAssurez-vous qu'aucune application 16 bits n'est en cours d'exécution."
     IDS_UNINST_APP_DONE           "%1 - désinstalleur terminé."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Toutes les étapes sélectionnées sont terminées.
 
 Redémarrez l'Explorateur Windows (ou déconnectez-vous puis reconnectez-vous) pour charger la superposition d'icône 16 bits."
+    IDS_INI_CAT_WINDIR_PROGS      "Programmes WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Ajouter un mappage..."
+    IDS_INI_ADD_PROG_PROMPT       "Nom de l'exécutable hérité (ex. CALC.EXE) :"
+    IDS_INI_ADD_PROG_TARGET       "Exécutable cible :"
+    IDS_BTN_UNINSTALL               "Désinstaller"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Avertissement de fichier OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Non ajouté (dossiers introuvables sur le disque) :"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Ajouté avec dossier(s) manquant(s) :"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Dossier cible introuvable : %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Dossier ISO copié introuvable : %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Aucun dossier cible ou dossier ISO copié spécifié."
+    IDS_SCAN_APPS_TITLE             "Désinstaller les applications 16 bits"
+    IDS_SCAN_APPS_MSG               "Recherche des applications 16 bits installées..."
+    IDS_UNINST_PROTECTED_DIR        "Impossible de désinstaller un dossier protégé ou OTVDM :\n%1\n\nUtilisez 'Désinstaller OTVDM' sur la page d'accueil pour supprimer OTVDM lui-même."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - rien n'a été désinstallé ni supprimé (aucun programme de désinstallation trouvé et le dossier n'a pas été supprimé)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ne semble pas être une application 16 bits ou un programme de désinstallation, et aucun programme de désinstallation n'a été trouvé dans ce dossier.
+
+Voulez-vous vraiment l'ajouter à la liste de désinstallation ?"
+    IDS_UNINST_ADD_WARN2            "AVERTISSEMENT : Si vous désinstallez %1 avec la suppression du dossier activée, tout le dossier ci-dessous et tous ses fichiers peuvent être supprimés définitivement :
+%2
+
+Voulez-vous vraiment ajouter cet élément ?"
+    IDS_UNINST_EXEC_WARN1           "Les éléments sélectionnés incluent un ou plusieurs exécutables non 16 bits sans programme de désinstallation :%1
+
+Voulez-vous vraiment continuer ?"
+    IDS_UNINST_EXEC_WARN2           "DERNIER AVERTISSEMENT : Cette action peut supprimer définitivement le ou les dossiers suivants ainsi que tout leur contenu, et est irréversible :%1
+
+Continuer quand même ?"
 END
 

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Змінити otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Очистити INI"
+    IDS_DLG_APP_CLEAR_INI       "Очистити otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Запуск && Запис..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Виберіть папку інсталяції OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Потрібен OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ще не інстальовано в цільову папку. Інсталювати OTVDM зараз, щоб записати програму?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Видалити 16-бітну програму"
-    IDS_WIZARD_UNINST_APP_TITLE     "Видалення 16-бітної програми"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Видалити 16-розрядні програми"
+    IDS_WIZARD_UNINST_APP_TITLE     "Видалити 16-розрядні програми"
     IDS_WIZARD_UNINST_APP_SUB       "Видалення 16-бітних або встановлених через OTVDM програм і папок."
     IDS_DLG_UNINST_APP_LIST         "Виявлені 16-бітні / OTVDM програми:"
     IDS_DLG_UNINST_APP_BROWSE       "Огляд Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Оновити"
-    IDS_DLG_UNINST_APP_FILES        "Видалити залишену папку програми та скопійований ISO"
-    IDS_DLG_UNINST_APP_NOW          "Видалити вибране"
+    IDS_DLG_UNINST_APP_FILES        "Видалити залишену папку програми та скопійований ISO, якщо вони є"
     IDS_COL_APPLICATION             "Програма"
     IDS_COL_VERSION                 "Версія"
     IDS_COL_LOCATION                "Розташування"
     IDS_UNINST_APP_NONE             "16-бітних програм не виявлено. Скористайтеся Оглядом."
-    IDS_UNINST_APP_COUNT            "Виявлено програм: %1. Виберіть одну для видалення."
+    IDS_UNINST_APP_COUNT            "Виявлено програм: %1.  Вибрано для видалення: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Виберіть деінсталятор, Exe або файл .otvdm"
     IDS_ERR_COPY_FILE             "Не вдалося скопіювати файл: %1\nПереконайтеся, що 16-бітні програми не запущено."
     IDS_UNINST_APP_DONE           "%1 - деінсталятор завершено."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Усі вибрані кроки завершено.
 
 Перезапустіть Провідник Windows (або вийдіть і знову ввійдіть у систему), щоб завантажити 16-бітний значок накладання."
+    IDS_INI_CAT_WINDIR_PROGS      "Програми WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Додати зіставлення..."
+    IDS_INI_ADD_PROG_PROMPT       "Ім'я старого виконуваного файлу (напр. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Цільовий виконуваний файл:"
+    IDS_BTN_UNINSTALL               "Видалити"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Попередження файлу OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Не додано (папки не знайдено на диску):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Додано з відсутніми папками:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Цільову папку не знайдено: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Скопійовану папку ISO не знайдено: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Не вказано цільову або скопійовану папку ISO."
+    IDS_SCAN_APPS_TITLE             "Видалити 16-розрядні програми"
+    IDS_SCAN_APPS_MSG               "Пошук установлених 16-розрядних програм..."
+    IDS_UNINST_PROTECTED_DIR        "Неможливо видалити захищену папку або папку OTVDM:\n%1\n\nВикористовуйте 'Видалити OTVDM' на початковій сторінці, щоб видалити сам OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - нічого не видалено (деінсталятор не знайдено, а папку не видалено)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 не схоже на 16-розрядну програму або деінсталятор, і в цій папці не знайдено деінсталятора.
+
+Ви впевнені, що хочете додати його до списку видалення?"
+    IDS_UNINST_ADD_WARN2            "ПОПЕРЕДЖЕННЯ: Якщо ви продовжите видалення %1 з увімкненим видаленням папки, уся наведена нижче папка та всі файли в ній можуть бути назавжди видалені:
+%2
+
+Ви дійсно хочете додати цей елемент?"
+    IDS_UNINST_EXEC_WARN1           "Вибрані елементи містять один або кілька не-16-розрядних виконуваних файлів без деінсталятора:%1
+
+Ви впевнені, що хочете продовжити?"
+    IDS_UNINST_EXEC_WARN2           "ОСТАННЄ ПОПЕРЕДЖЕННЯ: Ця дія може назавжди видалити наведені нижче папки та весь їхній вміст і не може бути скасована:%1
+
+Усе одно продовжити?"
 END
 

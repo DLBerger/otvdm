@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Uredi otvdm.ini aplikacije..."
 
-    IDS_DLG_APP_CLEAR_INI       "Počisti INI"
+    IDS_DLG_APP_CLEAR_INI       "Počisti otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Zaženi && Posnemi..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Izberite namestitveno mapo OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Potreben je OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM še ni nameščen v ciljni mapi. Ali želite zdaj namestiti OTVDM za snemanje aplikacije?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odstrani 16-bitno aplikacijo"
-    IDS_WIZARD_UNINST_APP_TITLE     "Odstrani 16-bitno aplikacijo"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odstrani 16-bitne aplikacije"
+    IDS_WIZARD_UNINST_APP_TITLE     "Odstrani 16-bitne aplikacije"
     IDS_WIZARD_UNINST_APP_SUB       "Odstranitev 16-bitnih ali OTVDM aplikacij in preostalih map."
     IDS_DLG_UNINST_APP_LIST         "Zaznane 16-bitne / OTVDM aplikacije:"
     IDS_DLG_UNINST_APP_BROWSE       "Prebrskaj Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Osveži"
-    IDS_DLG_UNINST_APP_FILES        "Odstrani preostalo mapo aplikacije in kopirani ISO"
-    IDS_DLG_UNINST_APP_NOW          "Odstrani izbrano"
+    IDS_DLG_UNINST_APP_FILES        "Odstrani preostalo mapo aplikacije in kopirani ISO, če obstajata"
     IDS_COL_APPLICATION             "Aplikacija"
     IDS_COL_VERSION                 "Različica"
     IDS_COL_LOCATION                "Mesto"
     IDS_UNINST_APP_NONE             "16-bitnih aplikacij ni bilo zaznanih. Uporabite Prebrskaj."
-    IDS_UNINST_APP_COUNT            "Zaznanih aplikacij: %1. Izberite eno za odstranitev."
+    IDS_UNINST_APP_COUNT            "Zaznanih aplikacij: %1.  Izbranih za odstranitev: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Izberite odstranjevalec, Exe ali datoteko .otvdm"
     IDS_ERR_COPY_FILE             "Kopiranje datoteke ni uspelo: %1\nPrepričajte se, da ne teče nobena 16-bitna aplikacija."
     IDS_UNINST_APP_DONE           "%1 - odstranjevalec je končal."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Vsi izbrani koraki so dokončani.
 
 Za nalaganje 16-bitne prekrivne ikone znova zaženite Raziskovalca Windows (ali se odjavite in znova prijavite)."
+    IDS_INI_CAT_WINDIR_PROGS      "Programi WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Dodaj preslikavo programa..."
+    IDS_INI_ADD_PROG_PROMPT       "Ime starejše izvedljive datoteke (npr. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ciljna izvedljiva datoteka:"
+    IDS_BTN_UNINSTALL               "Odstrani"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Opozorilo datoteke OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Ni dodano (mape niso najdene na disku):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Dodano z manjkajočimi mapami:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Ciljna mapa ni najdena: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopirana mapa ISO ni najdena: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Ciljna ali kopirana mapa ISO ni določena."
+    IDS_SCAN_APPS_TITLE             "Odstrani 16-bitne aplikacije"
+    IDS_SCAN_APPS_MSG               "Iskanje nameščenih 16-bitnih aplikacij..."
+    IDS_UNINST_PROTECTED_DIR        "Zaščitene mape ali mape OTVDM ni mogoče odstraniti:\n%1\n\nZa odstranitev samega OTVDM uporabite 'Odstrani OTVDM' na začetni strani."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nič ni bilo odstranjeno (odstranjevalec ni bil najden in mapa ni bila izbrisana)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ni videti kot 16-bitna aplikacija ali odstranjevalec, v tej mapi pa ni bilo mogoče najti nobenega odstranjevalca.
+
+Ali ste prepričani, da ga želite dodati na seznam za odstranitev?"
+    IDS_UNINST_ADD_WARN2            "OPOZORILO: Če nadaljujete z odstranitvijo %1 z omogočenim brisanjem mape, se lahko celotna spodnja mapa in vse datoteke v njej trajno izbrišejo:
+%2
+
+Ali res želite dodati ta element?"
+    IDS_UNINST_EXEC_WARN1           "Izbrani elementi vključujejo eno ali več ne-16-bitnih izvedljivih datotek brez odstranjevalca:%1
+
+Ali ste prepričani, da želite nadaljevati?"
+    IDS_UNINST_EXEC_WARN2           "ZADNJE OPOZORILO: To dejanje lahko trajno izbriše naslednje mape in vso njihovo vsebino ter ga ni mogoče razveljaviti:%1
+
+Vseeno nadaljujem?"
 END
 

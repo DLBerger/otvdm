@@ -714,6 +714,8 @@ static UINT_PTR WINAPI SHELL_Execute16_Windows(const CHAR *lpCmd, int nShowCmd, 
 	return ret;
 }
 
+BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR buf, DWORD size);
+
 /*************************************************************************
  *                              ShellExecute            [SHELL.20]
  */
@@ -722,8 +724,17 @@ HINSTANCE16 WINAPI ShellExecute16( HWND16 hWnd, LPCSTR lpOperation,
                                    LPCSTR lpDirectory, INT16 iShowCmd )
 {
     void *callback = is_reactos_or_wine() ? (void*)SHELL_Execute16 : (void*)SHELL_Execute16_Windows;
+    char resolved[MAX_PATH];
     HINSTANCE rret1632 = WOWShellExecute(HWND_32(hWnd), lpOperation, lpFile, lpParameters,
         lpDirectory, iShowCmd, callback);
+    if (rret1632 == (HINSTANCE)ERROR_FILE_NOT_FOUND && lpFile &&
+        (!lpOperation || !_stricmp(lpOperation, "open")) &&
+        krnl386_resolve_windir_program(lpFile, resolved, sizeof(resolved)))
+    {
+        lpFile = resolved;
+        rret1632 = WOWShellExecute(HWND_32(hWnd), lpOperation, lpFile, lpParameters,
+            lpDirectory, iShowCmd, callback);
+    }
     if (rret1632 >= 32)
     {
         return HINSTANCE_16(rret1632);

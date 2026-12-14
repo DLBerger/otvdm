@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bearbeiten..."
 
-    IDS_DLG_APP_CLEAR_INI       "App-INI löschen"
+    IDS_DLG_APP_CLEAR_INI       "App-otvdm.ini löschen"
 
     IDS_DLG_APP_RECORD          "Starten && Aufzeichnen..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "OTVDM-Installationsordner auswählen:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM erforderlich"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ist im Zielordner noch nicht installiert. OTVDM jetzt installieren, um die Anwendung aufzuzeichnen?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-Bit-Anwendung deinstallieren"
-    IDS_WIZARD_UNINST_APP_TITLE     "16-Bit-Anwendung deinstallieren"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-Bit-Anwendungen deinstallieren"
+    IDS_WIZARD_UNINST_APP_TITLE     "16-Bit-Anwendungen deinstallieren"
     IDS_WIZARD_UNINST_APP_SUB       "16-Bit- oder über OTVDM installierte Anwendungen und Restordner entfernen."
     IDS_DLG_UNINST_APP_LIST         "Erkannte 16-Bit- / OTVDM-Anwendungen:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm durchsuchen..."
-    IDS_DLG_UNINST_APP_REFRESH      "Aktualisieren"
-    IDS_DLG_UNINST_APP_FILES        "Verbleibenden Anwendungsordner und kopierte ISO entfernen"
-    IDS_DLG_UNINST_APP_NOW          "Ausgewählte deinstallieren"
+    IDS_DLG_UNINST_APP_FILES        "Verbleibenden Anwendungsordner und kopierte ISO entfernen, falls vorhanden"
     IDS_COL_APPLICATION             "Anwendung"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Speicherort"
     IDS_UNINST_APP_NONE             "Keine 16-Bit-Apps erkannt. Nutzen Sie Durchsuchen."
-    IDS_UNINST_APP_COUNT            "%1 Anwendung(en) erkannt. Wählen Sie eine zum Deinstallieren."
+    IDS_UNINST_APP_COUNT            "%1 Anwendung(en) erkannt.  %2 zum Deinstallieren ausgewählt."
     IDS_UNINST_APP_BROWSE_TITLE     "Deinstallationsprogramm, App-Exe oder .otvdm-Datei wählen"
     IDS_ERR_COPY_FILE             "Datei konnte nicht kopiert werden: %1\nStellen Sie sicher, dass keine 16-Bit-Apps ausgeführt werden."
     IDS_UNINST_APP_DONE           "%1 - Deinstallationsprogramm abgeschlossen."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle ausgewählten Schritte wurden abgeschlossen.
 
 Starten Sie den Windows-Explorer neu (oder melden Sie sich ab und wieder an), um das 16-Bit-Symbol-Overlay zu laden."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-Programme"
+    IDS_INI_ADD_WINDIR_PROG       "Programmzuordnung hinzufügen..."
+    IDS_INI_ADD_PROG_PROMPT       "Name der alten Programmdatei (z. B. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Zielprogramm:"
+    IDS_BTN_UNINSTALL               "Deinstallieren"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM-Dateiwarnung"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nicht hinzugefügt (Ordner nicht auf Datenträger gefunden):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Mit fehlenden Ordnern hinzugefügt:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Zielordner nicht gefunden: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopierter ISO-Ordner nicht gefunden: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Kein Zielordner oder kopierter ISO-Ordner angegeben."
+    IDS_SCAN_APPS_TITLE             "16-Bit-Anwendungen deinstallieren"
+    IDS_SCAN_APPS_MSG               "Suche nach installierten 16-Bit-Anwendungen..."
+    IDS_UNINST_PROTECTED_DIR        "Geschütztes Verzeichnis oder OTVDM-Verzeichnis kann nicht deinstalliert werden:\n%1\n\nVerwenden Sie 'OTVDM deinstallieren' auf der Willkommensseite, um OTVDM selbst zu entfernen."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nichts wurde deinstalliert oder entfernt (kein Deinstallationsprogramm gefunden und Ordner wurde nicht entfernt)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 scheint keine 16-Bit-Anwendung oder kein Deinstallationsprogramm zu sein, und in diesem Ordner wurde kein Deinstallationsprogramm gefunden.
+
+Möchten Sie es wirklich zur Deinstallationsliste hinzufügen?"
+    IDS_UNINST_ADD_WARN2            "WARNUNG: Wenn Sie %1 mit aktivierter Ordnerentfernung deinstallieren, können der gesamte unten stehende Ordner und alle darin enthaltenen Dateien dauerhaft gelöscht werden:
+%2
+
+Möchten Sie dieses Element wirklich hinzufügen?"
+    IDS_UNINST_EXEC_WARN1           "Die ausgewählten Elemente enthalten eine oder mehrere Nicht-16-Bit-Programmdateien ohne Deinstallationsprogramm:%1
+
+Möchten Sie wirklich fortfahren?"
+    IDS_UNINST_EXEC_WARN2           "LETZTE WARNUNG: Diese Aktion kann die folgenden Ordner und deren gesamten Inhalt dauerhaft löschen und nicht rückgängig gemacht werden:%1
+
+Trotzdem fortfahren?"
 END
 

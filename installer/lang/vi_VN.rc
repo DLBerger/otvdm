@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Sửa otvdm.ini ứng dụng..."
 
-    IDS_DLG_APP_CLEAR_INI       "Xóa INI"
+    IDS_DLG_APP_CLEAR_INI       "Xóa otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Chạy && Ghi..."
 
@@ -229,18 +229,16 @@ BEGIN
     IDS_PROMPT_OTVDM_REQ_TITLE   "Cần có OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM chưa được cài đặt tại thư mục đích. Cài đặt OTVDM ngay để ghi lại ứng dụng?"
     IDS_DLG_WELCOME_RAD_UNINST_APP  "Gỡ cài đặt ứng dụng 16-bit"
-    IDS_WIZARD_UNINST_APP_TITLE     "Gỡ cài đặt Ứng dụng 16-bit"
+    IDS_WIZARD_UNINST_APP_TITLE     "Gỡ cài đặt ứng dụng 16-bit"
     IDS_WIZARD_UNINST_APP_SUB       "Xóa các ứng dụng 16-bit hoặc cài qua OTVDM cùng thư mục còn sót."
     IDS_DLG_UNINST_APP_LIST         "Các ứng dụng 16-bit / OTVDM được phát hiện:"
     IDS_DLG_UNINST_APP_BROWSE       "Duyệt Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Làm mới"
-    IDS_DLG_UNINST_APP_FILES        "Xóa thư mục ứng dụng còn lại và ISO đã sao chép"
-    IDS_DLG_UNINST_APP_NOW          "Gỡ cài đặt mục đã chọn"
+    IDS_DLG_UNINST_APP_FILES        "Xóa thư mục ứng dụng còn lại và ISO đã sao chép, nếu có"
     IDS_COL_APPLICATION             "Ứng dụng"
     IDS_COL_VERSION                 "Phiên bản"
     IDS_COL_LOCATION                "Vị trí"
     IDS_UNINST_APP_NONE             "Không phát hiện ứng dụng 16-bit nào. Hãy dùng Duyệt."
-    IDS_UNINST_APP_COUNT            "Đã phát hiện %1 ứng dụng. Chọn một ứng dụng để gỡ."
+    IDS_UNINST_APP_COUNT            "Đã phát hiện %1 ứng dụng.  Đã chọn %2 để gỡ cài đặt."
     IDS_UNINST_APP_BROWSE_TITLE     "Chọn trình gỡ cài đặt, tệp Exe hoặc .otvdm"
     IDS_ERR_COPY_FILE             "Không thể sao chép tệp: %1\nĐảm bảo không có ứng dụng 16-bit nào đang chạy."
     IDS_UNINST_APP_DONE           "%1 - trình gỡ cài đặt đã hoàn tất."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Tất cả các bước đã chọn đã hoàn tất.
 
 Hãy khởi động lại Windows Explorer (hoặc đăng xuất rồi đăng nhập lại) để tải lớp phủ biểu tượng 16-bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Chương trình WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Thêm ánh xạ chương trình..."
+    IDS_INI_ADD_PROG_PROMPT       "Tên tệp thực thi cũ (vd. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Tệp thực thi đích:"
+    IDS_BTN_UNINSTALL               "Gỡ cài đặt"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Cảnh báo tệp OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Không thêm (không tìm thấy thư mục trên đĩa):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Đã thêm với thư mục bị thiếu:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Không tìm thấy thư mục đích: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Không tìm thấy thư mục ISO đã sao chép: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Chưa chỉ định thư mục đích hoặc thư mục ISO đã sao chép."
+    IDS_SCAN_APPS_TITLE             "Gỡ cài đặt ứng dụng 16-bit"
+    IDS_SCAN_APPS_MSG               "Đang tìm kiếm các ứng dụng 16-bit đã cài đặt..."
+    IDS_UNINST_PROTECTED_DIR        "Không thể gỡ cài đặt thư mục được bảo vệ hoặc thư mục OTVDM:\n%1\n\nHãy dùng 'Gỡ cài đặt OTVDM' ở trang chào mừng để xóa chính OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - không có gì được gỡ cài đặt hoặc xóa (không tìm thấy trình gỡ cài đặt và thư mục không bị xóa)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 có vẻ không phải là ứng dụng 16-bit hoặc trình gỡ cài đặt, và không tìm thấy trình gỡ cài đặt nào trong thư mục đó.
+
+Bạn có chắc muốn thêm vào danh sách gỡ cài đặt không?"
+    IDS_UNINST_ADD_WARN2            "CẢNH BÁO: Nếu bạn tiếp tục gỡ cài đặt %1 khi bật tùy chọn xóa thư mục, toàn bộ thư mục bên dưới và mọi tệp bên trong có thể bị xóa vĩnh viễn:
+%2
+
+Bạn có thực sự muốn thêm mục này không?"
+    IDS_UNINST_EXEC_WARN1           "Các mục đã chọn bao gồm một hoặc nhiều tệp thực thi không phải 16-bit và không có trình gỡ cài đặt:%1
+
+Bạn có chắc muốn tiếp tục không?"
+    IDS_UNINST_EXEC_WARN2           "CẢNH BÁO CUỐI CÙNG: Hành động này có thể xóa vĩnh viễn các thư mục sau cùng toàn bộ nội dung bên trong và không thể hoàn tác:%1
+
+Vẫn tiếp tục chứ?"
 END
 

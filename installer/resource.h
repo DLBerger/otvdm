@@ -23,6 +23,8 @@
 #define IDD_INI_FIELD_EDIT      313
 #define IDD_ISO_NONSTANDARD     314
 #define IDD_ISO_PROGRESS        315
+#define IDD_ADD_WINDIR_PROG     316
+#define IDD_SCAN_PROGRESS       317
 
 // Welcome Page Controls
 #define IDC_STATIC_STATUS       1001
@@ -137,10 +139,15 @@
 // Uninstall 16-bit App Page Controls
 #define IDC_LIST_UNINST_APPS       1160
 #define IDC_BTN_UNINST_APP_BROWSE  1161
-#define IDC_BTN_UNINST_APP_REFRESH 1162
 #define IDC_CHK_UNINST_APP_FILES   1163
-#define IDC_BTN_UNINST_APP_NOW     1164
 #define IDC_STATIC_UNINST_APP_INFO 1165
+#define IDC_STATIC_SCAN_MSG        1166
+#define IDC_PROGRESS_SCAN          1167
+#define IDC_STATIC_ADD_PROG_PROMPT 1170
+#define IDC_EDIT_ADD_PROG_NAME     1171
+#define IDC_STATIC_ADD_PROG_TARGET 1172
+#define IDC_EDIT_ADD_PROG_TARGET   1173
+#define IDC_BTN_ADD_PROG_BROWSE    1174
 
 // Static Label / Groupbox IDs for Localization
 #define IDC_LBL_WELCOME_STATUS_GRP 1200

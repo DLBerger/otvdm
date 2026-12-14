@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Muuda rakenduse otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Tühjenda INI"
+    IDS_DLG_APP_CLEAR_INI       "Tühjenda otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Käivita && Salvesta..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Valige OTVDM installikaust:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM on nõutav"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole veel sihtkausta installitud. Kas installida OTVDM kohe, et rakendust salvestada?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalli 16-bitine rakendus"
-    IDS_WIZARD_UNINST_APP_TITLE     "Desinstalli 16-bitine rakendus"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalli 16-bitised rakendused"
+    IDS_WIZARD_UNINST_APP_TITLE     "Desinstalli 16-bitised rakendused"
     IDS_WIZARD_UNINST_APP_SUB       "Eemalda 16-bitised või OTVDM-iga installitud rakendused ja jääkkaustad."
     IDS_DLG_UNINST_APP_LIST         "Tuvastatud 16-bitised / OTVDM rakendused:"
     IDS_DLG_UNINST_APP_BROWSE       "Sirvi Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Värskenda"
-    IDS_DLG_UNINST_APP_FILES        "Eemalda järelejäänud rakenduse kaust ja kopeeritud ISO"
-    IDS_DLG_UNINST_APP_NOW          "Desinstalli valitud"
+    IDS_DLG_UNINST_APP_FILES        "Eemalda järelejäänud rakenduse kaust ja kopeeritud ISO, kui need on olemas"
     IDS_COL_APPLICATION             "Rakendus"
     IDS_COL_VERSION                 "Versioon"
     IDS_COL_LOCATION                "Asukoht"
     IDS_UNINST_APP_NONE             "16-bitiseid rakendusi ei tuvastatud. Kasutage nuppu Sirvi."
-    IDS_UNINST_APP_COUNT            "Tuvastati %1 rakendus(t). Valige desinstallimiseks üks."
+    IDS_UNINST_APP_COUNT            "Tuvastati %1 rakendus(t).  Desinstallimiseks valitud: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Valige desinstaller, Exe või .otvdm fail"
     IDS_ERR_COPY_FILE             "Faili kopeerimine ebaõnnestus: %1\nVeenduge, et ükski 16-bitine rakendus ei töötaks."
     IDS_UNINST_APP_DONE           "%1 - desinstaller lõpetas."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Kõik valitud toimingud on lõpetatud.
 
 16-bitise ikoonikatte laadimiseks taaskäivitage Windows Explorer (või logige välja ja uuesti sisse)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmid"
+    IDS_INI_ADD_WINDIR_PROG       "Lisa programmi vastendus..."
+    IDS_INI_ADD_PROG_PROMPT       "Vanema käivitusfaili nimi (nt CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Sihtkäivitusfail:"
+    IDS_BTN_UNINSTALL               "Desinstalli"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM-faili hoiatus"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Ei lisatud (kaustu ei leitud kettalt):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Lisatud puuduva(te) kausta(de)ga:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Sihtkausta ei leitud: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopeeritud ISO kausta ei leitud: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Sihtkausta ega kopeeritud ISO kausta pole määratud."
+    IDS_SCAN_APPS_TITLE             "Desinstalli 16-bitised rakendused"
+    IDS_SCAN_APPS_MSG               "Otsin installitud 16-bitiseid rakendusi..."
+    IDS_UNINST_PROTECTED_DIR        "Kaitstud kausta või OTVDM kausta ei saa desinstallida:\n%1\n\nOTVDM-i enda eemaldamiseks kasutage avalehel valikut 'Desinstalli OTVDM'."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - midagi ei desinstallitud ega eemaldatud (desinstallijat ei leitud ja kausta ei eemaldatud)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ei tundu olevat 16-bitine rakendus ega desinstallija ning selles kaustas ei leitud desinstallijat.
+
+Kas olete kindel, et soovite selle desinstallimise loendisse lisada?"
+    IDS_UNINST_ADD_WARN2            "HOIATUS: Kui jätkate %1 desinstallimist koos kausta eemaldamisega, võidakse kogu allolev kaust ja kõik selles olevad failid jäädavalt kustutada:
+%2
+
+Kas soovite tõesti selle üksuse lisada?"
+    IDS_UNINST_EXEC_WARN1           "Valitud üksused sisaldavad ühte või mitut mitte-16-bitist käivitatavat faili ilma desinstallijata:%1
+
+Kas olete kindel, et soovite jätkata?"
+    IDS_UNINST_EXEC_WARN2           "VIIMANE HOIATUS: See toiming võib järgmised kaustad ja kogu nende sisu jäädavalt kustutada ning seda ei saa tagasi võtta:%1
+
+Kas jätkata siiski?"
 END
 

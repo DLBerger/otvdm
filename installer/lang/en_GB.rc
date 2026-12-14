@@ -84,7 +84,7 @@ BEGIN
     IDS_DLG_APP_TARGET          "App Folder:"
     IDS_DLG_APP_32BIT           "32-bit application with 16-bit installer"
     IDS_DLG_APP_EDIT_INI        "Edit App otvdm.ini..."
-    IDS_DLG_APP_CLEAR_INI       "Clear App INI"
+    IDS_DLG_APP_CLEAR_INI       "Clear App otvdm.ini"
     IDS_DLG_APP_RECORD          "Launch && Record..."
     IDS_DLG_APP_CLEAR_STEPS     "Clear Steps"
     IDS_DLG_APP_STEPS_INIT      "Recorded steps: 0"
@@ -129,19 +129,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Select OTVDM installation folder:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Required"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM is not installed at the target folder yet. Install OTVDM now so the app can be recorded?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Uninstall 16-bit application"
-    IDS_WIZARD_UNINST_APP_TITLE     "Uninstall 16-bit Application"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Uninstall 16-bit applications"
+    IDS_WIZARD_UNINST_APP_TITLE     "Uninstall 16-bit Applications"
     IDS_WIZARD_UNINST_APP_SUB       "Remove 16-bit or OTVDM-installed applications and leftover folders."
     IDS_DLG_UNINST_APP_LIST         "Detected 16-bit / OTVDM-installed applications:"
-    IDS_DLG_UNINST_APP_BROWSE       "Browse Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Refresh"
-    IDS_DLG_UNINST_APP_FILES        "Remove leftover application folder and copied ISO"
-    IDS_DLG_UNINST_APP_NOW          "Uninstall Selected"
+    IDS_DLG_UNINST_APP_BROWSE       "Browse .exe/.otvdm..."
+    IDS_DLG_UNINST_APP_FILES        "Remove leftover application folder and copied ISO, if present"
     IDS_COL_APPLICATION             "Application"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Location"
     IDS_UNINST_APP_NONE             "No detected 16-bit apps. Use Browse to select an exe or .otvdm file."
-    IDS_UNINST_APP_COUNT            "%1 application(s) detected. Select one to uninstall."
+    IDS_UNINST_APP_COUNT            "%1 application(s) detected.  %2 selected to uninstall."
     IDS_UNINST_APP_BROWSE_TITLE     "Select Uninstaller, App Exe, or .otvdm File"
     IDS_ERR_COPY_FILE             "Failed to copy file: %1\nEnsure no 16-bit apps are running."
     IDS_UNINST_APP_DONE           "%1 - uninstaller completed."
@@ -153,4 +151,32 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "All selected steps completed.
 
 Restart Windows Explorer (or sign out and back in) to load the 16-bit icon overlay."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir Programs"
+    IDS_INI_ADD_WINDIR_PROG       "Add Program Mapping..."
+    IDS_INI_ADD_PROG_PROMPT       "Legacy executable name (e.g. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Target executable:"
+    IDS_BTN_UNINSTALL               "Uninstall"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM File Warning"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Not added (folders not found on disk):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Added with missing folder(s):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Target folder not found: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Copied ISO folder not found: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  No target or copied ISO folder specified."
+    IDS_SCAN_APPS_TITLE             "Uninstall 16-bit Applications"
+    IDS_SCAN_APPS_MSG               "Searching for installed 16-bit applications..."
+    IDS_UNINST_PROTECTED_DIR        "Cannot uninstall protected or OTVDM directory:\n%1\n\nUse 'Uninstall OTVDM' on the Welcome page to remove OTVDM itself."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nothing was uninstalled or removed (no uninstaller found, and the folder was not removed)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 does not appear to be a 16-bit application or uninstaller, and no uninstaller was found in that folder.
+
+Are you sure you want to add it to the uninstall list?"
+    IDS_UNINST_ADD_WARN2            "WARNING: If you proceed to uninstall %1 with folder removal enabled, the entire folder below and all files inside it may be permanently deleted:
+%2
+
+Do you really want to add this item?"
+    IDS_UNINST_EXEC_WARN1           "The selected items include one or more non-16-bit executables with no uninstaller:%1
+
+Are you sure you want to proceed?"
+    IDS_UNINST_EXEC_WARN2           "FINAL WARNING: This action can permanently delete the following folder(s) and all their contents, and cannot be undone:%1
+
+Proceed anyway?"
 END

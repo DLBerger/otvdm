@@ -50,6 +50,7 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
 // Helpers exposed for unit testing command splitting and elevation wrapping.
 void SplitUninstallCommand(const std::wstring& cmd, std::wstring& outExe, std::wstring& outArgs);
 bool IsSafeAppInstallDir(const std::wstring& dir, const std::wstring& otvdmDir = L"");
+bool Is16BitNeExecutable(const std::wstring& path);
 std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
                                            const std::wstring& cleanupDir = L"");
 
@@ -68,6 +69,7 @@ struct InstalledAppEntry {
     std::wstring regSubkey; // e.g. "32:<subkey>" or "64:<subkey>", empty if browsed
     bool isOtvdmManaged = false;
     bool is16BitUninstaller = false;
+    bool requiresConfirm = false;
 };
 
 // Scans HKLM\...\Uninstall (32-bit and 64-bit views) for OTVDM-managed entries

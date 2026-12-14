@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "编辑应用 otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "清除应用 INI"
+    IDS_DLG_APP_CLEAR_INI       "清除应用 otvdm.ini"
 
     IDS_DLG_APP_RECORD          "启动并录制..."
 
@@ -233,14 +233,12 @@ BEGIN
     IDS_WIZARD_UNINST_APP_SUB       "移除 16 位或通过 OTVDM 安装的应用程序及残留文件夹。"
     IDS_DLG_UNINST_APP_LIST         "检测到的 16 位 / OTVDM 应用程序:"
     IDS_DLG_UNINST_APP_BROWSE       "浏览 Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "刷新"
-    IDS_DLG_UNINST_APP_FILES        "移除残留的应用程序文件夹和复制的 ISO"
-    IDS_DLG_UNINST_APP_NOW          "卸载所选程序"
+    IDS_DLG_UNINST_APP_FILES        "移除残留的应用程序文件夹和复制的 ISO（如果存在）"
     IDS_COL_APPLICATION             "应用程序"
     IDS_COL_VERSION                 "版本"
     IDS_COL_LOCATION                "位置"
     IDS_UNINST_APP_NONE             "未检测到 16 位应用。请使用“浏览”选择 exe 或 .otvdm 文件。"
-    IDS_UNINST_APP_COUNT            "检测到 %1 个应用程序。请选择一个进行卸载。"
+    IDS_UNINST_APP_COUNT            "检测到 %1 个应用程序。  已选择 %2 个进行卸载。"
     IDS_UNINST_APP_BROWSE_TITLE     "选择卸载程序、应用 Exe 或 .otvdm 文件"
     IDS_ERR_COPY_FILE             "复制文件失败: %1\n请确保没有正在运行的 16 位应用程序。"
     IDS_UNINST_APP_DONE           "%1 - 卸载程序已完成。"
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "所有选定步骤已完成。
 
 请重新启动 Windows 资源管理器（或注销并重新登录）以加载 16 位图标角标。"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir 程序"
+    IDS_INI_ADD_WINDIR_PROG       "添加程序映射..."
+    IDS_INI_ADD_PROG_PROMPT       "旧版可执行文件名 (例如 CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "目标可执行文件:"
+    IDS_BTN_UNINSTALL               "卸载"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM 文件警告"
+    IDS_UNINST_OTVDM_NOT_ADDED      "未添加（磁盘上未找到文件夹）："
+    IDS_UNINST_OTVDM_ADDED_MISSING  "已添加，但缺少文件夹："
+    IDS_UNINST_OTVDM_NO_TARGET      "  未找到目标文件夹：%1"
+    IDS_UNINST_OTVDM_NO_ISO         "  未找到复制的 ISO 文件夹：%1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  未指定目标文件夹或复制的 ISO 文件夹。"
+    IDS_SCAN_APPS_TITLE             "卸载 16 位应用程序"
+    IDS_SCAN_APPS_MSG               "正在搜索已安装的 16 位应用程序..."
+    IDS_UNINST_PROTECTED_DIR        "无法卸载受保护的目录或 OTVDM 目录：\n%1\n\n请使用欢迎页面上的“卸载 OTVDM”来删除 OTVDM 本身。"
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - 未卸载或删除任何内容（未找到卸载程序，且未删除该文件夹）。"
+    IDS_UNINST_NOT_16BIT_EXE        "%1 似乎不是 16 位应用程序或卸载程序，且在该文件夹中未找到卸载程序。
+
+确定要将其添加到卸载列表吗？"
+    IDS_UNINST_ADD_WARN2            "警告：如果在启用删除文件夹的情况下继续卸载 %1，下面的整个文件夹及其中的所有文件都可能会被永久删除：
+%2
+
+确定要添加此项吗？"
+    IDS_UNINST_EXEC_WARN1           "所选项目包含一个或多个没有卸载程序的非 16 位可执行文件：%1
+
+确定要继续吗？"
+    IDS_UNINST_EXEC_WARN2           "最后警告：此操作可能会永久删除以下文件夹及其所有内容，且无法撤销：%1
+
+仍要继续吗？"
 END
 

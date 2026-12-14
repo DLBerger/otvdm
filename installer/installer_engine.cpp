@@ -628,10 +628,29 @@ ScopedAppIniLaunch::~ScopedAppIniLaunch() {
         } else {
             SetEnvironmentVariableW(L"OTVDM_INI", nullptr);
         }
-        std::error_code ec;
-        fs::remove(tempIniPath_, ec);
+        if (deleteOnExit_) {
+            std::error_code ec;
+            fs::remove(tempIniPath_, ec);
+        }
         tempIniPath_.clear();
     }
+}
+
+bool ScopedAppIniLaunch::ActivateExisting(const std::wstring& existingIniPath) {
+    if (existingIniPath.empty()) return false;
+    wchar_t prevBuf[4096] = {};
+    DWORD prevLen = GetEnvironmentVariableW(L"OTVDM_INI", prevBuf, 4096);
+    if (prevLen > 0 && prevLen < 4096) {
+        hadPrevEnv_ = true;
+        prevEnvIni_ = prevBuf;
+    } else if (GetLastError() != ERROR_ENVVAR_NOT_FOUND) {
+        hadPrevEnv_ = true;
+        prevEnvIni_.clear();
+    }
+    SetEnvironmentVariableW(L"OTVDM_INI", existingIniPath.c_str());
+    tempIniPath_ = existingIniPath;
+    deleteOnExit_ = false;
+    return true;
 }
 
 bool ScopedAppIniLaunch::Activate(const std::wstring& otvdmDir,
@@ -884,9 +903,23 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
             EnsureWinDirEnvFor32BitApp(effectiveOverrides);
         }
 
+        std::wstring targetAppDir = Utf8ToWide(app.targetDir);
+        bool wroteIniBeforeLaunch = false;
         ScopedAppIniLaunch scopedIni;
-        if (!scopedIni.Activate(otvdmDir, effectiveOverrides, errorOut)) {
-            return false;
+        if (!effectiveOverrides.empty()) {
+            if (!app.is32BitWith16BitInstaller && !targetAppDir.empty()) {
+                std::wstring writtenIni;
+                if (!WritePerAppOtvdmIni(otvdmDir, targetAppDir, effectiveOverrides, writtenIni, errorOut)) {
+                    return false;
+                }
+                if (!writtenIni.empty()) {
+                    log(L"Wrote per-application otvdm.ini to: " + writtenIni);
+                    scopedIni.ActivateExisting(writtenIni);
+                    wroteIniBeforeLaunch = true;
+                }
+            } else if (!scopedIni.Activate(otvdmDir, effectiveOverrides, errorOut)) {
+                return false;
+            }
         }
 
         std::wstring launchArgs;
@@ -941,8 +974,7 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
             }
         }
 
-        if (!effectiveOverrides.empty()) {
-            std::wstring targetAppDir = Utf8ToWide(app.targetDir);
+        if (!effectiveOverrides.empty() && !app.is32BitWith16BitInstaller && !wroteIniBeforeLaunch) {
             if (targetAppDir.empty()) {
                 auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
                 if (!newDirs.empty()) targetAppDir = newDirs.front();

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Uredi otvdm.ini aplikacije..."
 
-    IDS_DLG_APP_CLEAR_INI       "Očisti INI"
+    IDS_DLG_APP_CLEAR_INI       "Očisti otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Pokreni && Snimi..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Odaberite instalacijsku mapu za OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Potreban je OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM još nije instaliran u ciljnoj mapi. Želite li sada instalirati OTVDM kako bi se aplikacija mogla snimiti?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Deinstaliraj 16-bitnu aplikaciju"
-    IDS_WIZARD_UNINST_APP_TITLE     "Deinstaliraj 16-bitnu aplikaciju"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Deinstaliraj 16-bitne aplikacije"
+    IDS_WIZARD_UNINST_APP_TITLE     "Deinstaliraj 16-bitne aplikacije"
     IDS_WIZARD_UNINST_APP_SUB       "Uklanjanje 16-bitnih ili OTVDM aplikacija i preostalih mapa."
     IDS_DLG_UNINST_APP_LIST         "Otkrivene 16-bitne / OTVDM aplikacije:"
     IDS_DLG_UNINST_APP_BROWSE       "Pregledaj Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Osvježi"
-    IDS_DLG_UNINST_APP_FILES        "Ukloni preostalu mapu aplikacije i kopirani ISO"
-    IDS_DLG_UNINST_APP_NOW          "Deinstaliraj odabrano"
+    IDS_DLG_UNINST_APP_FILES        "Ukloni preostalu mapu aplikacije i kopirani ISO, ako postoje"
     IDS_COL_APPLICATION             "Aplikacija"
     IDS_COL_VERSION                 "Verzija"
     IDS_COL_LOCATION                "Lokacija"
     IDS_UNINST_APP_NONE             "Nisu otkrivene 16-bitne aplikacije. Koristite Pregledaj."
-    IDS_UNINST_APP_COUNT            "Otkriveno %1 aplikacija. Odaberite jednu za deinstalaciju."
+    IDS_UNINST_APP_COUNT            "Otkriveno %1 aplikacija.  Odabrano za deinstalaciju: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Odaberite program za deinstalaciju, Exe ili .otvdm"
     IDS_ERR_COPY_FILE             "Kopiranje datoteke nije uspjelo: %1\nProvjerite da nijedna 16-bitna aplikacija nije pokrenuta."
     IDS_UNINST_APP_DONE           "%1 - program za deinstalaciju dovršen."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Svi odabrani koraci su dovršeni.
 
 Ponovno pokrenite Windows Explorer (ili se odjavite i ponovno prijavite) kako biste učitali 16-bitni prekrivni znak ikone."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir programi"
+    IDS_INI_ADD_WINDIR_PROG       "Dodaj mapiranje programa..."
+    IDS_INI_ADD_PROG_PROMPT       "Naziv starije izvršne datoteke (npr. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ciljna izvršna datoteka:"
+    IDS_BTN_UNINSTALL               "Deinstaliraj"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Upozorenje OTVDM datoteke"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nije dodano (mape nisu pronađene na disku):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Dodano s nedostajućim mapama:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Ciljna mapa nije pronađena: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopirana ISO mapa nije pronađena: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nije navedena ciljna niti kopirana ISO mapa."
+    IDS_SCAN_APPS_TITLE             "Deinstaliraj 16-bitne aplikacije"
+    IDS_SCAN_APPS_MSG               "Traženje instaliranih 16-bitnih aplikacija..."
+    IDS_UNINST_PROTECTED_DIR        "Nije moguće deinstalirati zaštićenu mapu ili OTVDM mapu:\n%1\n\nKoristite 'Deinstaliraj OTVDM' na početnoj stranici za uklanjanje samog OTVDM-a."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - ništa nije deinstalirano ni uklonjeno (program za deinstalaciju nije pronađen i mapa nije uklonjena)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ne izgleda kao 16-bitna aplikacija ili program za deinstalaciju, a u toj mapi nije pronađen program za deinstalaciju.
+
+Jeste li sigurni da ga želite dodati na popis za deinstalaciju?"
+    IDS_UNINST_ADD_WARN2            "UPOZORENJE: Ako nastavite s deinstalacijom %1 uz uključeno uklanjanje mape, cijela mapa u nastavku i sve datoteke u njoj mogu biti trajno izbrisane:
+%2
+
+Želite li zaista dodati ovu stavku?"
+    IDS_UNINST_EXEC_WARN1           "Odabrane stavke uključuju jednu ili više ne-16-bitnih izvršnih datoteka bez programa za deinstalaciju:%1
+
+Jeste li sigurni da želite nastaviti?"
+    IDS_UNINST_EXEC_WARN2           "ZADNJE UPOZORENJE: Ova radnja može trajno izbrisati sljedeće mape i sav njihov sadržaj te se ne može poništiti:%1
+
+Svejedno nastaviti?"
 END
 

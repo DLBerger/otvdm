@@ -1410,6 +1410,21 @@ HANDLE WINAPI LoadModule_wine_implementation(LPCSTR name, LPVOID paramBlock, HAN
                 ERR("ShellExecute Failed err = %u, %d\n", GetLastError(), sei.hInstApp);
             ret = sei.hInstApp;
         }
+        else if (error == ERROR_ACCESS_DENIED || error == 1920 /* ERROR_CANT_ACCESS_FILE */)
+        {
+            SHELLEXECUTEINFOA sei = { 0 };
+            sei.cbSize = sizeof(sei);
+            sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI;
+            sei.lpFile = filename;
+            sei.lpParameters = p;
+            sei.nShow = startup.dwFlags ? startup.wShowWindow : SW_NORMAL;
+            sei.lpVerb = "open";
+            if (ShellExecuteExA(&sei))
+            {
+                *result = sei.hProcess;
+                ret = 33;
+            }
+        }
         /**/
     }
 
@@ -1420,7 +1435,9 @@ LPCSTR RedirectSystemDir(LPCSTR path, LPSTR to, size_t max_len);
 /**********************************************************************
  *          LoadModule      (KERNEL.45)
  */
-HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
+BOOL WINAPI krnl386_resolve_windir_program(LPCSTR name, LPSTR resolved, DWORD resolved_size);
+
+static HINSTANCE16 load_module16_impl( LPCSTR name, LPVOID paramBlock, BOOL do_redirect )
 {
     BOOL lib_only = !paramBlock || (paramBlock == (LPVOID)-1);
     LOADPARAMS16 *params;
@@ -1432,7 +1449,8 @@ HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
     if (name == NULL) return 0;
 
     char buf[MAX_PATH];
-    name = RedirectSystemDir(name, buf, MAX_PATH);
+    if (do_redirect)
+        name = RedirectSystemDir(name, buf, MAX_PATH);
     TRACE("name %s, paramBlock %p\n", name, paramBlock);
 
     /* Load module */
@@ -1454,8 +1472,35 @@ HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
         /* Main case: load first instance of NE module */
         params = paramBlock;
         SEGPTR cmdline = IsBadReadPtr(params, 8) ? NULL : params->cmdLine;
-        if ((hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline)) < 32)
+        if (!do_redirect && !lib_only)
         {
+            DWORD binType = 0;
+            DWORD attrs = GetFileAttributesA(name);
+            if (GetBinaryTypeA(name, &binType) ||
+                (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT)))
+            {
+                hModule = 21; /* Win32/Win64 PE binary - bypass OpenFile16/RedirectSystemDir */
+            }
+            else
+            {
+                hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline);
+            }
+        }
+        else
+        {
+            hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline);
+        }
+        if (hModule < 32)
+        {
+            if (!lib_only && hModule == ERROR_FILE_NOT_FOUND)
+            {
+                char fallback[MAX_PATH] = "";
+                if (krnl386_resolve_windir_program(name, fallback, sizeof(fallback)))
+                {
+                    name = fallback;
+                    hModule = MODULE_LoadModule16(name, FALSE, lib_only, cmdline);
+                }
+            }
             if (hModule == 21/* win32 */)
             {
                 LOADPARMS32 paramBlock32;
@@ -1508,6 +1553,11 @@ HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
         curdir = (LPCSTR)params->reserved;
     }
     return NE_CreateThread( pModule, cmdShow, cmdline, curdir);
+}
+
+HINSTANCE16 WINAPI LoadModule16( LPCSTR name, LPVOID paramBlock )
+{
+    return load_module16_impl( name, paramBlock, TRUE );
 }
 
 
@@ -2062,7 +2112,14 @@ HINSTANCE16 WINAPI WinExec16(LPCSTR lpCmdLine, UINT16 nCmdShow)
         if ((ret == ERROR_FILE_NOT_FOUND) && SearchPathA( NULL, name, ".exe", sizeof(buffer), buffer, NULL ))
             ret = 21;  // check the real path for a host 32bit or 64bit exe
     }
-    else ret = ERROR_FILE_NOT_FOUND;
+    else
+    {
+        char fallback[MAX_PATH] = "";
+        if (krnl386_resolve_windir_program(name, fallback, sizeof(fallback)))
+            ret = load_module16_impl(fallback, &params, FALSE);
+        else
+            ret = ERROR_FILE_NOT_FOUND;
+    }
 
     HeapFree(GetProcessHeap(), 0, path);
     UnMapLS( params.cmdLine );

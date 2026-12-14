@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "アプリ otvdm.ini 編集..."
 
-    IDS_DLG_APP_CLEAR_INI       "アプリ INI 消去"
+    IDS_DLG_APP_CLEAR_INI       "アプリ otvdm.ini 消去"
 
     IDS_DLG_APP_RECORD          "起動して記録..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "OTVDM のインストール先フォルダーを選択:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM が必要です"
     IDS_PROMPT_OTVDM_REQ_MSG     "対象フォルダーに OTVDM がまだインストールされていません。アプリを記録するために今すぐ OTVDM をインストールしますか？"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16ビット アプリケーションのアンインストール"
-    IDS_WIZARD_UNINST_APP_TITLE     "16ビット アプリケーションのアンインストール"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16ビット アプリをアンインストール"
+    IDS_WIZARD_UNINST_APP_TITLE     "16ビット アプリのアンインストール"
     IDS_WIZARD_UNINST_APP_SUB       "16ビットまたは OTVDM 経由でインストールされたアプリと残存フォルダーを削除します。"
     IDS_DLG_UNINST_APP_LIST         "検出された 16ビット / OTVDM アプリ:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm を参照..."
-    IDS_DLG_UNINST_APP_REFRESH      "更新"
-    IDS_DLG_UNINST_APP_FILES        "残存アプリフォルダーとコピーされた ISO を削除する"
-    IDS_DLG_UNINST_APP_NOW          "選択したアプリを削除"
+    IDS_DLG_UNINST_APP_FILES        "残存するアプリフォルダとコピーされた ISO を削除する (存在する場合)"
     IDS_COL_APPLICATION             "アプリケーション"
     IDS_COL_VERSION                 "バージョン"
     IDS_COL_LOCATION                "場所"
     IDS_UNINST_APP_NONE             "16ビットアプリが検出されませんでした。参照を使用してください。"
-    IDS_UNINST_APP_COUNT            "%1 件のアプリが検出されました。削除するものを選択してください。"
+    IDS_UNINST_APP_COUNT            "%1 個のアプリを検出。  %2 個をアンインストール対象として選択。"
     IDS_UNINST_APP_BROWSE_TITLE     "アンインストーラー、Exe、または .otvdm ファイルを選択"
     IDS_ERR_COPY_FILE             "ファイルをコピーできませんでした: %1\n16ビット アプリが実行されていないことを確認してください。"
     IDS_UNINST_APP_DONE           "%1 - アンインストーラーが完了しました。"
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "選択したすべての手順が完了しました。
 
 16ビットアイコンオーバーレイを読み込むには、エクスプローラーを再起動する（またはサインアウトしてサインインし直す）必要があります。"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir プログラム"
+    IDS_INI_ADD_WINDIR_PROG       "プログラムの割り当てを追加..."
+    IDS_INI_ADD_PROG_PROMPT       "従来の実行ファイル名 (例: CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "ターゲット実行ファイル:"
+    IDS_BTN_UNINSTALL               "アンインストール"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM ファイルの警告"
+    IDS_UNINST_OTVDM_NOT_ADDED      "追加されませんでした (フォルダがディスクに見つかりません):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "一部のフォルダが見つからない状態で追加されました:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  インストール先フォルダが見つかりません: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  コピーされた ISO フォルダが見つかりません: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  インストール先またはコピーされた ISO フォルダが指定されていません。"
+    IDS_SCAN_APPS_TITLE             "16ビット アプリのアンインストール"
+    IDS_SCAN_APPS_MSG               "インストールされている 16ビット アプリを検索しています..."
+    IDS_UNINST_PROTECTED_DIR        "保護されたフォルダまたは OTVDM フォルダはアンインストールできません:\n%1\n\nOTVDM 本体を削除するには、ようこそ画面の「OTVDM をアンインストール」を使用してください。"
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - 何もアンインストールまたは削除されませんでした (アンインストーラが見つからず、フォルダも削除されませんでした)。"
+    IDS_UNINST_NOT_16BIT_EXE        "%1 は 16ビット アプリまたはアンインストーラではないようで、そのフォルダにもアンインストーラが見つかりませんでした。
+
+アンインストール一覧に追加してもよろしいですか？"
+    IDS_UNINST_ADD_WARN2            "警告: フォルダの削除を有効にして %1 をアンインストールすると、以下のフォルダ全体とその中のすべてのファイルが完全に削除される可能性があります:
+%2
+
+本当にこの項目を追加しますか？"
+    IDS_UNINST_EXEC_WARN1           "選択した項目には、アンインストーラのない 16ビット以外の実行ファイルが含まれています:%1
+
+続行してもよろしいですか？"
+    IDS_UNINST_EXEC_WARN2           "最終警告: この操作により、以下のフォルダとそのすべての内容が完全に削除される可能性があり、元に戻すことはできません:%1
+
+それでも続行しますか？"
 END
 

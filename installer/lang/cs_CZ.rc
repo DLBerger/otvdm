@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Upravit otvdm.ini aplikace..."
 
-    IDS_DLG_APP_CLEAR_INI       "Vymazat INI"
+    IDS_DLG_APP_CLEAR_INI       "Vymazat otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Spustit && Nahrát..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Vyberte instalační složku OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Je vyžadován OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ještě není v cílové složce nainstalován. Nainstalovat OTVDM nyní, aby bylo možné aplikaci zaznamenat?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinstalovat 16bitovou aplikaci"
-    IDS_WIZARD_UNINST_APP_TITLE     "Odinstalovat 16bitovou aplikaci"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinstalovat 16bitové aplikace"
+    IDS_WIZARD_UNINST_APP_TITLE     "Odinstalovat 16bitové aplikace"
     IDS_WIZARD_UNINST_APP_SUB       "Odebrání 16bitových nebo OTVDM aplikací a zbývajících složek."
     IDS_DLG_UNINST_APP_LIST         "Zjištěné 16bitové / OTVDM aplikace:"
     IDS_DLG_UNINST_APP_BROWSE       "Procházet Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Obnovit"
-    IDS_DLG_UNINST_APP_FILES        "Odstranit zbývající složku aplikace a zkopírované ISO"
-    IDS_DLG_UNINST_APP_NOW          "Odinstalovat vybranou"
+    IDS_DLG_UNINST_APP_FILES        "Odstranit zbývající složku aplikace a zkopírované ISO, pokud existují"
     IDS_COL_APPLICATION             "Aplikace"
     IDS_COL_VERSION                 "Verze"
     IDS_COL_LOCATION                "Umístění"
     IDS_UNINST_APP_NONE             "Nebyly zjištěny žádné 16bitové aplikace. Použijte Procházet."
-    IDS_UNINST_APP_COUNT            "Zjištěno %1 aplikací. Vyberte jednu k odinstalaci."
+    IDS_UNINST_APP_COUNT            "Zjištěno %1 aplikací.  Vybráno k odinstalaci: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Vyberte odinstalátor, Exe nebo soubor .otvdm"
     IDS_ERR_COPY_FILE             "Nepodařilo se zkopírovat soubor: %1\nUjistěte se, že neběží žádné 16bitové aplikace."
     IDS_UNINST_APP_DONE           "%1 - odinstalátor dokončen."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Všechny vybrané kroky byly dokončeny.
 
 Pro načtení 16bitového odznaku ikony restartujte Průzkumníka Windows (nebo se odhlaste a znovu přihlaste)."
+    IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Přidat mapování programu..."
+    IDS_INI_ADD_PROG_PROMPT       "Název staršího spustitelného souboru (např. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Cílový spustitelný soubor:"
+    IDS_BTN_UNINSTALL               "Odinstalovat"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Upozornění souboru OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nepřidáno (složky nebyly na disku nalezeny):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Přidáno s chybějícími složkami:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Cílová složka nenalezena: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Složka zkopírovaného ISO nenalezena: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nebyla zadána cílová ani zkopírovaná složka ISO."
+    IDS_SCAN_APPS_TITLE             "Odinstalovat 16bitové aplikace"
+    IDS_SCAN_APPS_MSG               "Hledání nainstalovaných 16bitových aplikací..."
+    IDS_UNINST_PROTECTED_DIR        "Nelze odinstalovat chráněnou složku nebo složku OTVDM:\n%1\n\nPro odebrání samotného OTVDM použijte 'Odinstalovat OTVDM' na úvodní stránce."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nic nebylo odinstalováno ani odstraněno (nebyl nalezen odinstalační program a složka nebyla odstraněna)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 nevypadá jako 16bitová aplikace ani odinstalační program a v této složce nebyl nalezen žádný odinstalační program.
+
+Opravdu jej chcete přidat do seznamu k odinstalaci?"
+    IDS_UNINST_ADD_WARN2            "VAROVÁNÍ: Pokud budete pokračovat v odinstalaci %1 se zapnutým odstraněním složky, může být celá níže uvedená složka a všechny soubory v ní trvale smazány:
+%2
+
+Opravdu chcete tuto položku přidat?"
+    IDS_UNINST_EXEC_WARN1           "Vybrané položky obsahují jeden nebo více ne-16bitových spustitelných souborů bez odinstalačního programu:%1
+
+Opravdu chcete pokračovat?"
+    IDS_UNINST_EXEC_WARN2           "POSLEDNÍ VAROVÁNÍ: Tato akce může trvale smazat následující složky a veškerý jejich obsah a nelze ji vrátit zpět:%1
+
+Přesto pokračovat?"
 END
 

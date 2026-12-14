@@ -21,7 +21,7 @@ BEGIN
     AUTORADIOBUTTON "Modify existing otvdm.ini configuration", IDC_RAD_ACTION_INI, 14, 86, 300, 12
     AUTORADIOBUTTON "Uninstall OTVDM", IDC_RAD_ACTION_UNINST, 14, 106, 300, 12
     AUTORADIOBUTTON "Install and record 16-bit applications", IDC_RAD_ACTION_APPS, 14, 126, 300, 12
-    AUTORADIOBUTTON "Uninstall 16-bit application", IDC_RAD_ACTION_UNINST_APP, 14, 146, 300, 12
+    AUTORADIOBUTTON "Uninstall 16-bit applications", IDC_RAD_ACTION_UNINST_APP, 14, 146, 300, 12
 END
 
 // Page 2: OTVDM Install Options
@@ -103,18 +103,16 @@ BEGIN
     LTEXT           "", IDC_STATIC_UNINST_PROG, 10, 118, 320, 24
 END
 
-// Page 7: Uninstall 16-bit Application
+// Page 7: Uninstall 16-bit Applications
 IDD_PAGE_UNINSTALL_APP DIALOGEX 0, 0, 340, 210
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LTEXT           "Detected 16-bit / OTVDM-installed applications:", IDC_LBL_UNINST_APP_LIST, 8, 6, 324, 10
-    CONTROL         "", IDC_LIST_UNINST_APPS, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 18, 324, 112
-    PUSHBUTTON      "Browse Exe / .otvdm...", IDC_BTN_UNINST_APP_BROWSE, 8, 136, 150, 16
-    PUSHBUTTON      "Refresh", IDC_BTN_UNINST_APP_REFRESH, 164, 136, 72, 16
-    AUTOCHECKBOX    "Remove leftover application folder and copied ISO", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
-    PUSHBUTTON      "Uninstall Selected", IDC_BTN_UNINST_APP_NOW, 8, 174, 128, 18
-    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 142, 176, 190, 24
+    CONTROL         "", IDC_LIST_UNINST_APPS, "SysListView32", LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 18, 324, 112
+    PUSHBUTTON      "Browse .exe/.otvdm...", IDC_BTN_UNINST_APP_BROWSE, 95, 136, 150, 16
+    AUTOCHECKBOX    "Remove leftover application folder and copied ISO, if present", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
+    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 8, 174, 324, 24
 END
 
 // INI Option Detail Sub-Panel
@@ -141,6 +139,21 @@ BEGIN
 
     DEFPUSHBUTTON   "OK", IDOK, 194, 190, 52, 16
     PUSHBUTTON      "Cancel", IDCANCEL, 250, 190, 52, 16
+END
+
+// Add WinDir Program Mapping Modal
+IDD_ADD_WINDIR_PROG DIALOGEX 0, 0, 280, 116
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Add Program Mapping"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Legacy executable name (e.g. CALC.EXE):", IDC_STATIC_ADD_PROG_PROMPT, 10, 10, 260, 12
+    EDITTEXT        IDC_EDIT_ADD_PROG_NAME, 10, 24, 260, 14, ES_AUTOHSCROLL | ES_UPPERCASE
+    LTEXT           "Target executable:", IDC_STATIC_ADD_PROG_TARGET, 10, 44, 260, 12
+    EDITTEXT        IDC_EDIT_ADD_PROG_TARGET, 10, 58, 200, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BTN_ADD_PROG_BROWSE, 214, 57, 56, 16
+    DEFPUSHBUTTON   "OK", IDOK, 158, 88, 54, 16
+    PUSHBUTTON      "Cancel", IDCANCEL, 216, 88, 54, 16
 END
 
 // Add / Edit Application Modal
@@ -179,10 +192,10 @@ BEGIN
 
     AUTOCHECKBOX    "32-bit application with 16-bit installer", IDC_CHK_32BIT_APP, 10, 180, 290, 12
 
-    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 202, 110, 16
-    PUSHBUTTON      "Clear App INI", IDC_BTN_CLEAR_APP_INI, 124, 202, 72, 16
-    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 200, 202, 100, 16
-    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 304, 202, 82, 16
+    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 202, 108, 16
+    PUSHBUTTON      "Clear App otvdm.ini", IDC_BTN_CLEAR_APP_INI, 122, 202, 82, 16
+    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 208, 202, 96, 16
+    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 308, 202, 78, 16
     LTEXT           "Recorded steps: 0", IDC_STATIC_STEPS_INFO, 10, 224, 376, 12
 
     DEFPUSHBUTTON   "Save", IDOK, 270, 248, 56, 16
@@ -223,6 +236,15 @@ FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LTEXT           "Working...", IDC_STATIC_ISO_PROG, 12, 12, 256, 14
     CONTROL         "", IDC_ISO_PROGRESS_BAR, "msctls_progress32", PBS_SMOOTH | WS_CHILD | WS_VISIBLE | WS_BORDER, 12, 32, 256, 16
+END
+
+IDD_SCAN_PROGRESS DIALOGEX 0, 0, 280, 66
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION
+CAPTION "Uninstall 16-bit Applications"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Searching for installed 16-bit applications...", IDC_STATIC_SCAN_MSG, 12, 12, 256, 14
+    CONTROL         "", IDC_PROGRESS_SCAN, "msctls_progress32", PBS_MARQUEE | PBS_SMOOTH | WS_CHILD | WS_VISIBLE | WS_BORDER, 12, 32, 256, 16
 END
 
 #include "lang/all_langs.rc"

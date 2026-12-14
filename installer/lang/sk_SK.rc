@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Upraviť otvdm.ini aplikácie..."
 
-    IDS_DLG_APP_CLEAR_INI       "Vymazať INI"
+    IDS_DLG_APP_CLEAR_INI       "Vymazať otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Spustiť && Nahrať..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Vyberte inštalačný priečinok OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Vyžaduje sa OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ešte nie je nainštalovaný v cieľovom priečinku. Nainštalovať OTVDM teraz, aby bolo možné aplikáciu zaznamenať?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinštalovať 16-bitovú aplikáciu"
-    IDS_WIZARD_UNINST_APP_TITLE     "Odinštalovať 16-bitovú aplikáciu"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinštalovať 16-bitové aplikácie"
+    IDS_WIZARD_UNINST_APP_TITLE     "Odinštalovať 16-bitové aplikácie"
     IDS_WIZARD_UNINST_APP_SUB       "Odstrániť 16-bitové alebo OTVDM aplikácie a zvyšné priečinky."
     IDS_DLG_UNINST_APP_LIST         "Zistené 16-bitové / OTVDM aplikácie:"
     IDS_DLG_UNINST_APP_BROWSE       "Prehľadávať Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Obnoviť"
-    IDS_DLG_UNINST_APP_FILES        "Odstrániť zvyšný priečinok aplikácie a skopírované ISO"
-    IDS_DLG_UNINST_APP_NOW          "Odinštalovať vybranú"
+    IDS_DLG_UNINST_APP_FILES        "Odstrániť zvyšný priečinok aplikácie a skopírované ISO, ak existujú"
     IDS_COL_APPLICATION             "Aplikácia"
     IDS_COL_VERSION                 "Verzia"
     IDS_COL_LOCATION                "Umiestnenie"
     IDS_UNINST_APP_NONE             "Neboli zistené žiadne 16-bitové aplikácie. Použite Prehľadávať."
-    IDS_UNINST_APP_COUNT            "Zistených aplikácií: %1. Vyberte jednu na odinštalovanie."
+    IDS_UNINST_APP_COUNT            "Zistených aplikácií: %1.  Vybratých na odinštalovanie: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Vyberte odinštalátor, Exe alebo súbor .otvdm"
     IDS_ERR_COPY_FILE             "Nepodarilo sa skopírovať súbor: %1\nUistite sa, že nie sú spustené žiadne 16-bitové aplikácie."
     IDS_UNINST_APP_DONE           "%1 - odinštalátor dokončený."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Všetky vybrané kroky boli dokončené.
 
 Na načítanie 16-bitového odznaku ikony reštartujte Prieskumníka Windows (alebo sa odhláste a znova prihláste)."
+    IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Pridať mapovanie programu..."
+    IDS_INI_ADD_PROG_PROMPT       "Názov staršieho spustiteľného súboru (napr. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Cieľový spustiteľný súbor:"
+    IDS_BTN_UNINSTALL               "Odinštalovať"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Upozornenie súboru OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nepridané (priečinky sa na disku nenašli):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Pridané s chýbajúcimi priečinkami:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Cieľový priečinok sa nenašiel: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Skopírovaný priečinok ISO sa nenašiel: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nebol zadaný cieľový ani skopírovaný priečinok ISO."
+    IDS_SCAN_APPS_TITLE             "Odinštalovať 16-bitové aplikácie"
+    IDS_SCAN_APPS_MSG               "Vyhľadávajú sa nainštalované 16-bitové aplikácie..."
+    IDS_UNINST_PROTECTED_DIR        "Nie je možné odinštalovať chránený priečinok alebo priečinok OTVDM:\n%1\n\nNa odstránenie samotného OTVDM použite 'Odinštalovať OTVDM' na úvodnej stránke."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nič sa neodinštalovalo ani neodstránilo (odinštalátor sa nenašiel a priečinok sa neodstránil)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 nevyzerá ako 16-bitová aplikácia ani odinštalátor a v danom priečinku sa nenašiel žiadny odinštalátor.
+
+Naozaj ho chcete pridať do zoznamu na odinštalovanie?"
+    IDS_UNINST_ADD_WARN2            "UPOZORNENIE: Ak budete pokračovať v odinštalovaní %1 so zapnutým odstránením priečinka, celý nižšie uvedený priečinok a všetky súbory v ňom môžu byť natrvalo odstránené:
+%2
+
+Naozaj chcete pridať túto položku?"
+    IDS_UNINST_EXEC_WARN1           "Vybraté položky obsahujú jeden alebo viac ne-16-bitových spustiteľných súborov bez odinštalátora:%1
+
+Naozaj chcete pokračovať?"
+    IDS_UNINST_EXEC_WARN2           "POSLEDNÉ UPOZORNENIE: Táto akcia môže natrvalo odstrániť nasledujúce priečinky a všetok ich obsah a nedá sa vrátiť späť:%1
+
+Napriek tomu pokračovať?"
 END
 

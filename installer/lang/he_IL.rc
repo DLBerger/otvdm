@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "ערוך otvdm.ini ליישום..."
 
-    IDS_DLG_APP_CLEAR_INI       "נקה INI"
+    IDS_DLG_APP_CLEAR_INI       "נקה otvdm.ini"
 
     IDS_DLG_APP_RECORD          "הפעל && הקלט..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "בחר תיקיית התקנה של OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "נדרש OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM עדיין לא מותקן בתיקיית היעד. להתקין את OTVDM כעת כדי שניתן יהיה להקליט את היישום?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "הסר התקנת יישום 16 סיביות"
-    IDS_WIZARD_UNINST_APP_TITLE     "הסרת יישום 16 סיביות"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "הסר יישומי 16-סיביות"
+    IDS_WIZARD_UNINST_APP_TITLE     "הסרת יישומי 16-סיביות"
     IDS_WIZARD_UNINST_APP_SUB       "הסרת יישומי 16 סיביות או יישומים שהותקנו עם OTVDM ותיקיות שנותרו."
     IDS_DLG_UNINST_APP_LIST         "יישומי 16 סיביות / OTVDM שזוהו:"
     IDS_DLG_UNINST_APP_BROWSE       "עיון ב-Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "רענן"
-    IDS_DLG_UNINST_APP_FILES        "הסר תיקיית יישום שנותרה וקובץ ISO שהועתק"
-    IDS_DLG_UNINST_APP_NOW          "הסר את הנבחר"
+    IDS_DLG_UNINST_APP_FILES        "הסר תיקיית יישום שנותרה וקובץ ISO שהועתק, אם קיימים"
     IDS_COL_APPLICATION             "יישום"
     IDS_COL_VERSION                 "גרסה"
     IDS_COL_LOCATION                "מיקום"
     IDS_UNINST_APP_NONE             "לא זוהו יישומי 16 סיביות. השתמש בעיון לבחירת קובץ."
-    IDS_UNINST_APP_COUNT            "זוהו %1 יישומים. בחר אחד להסרה."
+    IDS_UNINST_APP_COUNT            "זוהו %1 יישומים.  נבחרו %2 להסרה."
     IDS_UNINST_APP_BROWSE_TITLE     "בחר מסיר התקנה, קובץ Exe או .otvdm"
     IDS_ERR_COPY_FILE             "העתקת הקובץ נכשלה: %1\nודא שאין יישומי 16 סיביות פועלים."
     IDS_UNINST_APP_DONE           "%1 - מסיר ההתקנה הושלם."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "כל השלבים שנבחרו הושלמו.
 
 הפעל מחדש את סייר Windows (או צא והיכנס מחדש) כדי לטעון את שכבת הסמל של 16 סיביות."
+    IDS_INI_CAT_WINDIR_PROGS      "תוכניות WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "הוסף מיפוי תוכנית..."
+    IDS_INI_ADD_PROG_PROMPT       "שם קובץ הפעלה ישן (למשל CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "קובץ הפעלה יעד:"
+    IDS_BTN_UNINSTALL               "הסר"
+    IDS_UNINST_OTVDM_WARN_TITLE     "אזהרת קובץ OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "לא נוספו (התיקיות לא נמצאו בדיסק):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "נוספו עם תיקייה/תיקיות חסרות:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  תיקיית היעד לא נמצאה: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  תיקיית ה-ISO שהועתקה לא נמצאה: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  לא צוינה תיקיית יעד או תיקיית ISO שהועתקה."
+    IDS_SCAN_APPS_TITLE             "הסרת יישומי 16-סיביות"
+    IDS_SCAN_APPS_MSG               "מחפש יישומי 16-סיביות מותקנים..."
+    IDS_UNINST_PROTECTED_DIR        "לא ניתן להסיר תיקייה מוגנת או תיקיית OTVDM:\n%1\n\nהשתמש ב-'הסר את OTVDM' בדף הפתיחה כדי להסיר את OTVDM עצמו."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - דבר לא הוסר או נמחק (לא נמצא מסיר התקנה, והתיקייה לא הוסרה)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 אינו נראה כיישום 16-סיביות או מסיר התקנה, ולא נמצא מסיר התקנה בתיקייה זו.
+
+האם אתה בטוח שברצונך להוסיף אותו לרשימת ההסרה?"
+    IDS_UNINST_ADD_WARN2            "אזהרה: אם תמשיך בהסרת %1 כאשר הסרת תיקיות מופעלת, כל התיקייה שלהלן וכל הקבצים שבתוכה עלולים להימחק לצמיתות:
+%2
+
+האם אתה באמת רוצה להוסיף פריט זה?"
+    IDS_UNINST_EXEC_WARN1           "הפריטים שנבחרו כוללים קובץ הפעלה אחד או יותר שאינו 16-סיביות וללא מסיר התקנה:%1
+
+האם אתה בטוח שברצונך להמשיך?"
+    IDS_UNINST_EXEC_WARN2           "אזהרה אחרונה: פעולה זו עלולה למחוק לצמיתות את התיקיות הבאות ואת כל תוכנן, ולא ניתן לבטלה:%1
+
+להמשיך בכל זאת?"
 END
 

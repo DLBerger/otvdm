@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Muokkaa sovelluksen otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Tyhjennä INI"
+    IDS_DLG_APP_CLEAR_INI       "Tyhjennä otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Käynnistä && Tallenna..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Valitse OTVDM-asennuskansio:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vaaditaan"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ei ole vielä asennettu kohdekansioon. Asennetaanko OTVDM nyt, jotta sovellus voidaan tallentaa?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Poista 16-bittinen sovellus"
-    IDS_WIZARD_UNINST_APP_TITLE     "Poista 16-bittinen sovellus"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Poista 16-bittisten sovellusten asennus"
+    IDS_WIZARD_UNINST_APP_TITLE     "Poista 16-bittisten sovellusten asennus"
     IDS_WIZARD_UNINST_APP_SUB       "Poista 16-bittiset tai OTVDM-asennetut sovellukset ja jääneet kansiot."
     IDS_DLG_UNINST_APP_LIST         "Havaitut 16-bittiset / OTVDM-sovellukset:"
     IDS_DLG_UNINST_APP_BROWSE       "Selaa Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Päivitä"
-    IDS_DLG_UNINST_APP_FILES        "Poista jäljelle jäänyt sovelluskansio ja kopioitu ISO"
-    IDS_DLG_UNINST_APP_NOW          "Poista valittu"
+    IDS_DLG_UNINST_APP_FILES        "Poista jäljelle jäänyt sovelluskansio ja kopioitu ISO, jos niitä on"
     IDS_COL_APPLICATION             "Sovellus"
     IDS_COL_VERSION                 "Versio"
     IDS_COL_LOCATION                "Sijainti"
     IDS_UNINST_APP_NONE             "16-bittisiä sovelluksia ei havaittu. Käytä Selaa-painiketta."
-    IDS_UNINST_APP_COUNT            "%1 sovellus(ta) havaittu. Valitse poistettava."
+    IDS_UNINST_APP_COUNT            "%1 sovellus(ta) havaittu.  %2 valittu poistettavaksi."
     IDS_UNINST_APP_BROWSE_TITLE     "Valitse poisto-ohjelma, Exe tai .otvdm-tiedosto"
     IDS_ERR_COPY_FILE             "Tiedoston kopiointi epäonnistui: %1\nVarmista, ettei 16-bittisiä sovelluksia ole käynnissä."
     IDS_UNINST_APP_DONE           "%1 - poisto-ohjelma valmis."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Kaikki valitut vaiheet suoritettu.
 
 Käynnistä Windowsin Resurssienhallinta uudelleen (tai kirjaudu ulos ja takaisin sisään) 16-bittisen kuvakemerkinnän lataamiseksi."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-ohjelmat"
+    IDS_INI_ADD_WINDIR_PROG       "Lisää ohjelmamääritys..."
+    IDS_INI_ADD_PROG_PROMPT       "Vanha suoritettava tiedosto (esim. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Kohdeohjelma:"
+    IDS_BTN_UNINSTALL               "Poista"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM-tiedostovaroitus"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Ei lisätty (kansioita ei löytynyt levyltä):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Lisätty puuttuvien kansioiden kanssa:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Kohdekansiota ei löytynyt: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopioitua ISO-kansiota ei löytynyt: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Kohde- tai kopioitua ISO-kansiota ei määritetty."
+    IDS_SCAN_APPS_TITLE             "Poista 16-bittisten sovellusten asennus"
+    IDS_SCAN_APPS_MSG               "Etsitään asennettuja 16-bittisiä sovelluksia..."
+    IDS_UNINST_PROTECTED_DIR        "Suojattua kansiota tai OTVDM-kansiota ei voi poistaa:\n%1\n\nPoista itse OTVDM valitsemalla aloitussivulta 'Poista OTVDM'."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - mitään ei poistettu (poisto-ohjelmaa ei löytynyt eikä kansiota poistettu)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ei vaikuta 16-bittiseltä sovellukselta tai poisto-ohjelmalta, eikä kansiosta löytynyt poisto-ohjelmaa.
+
+Haluatko varmasti lisätä sen poistoluetteloon?"
+    IDS_UNINST_ADD_WARN2            "VAROITUS: Jos poistat kohteen %1 kansion poisto käytössä, koko alla oleva kansio ja kaikki sen tiedostot voidaan poistaa pysyvästi:
+%2
+
+Haluatko varmasti lisätä tämän kohteen?"
+    IDS_UNINST_EXEC_WARN1           "Valitut kohteet sisältävät yhden tai useamman muun kuin 16-bittisen suoritettavan tiedoston ilman poisto-ohjelmaa:%1
+
+Haluatko varmasti jatkaa?"
+    IDS_UNINST_EXEC_WARN2           "VIIMEINEN VAROITUS: Tämä toiminto voi poistaa seuraavat kansiot ja kaiken niiden sisällön pysyvästi, eikä sitä voi kumota:%1
+
+Jatketaanko silti?"
 END
 

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "編輯應用 otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "清除應用 INI"
+    IDS_DLG_APP_CLEAR_INI       "清除應用 otvdm.ini"
 
     IDS_DLG_APP_RECORD          "啟動並錄製..."
 
@@ -233,14 +233,12 @@ BEGIN
     IDS_WIZARD_UNINST_APP_SUB       "移除 16 位元或透過 OTVDM 安裝的應用程式與殘留資料夾。"
     IDS_DLG_UNINST_APP_LIST         "偵測到的 16 位元 / OTVDM 應用程式:"
     IDS_DLG_UNINST_APP_BROWSE       "瀏覽 Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "重新整理"
-    IDS_DLG_UNINST_APP_FILES        "移除殘留的應用程式資料夾與複製的 ISO"
-    IDS_DLG_UNINST_APP_NOW          "解除安裝所選項目"
+    IDS_DLG_UNINST_APP_FILES        "移除殘留的應用程式資料夾與複製的 ISO（如果存在）"
     IDS_COL_APPLICATION             "應用程式"
     IDS_COL_VERSION                 "版本"
     IDS_COL_LOCATION                "位置"
     IDS_UNINST_APP_NONE             "未偵測到 16 位元應用程式。請使用「瀏覽」選取檔案。"
-    IDS_UNINST_APP_COUNT            "偵測到 %1 個應用程式。請選取一個以解除安裝。"
+    IDS_UNINST_APP_COUNT            "偵測到 %1 個應用程式。  已選取 %2 個以解除安裝。"
     IDS_UNINST_APP_BROWSE_TITLE     "選取解除安裝程式、Exe 或 .otvdm 檔案"
     IDS_ERR_COPY_FILE             "複製檔案失敗: %1\n請確定沒有正在執行的 16 位元應用程式。"
     IDS_UNINST_APP_DONE           "%1 - 解除安裝程式已完成。"
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "所有選取的步驟已完成。
 
 請重新啟動 Windows 檔案總管（或登出並重新登入）以載入 16 位元圖示角標。"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir 程式"
+    IDS_INI_ADD_WINDIR_PROG       "新增程式對應..."
+    IDS_INI_ADD_PROG_PROMPT       "舊版可執行檔名稱 (例如 CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "目標可執行檔:"
+    IDS_BTN_UNINSTALL               "解除安裝"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM 檔案警告"
+    IDS_UNINST_OTVDM_NOT_ADDED      "未新增（磁碟上找不到資料夾）："
+    IDS_UNINST_OTVDM_ADDED_MISSING  "已新增，但缺少資料夾："
+    IDS_UNINST_OTVDM_NO_TARGET      "  找不到目標資料夾：%1"
+    IDS_UNINST_OTVDM_NO_ISO         "  找不到複製的 ISO 資料夾：%1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  未指定目標資料夾或複製的 ISO 資料夾。"
+    IDS_SCAN_APPS_TITLE             "解除安裝 16 位元應用程式"
+    IDS_SCAN_APPS_MSG               "正在搜尋已安裝的 16 位元應用程式..."
+    IDS_UNINST_PROTECTED_DIR        "無法解除安裝受保護的目錄或 OTVDM 目錄：\n%1\n\n請使用歡迎頁面上的「解除安裝 OTVDM」來移除 OTVDM 本身。"
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - 未解除安裝或移除任何項目（找不到解除安裝程式，且未移除資料夾）。"
+    IDS_UNINST_NOT_16BIT_EXE        "%1 似乎不是 16 位元應用程式或解除安裝程式，且在該資料夾中找不到解除安裝程式。
+
+確定要將其新增至解除安裝清單嗎？"
+    IDS_UNINST_ADD_WARN2            "警告：若在啟用移除資料夾的情況下繼續解除安裝 %1，下方的整個資料夾及其中的所有檔案都可能會被永久刪除：
+%2
+
+真的要新增此項目嗎？"
+    IDS_UNINST_EXEC_WARN1           "選取的項目包含一個或多個沒有解除安裝程式的非 16 位元可執行檔：%1
+
+確定要繼續嗎？"
+    IDS_UNINST_EXEC_WARN2           "最後警告：此操作可能會永久刪除下列資料夾及其所有內容，且無法復原：%1
+
+仍要繼續嗎？"
 END
 

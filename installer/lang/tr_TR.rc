@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Uygulama otvdm.ini Düzenle..."
 
-    IDS_DLG_APP_CLEAR_INI       "INI Temizle"
+    IDS_DLG_APP_CLEAR_INI       "otvdm.ini Temizle"
 
     IDS_DLG_APP_RECORD          "Başlat && Kaydet..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "OTVDM kurulum klasörünü seçin:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Gerekli"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM henüz hedef klasöre kurulmadı. Uygulamayı kaydedebilmek için OTVDM şimdi kurulsun mu?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bit uygulamayı kaldır"
-    IDS_WIZARD_UNINST_APP_TITLE     "16 Bit Uygulamayı Kaldır"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bit uygulamaları kaldır"
+    IDS_WIZARD_UNINST_APP_TITLE     "16 bit uygulamaları kaldır"
     IDS_WIZARD_UNINST_APP_SUB       "16 bit veya OTVDM ile kurulan uygulamaları ve kalan klasörleri kaldırın."
     IDS_DLG_UNINST_APP_LIST         "Algılanan 16 bit / OTVDM uygulamaları:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm Gözat..."
-    IDS_DLG_UNINST_APP_REFRESH      "Yenile"
-    IDS_DLG_UNINST_APP_FILES        "Kalan uygulama klasörünü ve kopyalanan ISO'yu kaldır"
-    IDS_DLG_UNINST_APP_NOW          "Seçileni Kaldır"
+    IDS_DLG_UNINST_APP_FILES        "Varsa kalan uygulama klasörünü ve kopyalanan ISO'yu kaldır"
     IDS_COL_APPLICATION             "Uygulama"
     IDS_COL_VERSION                 "Sürüm"
     IDS_COL_LOCATION                "Konum"
     IDS_UNINST_APP_NONE             "16 bit uygulama algılanmadı. Gözat'ı kullanın."
-    IDS_UNINST_APP_COUNT            "%1 uygulama algılandı. Kaldırmak için birini seçin."
+    IDS_UNINST_APP_COUNT            "%1 uygulama algılandı.  Kaldırılmak üzere %2 seçildi."
     IDS_UNINST_APP_BROWSE_TITLE     "Kaldırıcı, Uygulama Exe veya .otvdm Dosyası Seçin"
     IDS_ERR_COPY_FILE             "Dosya kopyalanamadı: %1\nÇalışan 16 bit uygulama olmadığından emin olun."
     IDS_UNINST_APP_DONE           "%1 - kaldırıcı tamamlandı."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Seçilen tüm adımlar tamamlandı.
 
 16 bit simge kaplamasını yüklemek için Windows Gezgini'ni yeniden başlatın (veya oturumu kapatıp yeniden açın)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir Programları"
+    IDS_INI_ADD_WINDIR_PROG       "Program Eşlemesi Ekle..."
+    IDS_INI_ADD_PROG_PROMPT       "Eski yürütülebilir dosya adı (ör. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Hedef yürütülebilir dosya:"
+    IDS_BTN_UNINSTALL               "Kaldır"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM Dosya Uyarısı"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Eklenmedi (klasörler diskte bulunamadı):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Eksik klasör(ler) ile eklendi:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Hedef klasör bulunamadı: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopyalanan ISO klasörü bulunamadı: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Hedef veya kopyalanan ISO klasörü belirtilmedi."
+    IDS_SCAN_APPS_TITLE             "16 bit uygulamaları kaldır"
+    IDS_SCAN_APPS_MSG               "Yüklü 16 bit uygulamalar aranıyor..."
+    IDS_UNINST_PROTECTED_DIR        "Korumalı dizin veya OTVDM dizini kaldırılamaz:\n%1\n\nOTVDM'nin kendisini kaldırmak için Karşılama sayfasındaki 'OTVDM'yi Kaldır' seçeneğini kullanın."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - hiçbir şey kaldırılmadı (kaldırıcı bulunamadı ve klasör silinmedi)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 bir 16 bit uygulama veya kaldırıcı gibi görünmüyor ve bu klasörde kaldırıcı bulunamadı.
+
+Kaldırma listesine eklemek istediğinizden emin misiniz?"
+    IDS_UNINST_ADD_WARN2            "UYARI: Klasör kaldırma etkinken %1 öğesini kaldırmaya devam ederseniz, aşağıdaki tüm klasör ve içindeki tüm dosyalar kalıcı olarak silinebilir:
+%2
+
+Bu öğeyi gerçekten eklemek istiyor musunuz?"
+    IDS_UNINST_EXEC_WARN1           "Seçili öğeler kaldırıcısı olmayan bir veya daha fazla 16 bit olmayan yürütülebilir dosya içeriyor:%1
+
+Devam etmek istediğinizden emin misiniz?"
+    IDS_UNINST_EXEC_WARN2           "SON UYARI: Bu işlem aşağıdaki klasörleri ve tüm içeriklerini kalıcı olarak silebilir ve geri alınamaz:%1
+
+Yine de devam edilsin mi?"
 END
 

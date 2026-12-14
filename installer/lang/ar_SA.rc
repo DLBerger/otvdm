@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "تحرير otvdm.ini للتطبيق..."
 
-    IDS_DLG_APP_CLEAR_INI       "مسح INI"
+    IDS_DLG_APP_CLEAR_INI       "مسح otvdm.ini"
 
     IDS_DLG_APP_RECORD          "تشغيل && تسجيل..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "حدد مجلد تثبيت OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM مطلوب"
     IDS_PROMPT_OTVDM_REQ_MSG     "لم يتم تثبيت OTVDM في المجلد الهدف بعد. هل تريد تثبيت OTVDM الآن لتسجيل التطبيق؟"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "إلغاء تثبيت تطبيق 16 بت"
-    IDS_WIZARD_UNINST_APP_TITLE     "إلغاء تثبيت تطبيق 16 بت"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "إلغاء تثبيت تطبيقات 16-بت"
+    IDS_WIZARD_UNINST_APP_TITLE     "إلغاء تثبيت تطبيقات 16-بت"
     IDS_WIZARD_UNINST_APP_SUB       "إزالة تطبيقات 16 بت أو المثبتة عبر OTVDM والمجلدات المتبقية."
     IDS_DLG_UNINST_APP_LIST         "التطبيقات المكتشفة (16 بت / OTVDM):"
     IDS_DLG_UNINST_APP_BROWSE       "استعراض Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "تحديث"
-    IDS_DLG_UNINST_APP_FILES        "إزالة مجلد التطبيق المتبقي وملف ISO المنسوخ"
-    IDS_DLG_UNINST_APP_NOW          "إلغاء تثبيت المحدد"
+    IDS_DLG_UNINST_APP_FILES        "إزالة مجلد التطبيق المتبقي وملف ISO المنسوخ، إن وجد"
     IDS_COL_APPLICATION             "التطبيق"
     IDS_COL_VERSION                 "الإصدار"
     IDS_COL_LOCATION                "الموقع"
     IDS_UNINST_APP_NONE             "لم يتم اكتشاف تطبيقات 16 بت. استخدم استعراض لاختيار ملف exe أو .otvdm."
-    IDS_UNINST_APP_COUNT            "تم اكتشاف %1 تطبيق. حدد واحدًا لإلغاء التثبيت."
+    IDS_UNINST_APP_COUNT            "تم اكتشاف %1 تطبيق.  تم تحديد %2 لإلغاء التثبيت."
     IDS_UNINST_APP_BROWSE_TITLE     "اختر برنامج إلغاء التثبيت أو ملف التطبيق أو .otvdm"
     IDS_ERR_COPY_FILE             "فشل نسخ الملف: %1\nتأكد من عدم تشغيل أي تطبيقات 16 بت."
     IDS_UNINST_APP_DONE           "%1 - اكتمل برنامج إلغاء التثبيت."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "اكتملت جميع الخطوات المحددة.
 
 أعد تشغيل مستكشف Windows (أو سجّل الخروج ثم ادخل مرة أخرى) لتحميل شارة أيقونة 16 بت."
+    IDS_INI_CAT_WINDIR_PROGS      "برامج WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "إضافة تعيين برنامج..."
+    IDS_INI_ADD_PROG_PROMPT       "اسم الملف التنفيذي القديم (مثل CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "البرنامج الهدف:"
+    IDS_BTN_UNINSTALL               "إلغاء التثبيت"
+    IDS_UNINST_OTVDM_WARN_TITLE     "تحذير ملف OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "لم تتم الإضافة (المجلدات غير موجودة على القرص):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "تمت الإضافة مع وجود مجلد(مجلدات) مفقودة:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  المجلد الهدف غير موجود: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  مجلد ISO المنسوخ غير موجود: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  لم يتم تحديد مجلد هدف أو مجلد ISO منسوخ."
+    IDS_SCAN_APPS_TITLE             "إلغاء تثبيت تطبيقات 16-بت"
+    IDS_SCAN_APPS_MSG               "جارٍ البحث عن تطبيقات 16-بت المثبتة..."
+    IDS_UNINST_PROTECTED_DIR        "لا يمكن إلغاء تثبيت مجلد محمي أو مجلد OTVDM:\n%1\n\nاستخدم 'إلغاء تثبيت OTVDM' في صفحة الترحيب لإزالة OTVDM نفسه."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - لم يتم إلغاء تثبيت أو إزالة أي شيء (لم يتم العثور على برنامج إلغاء التثبيت، ولم تتم إزالة المجلد)."
+    IDS_UNINST_NOT_16BIT_EXE        "لا يبدو أن %1 تطبيق 16-بت أو برنامج إلغاء تثبيت، ولم يتم العثور على برنامج إلغاء تثبيت في ذلك المجلد.
+
+هل أنت متأكد أنك تريد إضافته إلى قائمة إلغاء التثبيت؟"
+    IDS_UNINST_ADD_WARN2            "تحذير: إذا تابعت إلغاء تثبيت %1 مع تمكين إزالة المجلد، فقد يتم حذف المجلد التالي بالكامل وجميع الملفات بداخله نهائيًا:
+%2
+
+هل تريد حقًا إضافة هذا العنصر؟"
+    IDS_UNINST_EXEC_WARN1           "تتضمن العناصر المحددة ملفًا تنفيذيًا واحدًا أو أكثر ليس 16-بت وبدون برنامج إلغاء تثبيت:%1
+
+هل أنت متأكد أنك تريد المتابعة؟"
+    IDS_UNINST_EXEC_WARN2           "تحذير نهائي: قد يؤدي هذا الإجراء إلى حذف المجلد (المجلدات) التالية وجميع محتوياتها نهائيًا ولا يمكن التراجع عنه:%1
+
+هل تريد المتابعة على أي حال؟"
 END
 

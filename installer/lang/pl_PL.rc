@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Edytuj otvdm.ini aplikacji..."
 
-    IDS_DLG_APP_CLEAR_INI       "Wyczyść INI"
+    IDS_DLG_APP_CLEAR_INI       "Wyczyść otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Uruchom && Nagraj..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Wybierz folder instalacji OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Wymagany OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM nie jest jeszcze zainstalowany w folderze docelowym. Czy zainstalować OTVDM teraz, aby nagrać aplikację?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinstaluj aplikację 16-bitową"
-    IDS_WIZARD_UNINST_APP_TITLE     "Odinstaluj aplikację 16-bitową"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Odinstaluj aplikacje 16-bitowe"
+    IDS_WIZARD_UNINST_APP_TITLE     "Odinstaluj aplikacje 16-bitowe"
     IDS_WIZARD_UNINST_APP_SUB       "Usuń aplikacje 16-bitowe lub zainstalowane przez OTVDM oraz pozostałe foldery."
     IDS_DLG_UNINST_APP_LIST         "Wykryte aplikacje 16-bitowe / OTVDM:"
     IDS_DLG_UNINST_APP_BROWSE       "Przeglądaj Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Odśwież"
-    IDS_DLG_UNINST_APP_FILES        "Usuń pozostały folder aplikacji i skopiowany obraz ISO"
-    IDS_DLG_UNINST_APP_NOW          "Odinstaluj wybraną"
+    IDS_DLG_UNINST_APP_FILES        "Usuń pozostały folder aplikacji i skopiowany obraz ISO, jeśli istnieją"
     IDS_COL_APPLICATION             "Aplikacja"
     IDS_COL_VERSION                 "Wersja"
     IDS_COL_LOCATION                "Lokalizacja"
     IDS_UNINST_APP_NONE             "Nie wykryto aplikacji 16-bitowych. Użyj Przeglądaj."
-    IDS_UNINST_APP_COUNT            "Wykryto %1 aplikacji. Wybierz jedną do usunięcia."
+    IDS_UNINST_APP_COUNT            "Wykryto %1 aplikacji.  Wybrano do usunięcia: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Wybierz dezinstalator, Exe lub plik .otvdm"
     IDS_ERR_COPY_FILE             "Nie udało się skopiować pliku: %1\nUpewnij się, że żadne aplikacje 16-bitowe nie są uruchomione."
     IDS_UNINST_APP_DONE           "%1 - dezinstalator zakończył działanie."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Wszystkie wybrane kroki zostały ukończone.
 
 Uruchom ponownie Eksplorator Windows (lub wyloguj się i zaloguj ponownie), aby załadować 16-bitową nakładkę ikony."
+    IDS_INI_CAT_WINDIR_PROGS      "Programy WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Dodaj mapowanie..."
+    IDS_INI_ADD_PROG_PROMPT       "Nazwa starszego pliku wykonywalnego (np. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Docelowy plik wykonywalny:"
+    IDS_BTN_UNINSTALL               "Odinstaluj"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Ostrzeżenie pliku OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nie dodano (nie znaleziono folderów na dysku):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Dodano z brakującymi folderami:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Nie znaleziono folderu docelowego: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Nie znaleziono skopiowanego folderu ISO: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nie określono folderu docelowego ani skopiowanego ISO."
+    IDS_SCAN_APPS_TITLE             "Odinstaluj aplikacje 16-bitowe"
+    IDS_SCAN_APPS_MSG               "Wyszukiwanie zainstalowanych aplikacji 16-bitowych..."
+    IDS_UNINST_PROTECTED_DIR        "Nie można odinstalować chronionego katalogu ani katalogu OTVDM:\n%1\n\nUżyj opcji 'Odinstaluj OTVDM' na stronie powitalnej, aby usunąć sam OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nic nie zostało odinstalowane ani usunięte (nie znaleziono deinstalatora i folder nie został usunięty)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 nie wygląda na aplikację 16-bitową ani deinstalator, a w tym folderze nie znaleziono deinstalatora.
+
+Czy na pewno chcesz dodać ten element do listy odinstalowywania?"
+    IDS_UNINST_ADD_WARN2            "OSTRZEŻENIE: Jeśli kontynuujesz odinstalowywanie %1 z włączonym usuwaniem folderu, cały poniższy folder i wszystkie znajdujące się w nim pliki mogą zostać trwale usunięte:
+%2
+
+Czy naprawdę chcesz dodać ten element?"
+    IDS_UNINST_EXEC_WARN1           "Wybrane elementy zawierają co najmniej jeden plik wykonywalny inny niż 16-bitowy bez deinstalatora:%1
+
+Czy na pewno chcesz kontynuować?"
+    IDS_UNINST_EXEC_WARN2           "OSTATECZNE OSTRZEŻENIE: Ta operacja może trwale usunąć następujące foldery i całą ich zawartość, i nie można jej cofnąć:%1
+
+Kontynuować mimo to?"
 END
 

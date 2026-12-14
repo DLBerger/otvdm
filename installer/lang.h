@@ -146,9 +146,7 @@
 #define IDS_WIZARD_UNINST_APP_SUB   2226
 #define IDS_DLG_UNINST_APP_LIST     2227
 #define IDS_DLG_UNINST_APP_BROWSE   2228
-#define IDS_DLG_UNINST_APP_REFRESH  2229
 #define IDS_DLG_UNINST_APP_FILES    2230
-#define IDS_DLG_UNINST_APP_NOW      2231
 #define IDS_COL_APPLICATION         2232
 #define IDS_COL_VERSION             2233
 #define IDS_COL_LOCATION            2234
@@ -163,6 +161,25 @@
 #define IDS_ERR_LAUNCH_UNINST       2243
 #define IDS_EXEC_DONE               2244
 #define IDS_EXEC_DONE_RESTART_EXP   2245
+#define IDS_INI_CAT_WINDIR_PROGS    2246
+#define IDS_INI_ADD_WINDIR_PROG     2247
+#define IDS_INI_ADD_PROG_PROMPT     2248
+#define IDS_INI_ADD_PROG_TARGET     2249
+#define IDS_BTN_UNINSTALL           2250
+#define IDS_UNINST_OTVDM_WARN_TITLE 2251
+#define IDS_UNINST_OTVDM_NOT_ADDED  2252
+#define IDS_UNINST_OTVDM_ADDED_MISSING 2253
+#define IDS_UNINST_OTVDM_NO_TARGET  2254
+#define IDS_UNINST_OTVDM_NO_ISO     2255
+#define IDS_UNINST_OTVDM_NO_PATHS   2256
+#define IDS_SCAN_APPS_TITLE         2257
+#define IDS_SCAN_APPS_MSG           2258
+#define IDS_UNINST_PROTECTED_DIR    2259
+#define IDS_UNINST_APP_NOTHING_DONE 2260
+#define IDS_UNINST_NOT_16BIT_EXE    2261
+#define IDS_UNINST_ADD_WARN2        2262
+#define IDS_UNINST_EXEC_WARN1       2263
+#define IDS_UNINST_EXEC_WARN2       2264
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "앱 otvdm.ini 편집..."
 
-    IDS_DLG_APP_CLEAR_INI       "앱 INI 지우기"
+    IDS_DLG_APP_CLEAR_INI       "앱 otvdm.ini 지우기"
 
     IDS_DLG_APP_RECORD          "실행 && 기록..."
 
@@ -233,14 +233,12 @@ BEGIN
     IDS_WIZARD_UNINST_APP_SUB       "16비트 또는 OTVDM으로 설치된 앱과 남은 폴더를 제거합니다."
     IDS_DLG_UNINST_APP_LIST         "감지된 16비트 / OTVDM 응용 프로그램:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm 찾아보기..."
-    IDS_DLG_UNINST_APP_REFRESH      "새로 고침"
-    IDS_DLG_UNINST_APP_FILES        "남은 응용 프로그램 폴더 및 복사된 ISO 제거"
-    IDS_DLG_UNINST_APP_NOW          "선택 항목 제거"
+    IDS_DLG_UNINST_APP_FILES        "남은 응용 프로그램 폴더 및 복사된 ISO 제거(있는 경우)"
     IDS_COL_APPLICATION             "응용 프로그램"
     IDS_COL_VERSION                 "버전"
     IDS_COL_LOCATION                "위치"
     IDS_UNINST_APP_NONE             "감지된 16비트 앱이 없습니다. 찾아보기를 사용하세요."
-    IDS_UNINST_APP_COUNT            "%1개의 앱이 감지되었습니다. 제거할 항목을 선택하세요."
+    IDS_UNINST_APP_COUNT            "%1개 앱 감지됨.  제거할 항목 %2개 선택됨."
     IDS_UNINST_APP_BROWSE_TITLE     "제거 프로그램, Exe 또는 .otvdm 파일 선택"
     IDS_ERR_COPY_FILE             "파일 복사 실패: %1\n실행 중인 16비트 앱이 없는지 확인하세요."
     IDS_UNINST_APP_DONE           "%1 - 제거 프로그램이 완료되었습니다."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "선택한 모든 단계가 완료되었습니다.
 
 16비트 아이콘 오버레이를 로드하려면 Windows 탐색기를 다시 시작하거나 로그아웃 후 다시 로그인하세요."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir 프로그램"
+    IDS_INI_ADD_WINDIR_PROG       "프로그램 매핑 추가..."
+    IDS_INI_ADD_PROG_PROMPT       "레거시 실행 파일 이름(예: CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "대상 실행 파일:"
+    IDS_BTN_UNINSTALL               "제거"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM 파일 경고"
+    IDS_UNINST_OTVDM_NOT_ADDED      "추가되지 않음(디스크에서 폴더를 찾을 수 없음):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "누락된 폴더와 함께 추가됨:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  대상 폴더를 찾을 수 없음: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  복사된 ISO 폴더를 찾을 수 없음: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  대상 또는 복사된 ISO 폴더가 지정되지 않았습니다."
+    IDS_SCAN_APPS_TITLE             "16비트 응용 프로그램 제거"
+    IDS_SCAN_APPS_MSG               "설치된 16비트 응용 프로그램을 검색하는 중..."
+    IDS_UNINST_PROTECTED_DIR        "보호된 디렉터리 또는 OTVDM 디렉터리는 제거할 수 없습니다:\n%1\n\nOTVDM 자체를 제거하려면 시작 페이지에서 'OTVDM 제거'를 사용하세요."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - 아무것도 제거되지 않았습니다(제거 프로그램을 찾을 수 없으며 폴더가 삭제되지 않음)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1은(는) 16비트 응용 프로그램이나 제거 프로그램이 아닌 것 같으며, 해당 폴더에서 제거 프로그램을 찾을 수 없습니다.
+
+제거 목록에 추가하시겠습니까?"
+    IDS_UNINST_ADD_WARN2            "경고: 폴더 제거가 활성화된 상태로 %1을(를) 제거하면 아래 전체 폴더와 그 안의 모든 파일이 영구적으로 삭제될 수 있습니다:
+%2
+
+정말로 이 항목을 추가하시겠습니까?"
+    IDS_UNINST_EXEC_WARN1           "선택한 항목에 제거 프로그램이 없는 16비트 이외의 실행 파일이 하나 이상 포함되어 있습니다:%1
+
+계속하시겠습니까?"
+    IDS_UNINST_EXEC_WARN2           "최종 경고: 이 작업은 다음 폴더와 모든 내용을 영구적으로 삭제할 수 있으며 되돌릴 수 없습니다:%1
+
+그래도 계속하시겠습니까?"
 END
 

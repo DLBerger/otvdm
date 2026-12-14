@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Изменить otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Очистить INI"
+    IDS_DLG_APP_CLEAR_INI       "Очистить otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Запуск && Запись..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Выберите папку установки OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Требуется OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM ещё не установлен в целевую папку. Установить OTVDM сейчас, чтобы записать приложение?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Удалить 16-битное приложение"
-    IDS_WIZARD_UNINST_APP_TITLE     "Удаление 16-битного приложения"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Удалить 16-разрядные приложения"
+    IDS_WIZARD_UNINST_APP_TITLE     "Удалить 16-разрядные приложения"
     IDS_WIZARD_UNINST_APP_SUB       "Удаление 16-битных или установленных через OTVDM приложений и папок."
     IDS_DLG_UNINST_APP_LIST         "Обнаруженные 16-битные / OTVDM приложения:"
     IDS_DLG_UNINST_APP_BROWSE       "Обзор Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Обновить"
-    IDS_DLG_UNINST_APP_FILES        "Удалить оставшуюся папку приложения и скопированный ISO"
-    IDS_DLG_UNINST_APP_NOW          "Удалить выбранное"
+    IDS_DLG_UNINST_APP_FILES        "Удалить оставшуюся папку приложения и скопированный ISO, если есть"
     IDS_COL_APPLICATION             "Приложение"
     IDS_COL_VERSION                 "Версия"
     IDS_COL_LOCATION                "Расположение"
     IDS_UNINST_APP_NONE             "16-битные приложения не найдены. Используйте Обзор."
-    IDS_UNINST_APP_COUNT            "Найдено приложений: %1. Выберите для удаления."
+    IDS_UNINST_APP_COUNT            "Найдено приложений: %1.  Выбрано для удаления: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Выберите деинсталлятор, Exe или файл .otvdm"
     IDS_ERR_COPY_FILE             "Не удалось скопировать файл: %1\nУбедитесь, что 16-битные приложения не запущены."
     IDS_UNINST_APP_DONE           "%1 - деинсталлятор завершён."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Все выбранные шаги выполнены.
 
 Перезапустите Проводник Windows (или выйдите и снова войдите в систему), чтобы загрузить 16-битный значок наложения."
+    IDS_INI_CAT_WINDIR_PROGS      "Программы WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Добавить сопоставление..."
+    IDS_INI_ADD_PROG_PROMPT       "Имя старого исполняемого файла (напр. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Целевой исполняемый файл:"
+    IDS_BTN_UNINSTALL               "Удалить"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Предупреждение файла OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Не добавлено (папки не найдены на диске):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Добавлено с отсутствующими папками:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Целевая папка не найдена: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Скопированная папка ISO не найдена: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Не указана целевая или скопированная папка ISO."
+    IDS_SCAN_APPS_TITLE             "Удалить 16-разрядные приложения"
+    IDS_SCAN_APPS_MSG               "Поиск установленных 16-разрядных приложений..."
+    IDS_UNINST_PROTECTED_DIR        "Нельзя удалить защищённую папку или папку OTVDM:\n%1\n\nИспользуйте 'Удалить OTVDM' на начальной странице, чтобы удалить сам OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - ничего не было удалено (деинсталлятор не найден, и папка не была удалена)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 не похоже на 16-разрядное приложение или деинсталлятор, и в этой папке не найден деинсталлятор.
+
+Вы уверены, что хотите добавить его в список удаления?"
+    IDS_UNINST_ADD_WARN2            "ПРЕДУПРЕЖДЕНИЕ: Если вы продолжите удаление %1 с включённым удалением папки, вся указанная ниже папка и все файлы в ней могут быть безвозвратно удалены:
+%2
+
+Вы действительно хотите добавить этот элемент?"
+    IDS_UNINST_EXEC_WARN1           "Выбранные элементы содержат один или несколько не-16-разрядных исполняемых файлов без деинсталлятора:%1
+
+Вы уверены, что хотите продолжить?"
+    IDS_UNINST_EXEC_WARN2           "ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ: Это действие может безвозвратно удалить следующие папки и всё их содержимое и не может быть отменено:%1
+
+Всё равно продолжить?"
 END
 

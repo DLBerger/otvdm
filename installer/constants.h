@@ -40,7 +40,7 @@ inline constexpr wchar_t kWindowsSubdir[]     = L"WINDOWS";
 inline constexpr wchar_t kPreservedWinIni[]   = L"windows\\win.ini";
 inline constexpr wchar_t kPreservedSysIni[]   = L"windows\\system.ini";
 inline constexpr wchar_t kPreservedMidiCfg[]  = L"windows\\system\\midimap.cfg";
-inline constexpr wchar_t kTest16RelPath[]     = L"WINDOWS\\TEST16.EXE";
+inline constexpr wchar_t kTest16RelPath[]     = L"TEST16.EXE";
 
 // Registry Keys & Values
 inline constexpr wchar_t kRegNtVdm64Base[]    = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\NtVdm64";
@@ -54,6 +54,7 @@ inline constexpr wchar_t kRegNtVdmCmdLine[]   = L" --ntvdm64: \"%m\" --ntvdm64-a
 
 // INI Sections
 inline constexpr char kIniSectionOtvdm[]      = "otvdm";
+inline constexpr char kIniSectionWinDirPrograms[] = "WinDirPrograms";
 inline constexpr char kIniSectionEnumFonts[]  = "EnumFontLimitation";
 
 // Plan Actions, Modes & Step Types

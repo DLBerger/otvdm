@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "แก้ไข otvdm.ini ของแอป..."
 
-    IDS_DLG_APP_CLEAR_INI       "ล้าง INI"
+    IDS_DLG_APP_CLEAR_INI       "ล้าง otvdm.ini"
 
     IDS_DLG_APP_RECORD          "เปิด && บันทึก..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "เลือกโฟลเดอร์ติดตั้ง OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "จำเป็นต้องมี OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "ยังไม่ได้ติดตั้ง OTVDM ในโฟลเดอร์เป้าหมาย ต้องการติดตั้ง OTVDM ตอนนี้เพื่อบันทึกแอปหรือไม่?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "ถอนการติดตั้งแอป 16 บิต"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "ถอนการติดตั้งแอปพลิเคชัน 16 บิต"
     IDS_WIZARD_UNINST_APP_TITLE     "ถอนการติดตั้งแอปพลิเคชัน 16 บิต"
     IDS_WIZARD_UNINST_APP_SUB       "ลบแอป 16 บิต หรือแอปที่ติดตั้งผ่าน OTVDM และโฟลเดอร์ที่เหลืออยู่"
     IDS_DLG_UNINST_APP_LIST         "แอป 16 บิต / OTVDM ที่ตรวจพบ:"
     IDS_DLG_UNINST_APP_BROWSE       "เรียกดู Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "รีเฟรช"
-    IDS_DLG_UNINST_APP_FILES        "ลบโฟลเดอร์แอปที่เหลืออยู่และ ISO ที่คัดลอกไว้"
-    IDS_DLG_UNINST_APP_NOW          "ถอนการติดตั้งที่เลือก"
+    IDS_DLG_UNINST_APP_FILES        "ลบโฟลเดอร์แอปที่เหลืออยู่และ ISO ที่คัดลอกไว้ หากมี"
     IDS_COL_APPLICATION             "แอปพลิเคชัน"
     IDS_COL_VERSION                 "เวอร์ชัน"
     IDS_COL_LOCATION                "ตำแหน่ง"
     IDS_UNINST_APP_NONE             "ไม่พบแอป 16 บิต ใช้ปุ่มเรียกดูเพื่อเลือกไฟล์"
-    IDS_UNINST_APP_COUNT            "พบ %1 แอปพลิเคชัน เลือกหนึ่งรายการเพื่อถอนการติดตั้ง"
+    IDS_UNINST_APP_COUNT            "พบ %1 แอปพลิเคชัน  เลือกแล้ว %2 รายการเพื่อถอนการติดตั้ง"
     IDS_UNINST_APP_BROWSE_TITLE     "เลือกตัวถอนการติดตั้ง, Exe หรือไฟล์ .otvdm"
     IDS_ERR_COPY_FILE             "ไม่สามารถคัดลอกไฟล์ได้: %1\nตรวจสอบว่าไม่มีแอป 16 บิตกำลังทำงานอยู่"
     IDS_UNINST_APP_DONE           "%1 - ตัวถอนการติดตั้งเสร็จสิ้นแล้ว"
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "ดำเนินการขั้นตอนที่เลือกทั้งหมดเสร็จสิ้นแล้ว
 
 รีสตาร์ท Windows Explorer (หรือลงชื่อออกแล้วเข้าสู่ระบบใหม่) เพื่อโหลดป้ายไอคอน 16 บิต"
+    IDS_INI_CAT_WINDIR_PROGS      "โปรแกรม WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "เพิ่มการจับคู่โปรแกรม..."
+    IDS_INI_ADD_PROG_PROMPT       "ชื่อไฟล์ปฏิบัติการเดิม (เช่น CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "ไฟล์ปฏิบัติการเป้าหมาย:"
+    IDS_BTN_UNINSTALL               "ถอนการติดตั้ง"
+    IDS_UNINST_OTVDM_WARN_TITLE     "คำเตือนไฟล์ OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "ไม่ได้เพิ่ม (ไม่พบโฟลเดอร์บนดิสก์):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "เพิ่มแล้วโดยมีโฟลเดอร์ที่ขาดหายไป:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  ไม่พบโฟลเดอร์เป้าหมาย: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  ไม่พบโฟลเดอร์ ISO ที่คัดลอกไว้: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  ไม่ได้ระบุโฟลเดอร์เป้าหมายหรือโฟลเดอร์ ISO ที่คัดลอกไว้"
+    IDS_SCAN_APPS_TITLE             "ถอนการติดตั้งแอปพลิเคชัน 16 บิต"
+    IDS_SCAN_APPS_MSG               "กำลังค้นหาแอปพลิเคชัน 16 บิตที่ติดตั้งไว้..."
+    IDS_UNINST_PROTECTED_DIR        "ไม่สามารถถอนการติดตั้งโฟลเดอร์ที่ได้รับการป้องกันหรือโฟลเดอร์ OTVDM:\n%1\n\nใช้ 'ถอนการติดตั้ง OTVDM' บนหน้าต้อนรับเพื่อลบ OTVDM เอง"
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - ไม่มีการถอนการติดตั้งหรือลบสิ่งใด (ไม่พบตัวถอนการติดตั้ง และไม่ได้ลบโฟลเดอร์)"
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ดูเหมือนจะไม่ใช่แอปพลิเคชัน 16 บิตหรือตัวถอนการติดตั้ง และไม่พบตัวถอนการติดตั้งในโฟลเดอร์นั้น
+
+คุณแน่ใจหรือไม่ว่าต้องการเพิ่มลงในรายการถอนการติดตั้ง?"
+    IDS_UNINST_ADD_WARN2            "คำเตือน: หากคุณดำเนินการถอนการติดตั้ง %1 โดยเปิดใช้งานการลบโฟลเดอร์ โฟลเดอร์ทั้งหมดด้านล่างและไฟล์ทั้งหมดภายในอาจถูกลบอย่างถาวร:
+%2
+
+คุณต้องการเพิ่มรายการนี้จริงหรือไม่?"
+    IDS_UNINST_EXEC_WARN1           "รายการที่เลือกมีไฟล์ปฏิบัติการที่ไม่ใช่ 16 บิตซึ่งไม่มีตัวถอนการติดตั้งอยู่ด้วย:%1
+
+คุณแน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?"
+    IDS_UNINST_EXEC_WARN2           "คำเตือนสุดท้าย: การดำเนินการนี้อาจลบโฟลเดอร์ต่อไปนี้และเนื้อหาทั้งหมดอย่างถาวร และไม่สามารถยกเลิกได้:%1
+
+ดำเนินการต่อหรือไม่?"
 END
 

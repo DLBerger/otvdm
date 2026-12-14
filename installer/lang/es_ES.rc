@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Editar otvdm.ini de la app..."
 
-    IDS_DLG_APP_CLEAR_INI       "Borrar INI app"
+    IDS_DLG_APP_CLEAR_INI       "Borrar otvdm.ini app"
 
     IDS_DLG_APP_RECORD          "Iniciar && Grabar..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Seleccione la carpeta de instalación de OTVDM:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Se requiere OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM aún no está instalado en la carpeta de destino. ¿Instalar OTVDM ahora para poder grabar la aplicación?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalar aplicación de 16 bits"
-    IDS_WIZARD_UNINST_APP_TITLE     "Desinstalar aplicación de 16 bits"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Desinstalar aplicaciones de 16 bits"
+    IDS_WIZARD_UNINST_APP_TITLE     "Desinstalar aplicaciones de 16 bits"
     IDS_WIZARD_UNINST_APP_SUB       "Eliminar aplicaciones de 16 bits o instaladas con OTVDM y carpetas residuales."
     IDS_DLG_UNINST_APP_LIST         "Aplicaciones de 16 bits / OTVDM detectadas:"
     IDS_DLG_UNINST_APP_BROWSE       "Examinar Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Actualizar"
-    IDS_DLG_UNINST_APP_FILES        "Eliminar carpeta de aplicación restante e ISO copiado"
-    IDS_DLG_UNINST_APP_NOW          "Desinstalar seleccionada"
+    IDS_DLG_UNINST_APP_FILES        "Eliminar carpeta de aplicación restante e ISO copiado, si están presentes"
     IDS_COL_APPLICATION             "Aplicación"
     IDS_COL_VERSION                 "Versión"
     IDS_COL_LOCATION                "Ubicación"
     IDS_UNINST_APP_NONE             "No se detectaron aplicaciones de 16 bits. Use Examinar."
-    IDS_UNINST_APP_COUNT            "%1 aplicación(es) detectada(s). Seleccione una para desinstalar."
+    IDS_UNINST_APP_COUNT            "%1 aplicación(es) detectada(s).  %2 seleccionada(s) para desinstalar."
     IDS_UNINST_APP_BROWSE_TITLE     "Seleccionar desinstalador, Exe o archivo .otvdm"
     IDS_ERR_COPY_FILE             "No se pudo copiar el archivo: %1\nAsegúrese de que no haya aplicaciones de 16 bits en ejecución."
     IDS_UNINST_APP_DONE           "%1 - desinstalador completado."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Se completaron todos los pasos seleccionados.
 
 Reinicie el Explorador de Windows (o cierre sesión y vuelva a iniciarla) para cargar la insignia de icono de 16 bits."
+    IDS_INI_CAT_WINDIR_PROGS      "Programas WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Agregar asignación..."
+    IDS_INI_ADD_PROG_PROMPT       "Nombre del ejecutable heredado (ej. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Ejecutable de destino:"
+    IDS_BTN_UNINSTALL               "Desinstalar"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Advertencia de archivo OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "No añadido (carpetas no encontradas en disco):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Añadido con carpeta(s) faltante(s):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Carpeta de destino no encontrada: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Carpeta de ISO copiada no encontrada: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  No se especificó carpeta de destino ni de ISO copiada."
+    IDS_SCAN_APPS_TITLE             "Desinstalar aplicaciones de 16 bits"
+    IDS_SCAN_APPS_MSG               "Buscando aplicaciones de 16 bits instaladas..."
+    IDS_UNINST_PROTECTED_DIR        "No se puede desinstalar un directorio protegido o de OTVDM:\n%1\n\nUse 'Desinstalar OTVDM' en la página de bienvenida para eliminar OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - no se desinstaló ni eliminó nada (no se encontró desinstalador y no se eliminó la carpeta)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 no parece ser una aplicación de 16 bits ni un desinstalador, y no se encontró ningún desinstalador en esa carpeta.
+
+¿Está seguro de que desea agregarlo a la lista de desinstalación?"
+    IDS_UNINST_ADD_WARN2            "ADVERTENCIA: Si procede a desinstalar %1 con la eliminación de carpetas habilitada, toda la carpeta siguiente y todos sus archivos podrían eliminarse permanentemente:
+%2
+
+¿Realmente desea agregar este elemento?"
+    IDS_UNINST_EXEC_WARN1           "Los elementos seleccionados incluyen uno o más ejecutables que no son de 16 bits y no tienen desinstalador:%1
+
+¿Está seguro de que desea continuar?"
+    IDS_UNINST_EXEC_WARN2           "ADVERTENCIA FINAL: Esta acción puede eliminar permanentemente las siguientes carpetas y todo su contenido, y no se puede deshacer:%1
+
+¿Continuar de todos modos?"
 END
 

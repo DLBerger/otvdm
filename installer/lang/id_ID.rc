@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Edit otvdm.ini Aplikasi..."
 
-    IDS_DLG_APP_CLEAR_INI       "Hapus INI"
+    IDS_DLG_APP_CLEAR_INI       "Hapus otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Jalankan && Rekam..."
 
@@ -229,18 +229,16 @@ BEGIN
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM Diperlukan"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM belum terpasang di folder target. Pasang OTVDM sekarang agar aplikasi dapat direkam?"
     IDS_DLG_WELCOME_RAD_UNINST_APP  "Copot pemasangan aplikasi 16-bit"
-    IDS_WIZARD_UNINST_APP_TITLE     "Copot Pemasangan Aplikasi 16-bit"
+    IDS_WIZARD_UNINST_APP_TITLE     "Copot pemasangan aplikasi 16-bit"
     IDS_WIZARD_UNINST_APP_SUB       "Hapus aplikasi 16-bit atau OTVDM beserta folder yang tersisa."
     IDS_DLG_UNINST_APP_LIST         "Aplikasi 16-bit / OTVDM yang terdeteksi:"
     IDS_DLG_UNINST_APP_BROWSE       "Telusuri Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Segarkan"
-    IDS_DLG_UNINST_APP_FILES        "Hapus sisa folder aplikasi dan ISO yang disalin"
-    IDS_DLG_UNINST_APP_NOW          "Copot yang Dipilih"
+    IDS_DLG_UNINST_APP_FILES        "Hapus sisa folder aplikasi dan ISO yang disalin, jika ada"
     IDS_COL_APPLICATION             "Aplikasi"
     IDS_COL_VERSION                 "Versi"
     IDS_COL_LOCATION                "Lokasi"
     IDS_UNINST_APP_NONE             "Tidak ada aplikasi 16-bit terdeteksi. Gunakan Telusuri."
-    IDS_UNINST_APP_COUNT            "%1 aplikasi terdeteksi. Pilih salah satu untuk dicopot."
+    IDS_UNINST_APP_COUNT            "%1 aplikasi terdeteksi.  %2 dipilih untuk dicopot."
     IDS_UNINST_APP_BROWSE_TITLE     "Pilih Uninstaller, App Exe, atau Berkas .otvdm"
     IDS_ERR_COPY_FILE             "Gagal menyalin berkas: %1\nPastikan tidak ada aplikasi 16-bit yang berjalan."
     IDS_UNINST_APP_DONE           "%1 - pencopot selesai."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Semua langkah yang dipilih selesai.
 
 Mulai ulang Windows Explorer (atau keluar lalu masuk kembali) untuk memuat overlay ikon 16-bit."
+    IDS_INI_CAT_WINDIR_PROGS      "Program WinDir"
+    IDS_INI_ADD_WINDIR_PROG       "Tambah Pemetaan Program..."
+    IDS_INI_ADD_PROG_PROMPT       "Nama file eksekusi lama (mis. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Program target:"
+    IDS_BTN_UNINSTALL               "Copot"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Peringatan File OTVDM"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Tidak ditambahkan (folder tidak ditemukan di disk):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Ditambahkan dengan folder yang hilang:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Folder tujuan tidak ditemukan: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Folder ISO yang disalin tidak ditemukan: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Tidak ada folder tujuan atau ISO salinan yang ditentukan."
+    IDS_SCAN_APPS_TITLE             "Copot pemasangan aplikasi 16-bit"
+    IDS_SCAN_APPS_MSG               "Mencari aplikasi 16-bit yang terpasang..."
+    IDS_UNINST_PROTECTED_DIR        "Tidak dapat mencopot direktori yang dilindungi atau direktori OTVDM:\n%1\n\nGunakan 'Copot OTVDM' di halaman Selamat Datang untuk menghapus OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - tidak ada yang dicopot atau dihapus (tidak ada uninstaller, dan folder tidak dihapus)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 tampaknya bukan aplikasi 16-bit atau uninstaller, dan tidak ada uninstaller yang ditemukan di folder tersebut.
+
+Apakah Anda yakin ingin menambahkannya ke daftar pencopotan?"
+    IDS_UNINST_ADD_WARN2            "PERINGATAN: Jika Anda melanjutkan mencopot %1 dengan penghapusan folder aktif, seluruh folder di bawah ini dan semua file di dalamnya dapat dihapus secara permanen:
+%2
+
+Apakah Anda benar-benar ingin menambahkan item ini?"
+    IDS_UNINST_EXEC_WARN1           "Item yang dipilih mencakup satu atau lebih file eksekusi non-16-bit tanpa uninstaller:%1
+
+Apakah Anda yakin ingin melanjutkan?"
+    IDS_UNINST_EXEC_WARN2           "PERINGATAN TERAKHIR: Tindakan ini dapat menghapus permanen folder berikut beserta seluruh isinya, dan tidak dapat dibatalkan:%1
+
+Tetap lanjutkan?"
 END
 

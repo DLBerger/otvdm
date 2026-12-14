@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "ऐप otvdm.ini संपादित करें..."
 
-    IDS_DLG_APP_CLEAR_INI       "INI साफ़ करें"
+    IDS_DLG_APP_CLEAR_INI       "otvdm.ini साफ़ करें"
 
     IDS_DLG_APP_RECORD          "लॉन्च && रिकॉर्ड करें..."
 
@@ -233,14 +233,12 @@ BEGIN
     IDS_WIZARD_UNINST_APP_SUB       "16-बिट या OTVDM से स्थापित ऐप्स और बचे हुए फ़ोल्डर हटाएं।"
     IDS_DLG_UNINST_APP_LIST         "पहचाने गए 16-बिट / OTVDM ऐप्स:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm ब्राउज़ करें..."
-    IDS_DLG_UNINST_APP_REFRESH      "रीफ़्रेश"
-    IDS_DLG_UNINST_APP_FILES        "बचा हुआ ऐप फ़ोल्डर और कॉपी किया गया ISO हटाएं"
-    IDS_DLG_UNINST_APP_NOW          "चयनित अनइंस्टॉल करें"
+    IDS_DLG_UNINST_APP_FILES        "यदि मौजूद हो तो बचा हुआ ऐप फ़ोल्डर और कॉपी किया गया ISO हटाएं"
     IDS_COL_APPLICATION             "एप्लिकेशन"
     IDS_COL_VERSION                 "संस्करण"
     IDS_COL_LOCATION                "स्थान"
     IDS_UNINST_APP_NONE             "कोई 16-बिट ऐप नहीं मिला। ब्राउज़ का उपयोग करें।"
-    IDS_UNINST_APP_COUNT            "%1 ऐप मिले। अनइंस्टॉल करने के लिए चुनें।"
+    IDS_UNINST_APP_COUNT            "%1 ऐप मिले।  अनइंस्टॉल करने के लिए %2 चयनित।"
     IDS_UNINST_APP_BROWSE_TITLE     "अनइंस्टॉलर, ऐप Exe या .otvdm फ़ाइल चुनें"
     IDS_ERR_COPY_FILE             "फ़ाइल कॉपी करने में विफल: %1\nसुनिश्चित करें कि कोई 16-बिट ऐप नहीं चल रहा है।"
     IDS_UNINST_APP_DONE           "%1 - अनइंस्टॉलर पूर्ण हुआ।"
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "सभी चयनित चरण पूरे हो गए।
 
 16-बिट आइकन ओवरले लोड करने के लिए Windows Explorer को पुनरारंभ करें (या साइन आउट करके पुनः साइन इन करें)।"
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir प्रोग्राम"
+    IDS_INI_ADD_WINDIR_PROG       "प्रोग्राम मैपिंग जोड़ें..."
+    IDS_INI_ADD_PROG_PROMPT       "लीगेसी निष्पादन योग्य नाम (उदा. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "लक्ष्य निष्पादन योग्य:"
+    IDS_BTN_UNINSTALL               "अनइंस्टॉल करें"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM फ़ाइल चेतावनी"
+    IDS_UNINST_OTVDM_NOT_ADDED      "जोड़ा नहीं गया (फ़ोल्डर डिस्क पर नहीं मिले):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "गुम फ़ोल्डर के साथ जोड़ा गया:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  लक्ष्य फ़ोल्डर नहीं मिला: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  कॉपी किया गया ISO फ़ोल्डर नहीं मिला: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  कोई लक्ष्य या कॉपी किया गया ISO फ़ोल्डर निर्दिष्ट नहीं है।"
+    IDS_SCAN_APPS_TITLE             "16-बिट एप्लिकेशन अनइंस्टॉल करें"
+    IDS_SCAN_APPS_MSG               "इंस्टॉल किए गए 16-बिट एप्लिकेशन खोजे जा रहे हैं..."
+    IDS_UNINST_PROTECTED_DIR        "सुरक्षित या OTVDM निर्देशिका अनइंस्टॉल नहीं की जा सकती:\n%1\n\nOTVDM को स्वयं हटाने के लिए स्वागत पृष्ठ पर 'OTVDM अनइंस्टॉल करें' का उपयोग करें।"
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - कुछ भी अनइंस्टॉल या हटाया नहीं गया (कोई अनइंस्टॉलर नहीं मिला, और फ़ोल्डर नहीं हटाया गया)।"
+    IDS_UNINST_NOT_16BIT_EXE        "%1 कोई 16-बिट एप्लिकेशन या अनइंस्टॉलर प्रतीत नहीं होता है, और उस फ़ोल्डर में कोई अनइंस्टॉलर नहीं मिला।
+
+क्या आप वाकई इसे अनइंस्टॉल सूची में जोड़ना चाहते हैं?"
+    IDS_UNINST_ADD_WARN2            "चेतावनी: यदि आप फ़ोल्डर हटाने को सक्षम करके %1 को अनइंस्टॉल करते हैं, तो नीचे दिया गया पूरा फ़ोल्डर और उसकी सभी फ़ाइलें स्थायी रूप से हटाई जा सकती हैं:
+%2
+
+क्या आप वाकई यह आइटम जोड़ना चाहते हैं?"
+    IDS_UNINST_EXEC_WARN1           "चयनित आइटम में बिना अनइंस्टॉलर वाली एक या अधिक गैर-16-बिट निष्पादन योग्य फ़ाइलें शामिल हैं:%1
+
+क्या आप वाकई आगे बढ़ना चाहते हैं?"
+    IDS_UNINST_EXEC_WARN2           "अंतिम चेतावनी: यह क्रिया निम्नलिखित फ़ोल्डर और उनकी सभी सामग्री को स्थायी रूप से हटा सकती है, और इसे पूर्ववत नहीं किया जा सकता:%1
+
+फिर भी आगे बढ़ें?"
 END
 

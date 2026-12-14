@@ -1,5 +1,6 @@
 #include "ini_model.h"
 #include "ini_merge.h"
+#include "constants.h"
 
 #include <algorithm>
 #include <cctype>
@@ -196,8 +197,20 @@ const std::vector<IniOptionDef>& GetOtvdmIniSchema() {
          "Automatically unmount ISOs mounted by OTVDM when the program exits.\r\n"
          "Default: 1.",
          {"0", "1"}, {"0 - Keep mounted", "1 - Unmount on exit (default)"}},
+
+        {"WinDirPrograms", IniCategory::WinDirPrograms, IniValueKind::String, IniPathHint::File,
+         "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
+         "Maps missing executables requested from redirected WINDIR (e.g., NOTEPAD.EXE=%SystemRoot%\\notepad.exe).\r\n"
+         "Pre-populated with NOTEPAD.EXE, WRITE.EXE, PBRUSH.EXE, and WINHELP.EXE.",
+         {}, {}, true},
     };
     return schema;
+}
+
+const char* GetIniSectionForCategory(IniCategory cat) {
+    return (cat == IniCategory::WinDirPrograms)
+               ? otvdm_const::kIniSectionWinDirPrograms
+               : otvdm_const::kIniSectionOtvdm;
 }
 
 std::vector<IniSectionOverrides> ExtractIniOverridesFromContent(const std::string& iniContent) {

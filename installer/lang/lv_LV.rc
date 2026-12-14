@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Rediģēt lietotnes otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Notīrīt INI"
+    IDS_DLG_APP_CLEAR_INI       "Notīrīt otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Palaist && Ierakstīt..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Atlasiet OTVDM instalēšanas mapi:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Nepieciešams OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM vēl nav instalēts mērķa mapē. Vai instalēt OTVDM tūlīt, lai varētu ierakstīt lietotni?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Atinstalēt 16 bitu lietotni"
-    IDS_WIZARD_UNINST_APP_TITLE     "Atinstalēt 16 bitu lietotni"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Atinstalēt 16 bitu lietotnes"
+    IDS_WIZARD_UNINST_APP_TITLE     "Atinstalēt 16 bitu lietotnes"
     IDS_WIZARD_UNINST_APP_SUB       "Noņemt 16 bitu vai OTVDM instalētās lietotnes un atlikušās mapes."
     IDS_DLG_UNINST_APP_LIST         "Atrastās 16 bitu / OTVDM lietotnes:"
     IDS_DLG_UNINST_APP_BROWSE       "Pārlūkot Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Atsvaidzināt"
-    IDS_DLG_UNINST_APP_FILES        "Noņemt atlikušo lietotnes mapi un kopēto ISO"
-    IDS_DLG_UNINST_APP_NOW          "Atinstalēt atlasīto"
+    IDS_DLG_UNINST_APP_FILES        "Noņemt atlikušo lietotnes mapi un kopēto ISO, ja tādi ir"
     IDS_COL_APPLICATION             "Lietotne"
     IDS_COL_VERSION                 "Versija"
     IDS_COL_LOCATION                "Atrašanās vieta"
     IDS_UNINST_APP_NONE             "16 bitu lietotnes nav atrastas. Izmantojiet Pārlūkot."
-    IDS_UNINST_APP_COUNT            "Atrastas %1 lietotne(s). Atlasiet vienu noņemšanai."
+    IDS_UNINST_APP_COUNT            "Atrastas %1 lietotne(s).  Atzīmētas noņemšanai: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Atlasiet atinstalētāju, Exe vai .otvdm failu"
     IDS_ERR_COPY_FILE             "Neizdevās nokopēt failu: %1\nPārliecinieties, vai nedarbojas 16 bitu lietotnes."
     IDS_UNINST_APP_DONE           "%1 - atinstalētājs pabeidza darbu."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Visas atlasītās darbības pabeigtas.
 
 Lai ielādētu 16 bitu ikonas pārklājumu, restartējiet Windows Explorer (vai izrakstieties un pierakstieties vēlreiz)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir programmas"
+    IDS_INI_ADD_WINDIR_PROG       "Pievienot programmas kartēšanu..."
+    IDS_INI_ADD_PROG_PROMPT       "Mantotā izpildfaila nosaukums (piem., CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Mērķa izpildfails:"
+    IDS_BTN_UNINSTALL               "Atinstalēt"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM faila brīdinājums"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nav pievienots (mapes diskā netika atrastas):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Pievienots ar trūkstošu(-ām) mapi(-ēm):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Mērķa mape netika atrasta: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopētā ISO mape netika atrasta: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nav norādīta mērķa vai kopētā ISO mape."
+    IDS_SCAN_APPS_TITLE             "Atinstalēt 16 bitu lietotnes"
+    IDS_SCAN_APPS_MSG               "Meklē instalētās 16 bitu lietotnes..."
+    IDS_UNINST_PROTECTED_DIR        "Nevar atinstalēt aizsargātu vai OTVDM mapi:\n%1\n\nLai noņemtu pašu OTVDM, sākumlapā izmantojiet 'Atinstalēt OTVDM'."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - nekas netika atinstalēts vai noņemts (atinstalētājs netika atrasts un mape netika noņemta)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 neizskatās pēc 16 bitu lietotnes vai atinstalētāja, un šajā mapē netika atrasts atinstalētājs.
+
+Vai tiešām vēlaties to pievienot atinstalēšanas sarakstam?"
+    IDS_UNINST_ADD_WARN2            "BRĪDINĀJUMS: Ja turpināsiet atinstalēt %1 ar iespējotu mapju dzēšanu, visa tālāk norādītā mape un visi tajā esošie faili var tikt neatgriezeniski izdzēsti:
+%2
+
+Vai tiešām vēlaties pievienot šo vienumu?"
+    IDS_UNINST_EXEC_WARN1           "Atlasītajos vienumos ir viens vai vairāki ne-16 bitu izpildāmie faili bez atinstalētāja:%1
+
+Vai tiešām vēlaties turpināt?"
+    IDS_UNINST_EXEC_WARN2           "PĒDĒJAIS BRĪDINĀJUMS: Šī darbība var neatgriezeniski izdzēst šādu(-as) mapi(-es) un visu tās saturu, un to nevar atsaukt:%1
+
+Tomēr turpināt?"
 END
 

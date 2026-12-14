@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App-otvdm.ini bewerken..."
 
-    IDS_DLG_APP_CLEAR_INI       "App-INI wissen"
+    IDS_DLG_APP_CLEAR_INI       "App-otvdm.ini wissen"
 
     IDS_DLG_APP_RECORD          "Starten && Opnemen..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Selecteer OTVDM-installatiemap:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM vereist"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM is nog niet geïnstalleerd in de doelmap. OTVDM nu installeren zodat de app kan worden opgenomen?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-bits toepassing verwijderen"
-    IDS_WIZARD_UNINST_APP_TITLE     "16-bits toepassing verwijderen"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16-bits toepassingen verwijderen"
+    IDS_WIZARD_UNINST_APP_TITLE     "16-bits toepassingen verwijderen"
     IDS_WIZARD_UNINST_APP_SUB       "Verwijder 16-bits of met OTVDM geïnstalleerde apps en achtergebleven mappen."
     IDS_DLG_UNINST_APP_LIST         "Gedetecteerde 16-bits / OTVDM-toepassingen:"
     IDS_DLG_UNINST_APP_BROWSE       "Bladeren Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Vernieuwen"
-    IDS_DLG_UNINST_APP_FILES        "Achtergebleven toepassingsmap en gekopieerde ISO verwijderen"
-    IDS_DLG_UNINST_APP_NOW          "Geselecteerde verwijderen"
+    IDS_DLG_UNINST_APP_FILES        "Achtergebleven toepassingsmap en gekopieerde ISO verwijderen, indien aanwezig"
     IDS_COL_APPLICATION             "Toepassing"
     IDS_COL_VERSION                 "Versie"
     IDS_COL_LOCATION                "Locatie"
     IDS_UNINST_APP_NONE             "Geen 16-bits apps gedetecteerd. Gebruik Bladeren."
-    IDS_UNINST_APP_COUNT            "%1 toepassing(en) gedetecteerd. Selecteer er een."
+    IDS_UNINST_APP_COUNT            "%1 toepassing(en) gedetecteerd.  %2 geselecteerd om te verwijderen."
     IDS_UNINST_APP_BROWSE_TITLE     "Selecteer verwijderaar, Exe of .otvdm-bestand"
     IDS_ERR_COPY_FILE             "Kan bestand niet kopiëren: %1\nZorg ervoor dat er geen 16-bits apps actief zijn."
     IDS_UNINST_APP_DONE           "%1 - verwijderprogramma voltooid."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle geselecteerde stappen zijn voltooid.
 
 Start Windows Verkenner opnieuw (of meld u af en weer aan) om de 16-bits pictogramoverlay te laden."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programma's"
+    IDS_INI_ADD_WINDIR_PROG       "Programmakoppeling toevoegen..."
+    IDS_INI_ADD_PROG_PROMPT       "Oude uitvoerbare bestandsnaam (bijv. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Doelprogramma:"
+    IDS_BTN_UNINSTALL               "Verwijderen"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM-bestandswaarschuwing"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Niet toegevoegd (mappen niet gevonden op schijf):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Toegevoegd met ontbrekende map(pen):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Doelmap niet gevonden: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Gekopieerde ISO-map niet gevonden: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Geen doelmap of gekopieerde ISO-map opgegeven."
+    IDS_SCAN_APPS_TITLE             "16-bits toepassingen verwijderen"
+    IDS_SCAN_APPS_MSG               "Zoeken naar geïnstalleerde 16-bits toepassingen..."
+    IDS_UNINST_PROTECTED_DIR        "Kan beveiligde map of OTVDM-map niet verwijderen:\n%1\n\nGebruik 'OTVDM verwijderen' op de welkomstpagina om OTVDM zelf te verwijderen."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - er is niets verwijderd (geen verwijderprogramma gevonden en de map is niet verwijderd)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 lijkt geen 16-bits toepassing of verwijderprogramma te zijn, en er is geen verwijderprogramma gevonden in die map.
+
+Weet u zeker dat u dit wilt toevoegen aan de verwijderlijst?"
+    IDS_UNINST_ADD_WARN2            "WAARSCHUWING: Als u doorgaat met het verwijderen van %1 terwijl mapverwijdering is ingeschakeld, kunnen de volledige onderstaande map en alle bestanden daarin permanent worden verwijderd:
+%2
+
+Wilt u dit item echt toevoegen?"
+    IDS_UNINST_EXEC_WARN1           "De geselecteerde items bevatten een of meer niet-16-bits uitvoerbare bestanden zonder verwijderprogramma:%1
+
+Weet u zeker dat u wilt doorgaan?"
+    IDS_UNINST_EXEC_WARN2           "LAATSTE WAARSCHUWING: Deze actie kan de volgende map(pen) en alle inhoud ervan permanent verwijderen en kan niet ongedaan worden gemaakt:%1
+
+Toch doorgaan?"
 END
 

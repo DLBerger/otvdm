@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Rediger app otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Ryd app INI"
+    IDS_DLG_APP_CLEAR_INI       "Ryd app otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Start && Optag..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Vælg OTVDM-installationsmappe:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM påkrævet"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM er ikke installeret i destinationsmappen endnu. Installer OTVDM nu, så programmet kan optages?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Afinstaller 16-bit program"
-    IDS_WIZARD_UNINST_APP_TITLE     "Afinstaller 16-bit program"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Afinstaller 16-bit programmer"
+    IDS_WIZARD_UNINST_APP_TITLE     "Afinstaller 16-bit programmer"
     IDS_WIZARD_UNINST_APP_SUB       "Fjern 16-bit eller OTVDM-installerede programmer og resterende mapper."
     IDS_DLG_UNINST_APP_LIST         "Fundne 16-bit / OTVDM-programmer:"
     IDS_DLG_UNINST_APP_BROWSE       "Gennemse Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Opdater"
-    IDS_DLG_UNINST_APP_FILES        "Fjern resterende programmappe og kopieret ISO"
-    IDS_DLG_UNINST_APP_NOW          "Afinstaller valgte"
+    IDS_DLG_UNINST_APP_FILES        "Fjern resterende programmappe og kopieret ISO, hvis til stede"
     IDS_COL_APPLICATION             "Program"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Placering"
     IDS_UNINST_APP_NONE             "Ingen 16-bit programmer fundet. Brug Gennemse."
-    IDS_UNINST_APP_COUNT            "%1 program(mer) fundet. Vælg et for at afinstallere."
+    IDS_UNINST_APP_COUNT            "%1 program(mer) fundet.  %2 valgt til afinstallation."
     IDS_UNINST_APP_BROWSE_TITLE     "Vælg afinstaller, App Exe eller .otvdm-fil"
     IDS_ERR_COPY_FILE             "Kunne ikke kopiere filen: %1\nSørg for, at ingen 16-bit programmer kører."
     IDS_UNINST_APP_DONE           "%1 - afinstallationsprogrammet er fuldført."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alle valgte trin er fuldført.
 
 Genstart Windows Stifinder (eller log ud og ind igen) for at indlæse 16-bit ikonoverlægget."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programmer"
+    IDS_INI_ADD_WINDIR_PROG       "Tilføj programtilknytning..."
+    IDS_INI_ADD_PROG_PROMPT       "Ældre eksekverbart filnavn (f.eks. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Målprogram:"
+    IDS_BTN_UNINSTALL               "Afinstaller"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Advarsel om OTVDM-fil"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Ikke tilføjet (mapper ikke fundet på disken):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Tilføjet med manglende mappe(r):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Målmappe ikke fundet: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopieret ISO-mappe ikke fundet: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Ingen målmappe eller kopieret ISO-mappe angivet."
+    IDS_SCAN_APPS_TITLE             "Afinstaller 16-bit programmer"
+    IDS_SCAN_APPS_MSG               "Søger efter installerede 16-bit programmer..."
+    IDS_UNINST_PROTECTED_DIR        "Kan ikke afinstallere beskyttet mappe eller OTVDM-mappe:\n%1\n\nBrug 'Afinstaller OTVDM' på velkomstsiden for at fjerne selve OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - intet blev afinstalleret eller fjernet (intet afinstallationsprogram fundet, og mappen blev ikke fjernet)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 ser ikke ud til at være et 16-bit program eller afinstallationsprogram, og der blev ikke fundet noget afinstallationsprogram i den mappe.
+
+Er du sikker på, at du vil tilføje det til afinstallationslisten?"
+    IDS_UNINST_ADD_WARN2            "ADVARSEL: Hvis du fortsætter med at afinstallere %1 med mappefjernelse aktiveret, kan hele mappen nedenfor og alle filer i den blive slettet permanent:
+%2
+
+Vil du virkelig tilføje dette element?"
+    IDS_UNINST_EXEC_WARN1           "De valgte elementer inkluderer en eller flere ikke-16-bit eksekverbare filer uden afinstallationsprogram:%1
+
+Er du sikker på, at du vil fortsætte?"
+    IDS_UNINST_EXEC_WARN2           "SIDSTE ADVARSEL: Denne handling kan permanent slette følgende mappe(r) og alt deres indhold og kan ikke fortrydes:%1
+
+Fortsæt alligevel?"
 END
 

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "App otvdm.ini szerkesztése..."
 
-    IDS_DLG_APP_CLEAR_INI       "App INI törlése"
+    IDS_DLG_APP_CLEAR_INI       "App otvdm.ini törlése"
 
     IDS_DLG_APP_RECORD          "Indítás && Rögzítés..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Válassza ki az OTVDM telepítési mappáját:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "OTVDM szükséges"
     IDS_PROMPT_OTVDM_REQ_MSG     "Az OTVDM még nincs telepítve a célmappába. Telepíti most az OTVDM-et az alkalmazás rögzítéséhez?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bites alkalmazás eltávolítása"
-    IDS_WIZARD_UNINST_APP_TITLE     "16 bites alkalmazás eltávolítása"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "16 bites alkalmazások eltávolítása"
+    IDS_WIZARD_UNINST_APP_TITLE     "16 bites alkalmazások eltávolítása"
     IDS_WIZARD_UNINST_APP_SUB       "16 bites vagy OTVDM alkalmazások és visszamaradt mappák törlése."
     IDS_DLG_UNINST_APP_LIST         "Észlelt 16 bites / OTVDM alkalmazások:"
     IDS_DLG_UNINST_APP_BROWSE       "Exe / .otvdm tallózása..."
-    IDS_DLG_UNINST_APP_REFRESH      "Frissítés"
-    IDS_DLG_UNINST_APP_FILES        "Visszamaradt alkalmazásmappa és másolt ISO törlése"
-    IDS_DLG_UNINST_APP_NOW          "Kijelölt eltávolítása"
+    IDS_DLG_UNINST_APP_FILES        "Visszamaradt alkalmazásmappa és másolt ISO törlése, ha létezik"
     IDS_COL_APPLICATION             "Alkalmazás"
     IDS_COL_VERSION                 "Verzió"
     IDS_COL_LOCATION                "Hely"
     IDS_UNINST_APP_NONE             "Nem található 16 bites alkalmazás. Használja a Tallózást."
-    IDS_UNINST_APP_COUNT            "%1 alkalmazás észlelve. Válasszon egyet."
+    IDS_UNINST_APP_COUNT            "%1 alkalmazás észlelve.  %2 kijelölve eltávolításra."
     IDS_UNINST_APP_BROWSE_TITLE     "Válasszon eltávolítót, Exe-t vagy .otvdm fájlt"
     IDS_ERR_COPY_FILE             "A fájl másolása sikertelen: %1\nGyőződjön meg róla, hogy nem fut 16 bites alkalmazás."
     IDS_UNINST_APP_DONE           "%1 - az eltávolító befejeződött."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Minden kijelölt lépés befejeződött.
 
 A 16 bites ikonfedvény betöltéséhez indítsa újra a Windows Intézőt (vagy jelentkezzen ki és vissza)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-programok"
+    IDS_INI_ADD_WINDIR_PROG       "Programhozzárendelés..."
+    IDS_INI_ADD_PROG_PROMPT       "Régi futtatható fájl neve (pl. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Célprogram:"
+    IDS_BTN_UNINSTALL               "Eltávolítás"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM fájl figyelmeztetés"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nem lett hozzáadva (a mappák nem találhatók a lemezen):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Hozzáadva hiányzó mappával/mappákkal:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  A célmappa nem található: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  A másolt ISO mappa nem található: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nincs megadva cél- vagy másolt ISO mappa."
+    IDS_SCAN_APPS_TITLE             "16 bites alkalmazások eltávolítása"
+    IDS_SCAN_APPS_MSG               "Telepített 16 bites alkalmazások keresése..."
+    IDS_UNINST_PROTECTED_DIR        "Védett vagy OTVDM mappa nem távolítható el:\n%1\n\nAz OTVDM eltávolításához használja az 'OTVDM eltávolítása' lehetőséget a kezdőlapon."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - semmi nem lett eltávolítva (nem található eltávolító, és a mappa sem lett törölve)."
+    IDS_UNINST_NOT_16BIT_EXE        "A(z) %1 nem tűnik 16 bites alkalmazásnak vagy eltávolítónak, és nem található eltávolító abban a mappában.
+
+Biztosan hozzáadja az eltávolítási listához?"
+    IDS_UNINST_ADD_WARN2            "FIGYELMEZTETÉS: Ha a mappa törlésével folytatja a(z) %1 eltávolítását, az alábbi teljes mappa és minden benne lévő fájl véglegesen törlődhet:
+%2
+
+Valóban hozzáadja ezt az elemet?"
+    IDS_UNINST_EXEC_WARN1           "A kijelölt elemek egy vagy több nem 16 bites, eltávolító nélküli programot tartalmaznak:%1
+
+Biztosan folytatja?"
+    IDS_UNINST_EXEC_WARN2           "VÉGSŐ FIGYELMEZTETÉS: Ez a művelet véglegesen törölheti a következő mappá(ka)t és azok teljes tartalmát, és nem vonható vissza:%1
+
+Mindenképp folytatja?"
 END
 

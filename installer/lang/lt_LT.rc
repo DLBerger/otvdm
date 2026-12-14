@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Redaguoti programos otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Išvalyti INI"
+    IDS_DLG_APP_CLEAR_INI       "Išvalyti otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Paleisti && Įrašyti..."
 
@@ -228,19 +228,17 @@ BEGIN
     IDS_BROWSE_OTVDM_DIR         "Pasirinkite OTVDM diegimo aplanką:"
     IDS_PROMPT_OTVDM_REQ_TITLE   "Reikalingas OTVDM"
     IDS_PROMPT_OTVDM_REQ_MSG     "OTVDM dar neįdiegtas paskirties aplanke. Įdiegti OTVDM dabar, kad būtų galima įrašyti programą?"
-    IDS_DLG_WELCOME_RAD_UNINST_APP  "Pašalinti 16 bitų programą"
-    IDS_WIZARD_UNINST_APP_TITLE     "Pašalinti 16 bitų programą"
+    IDS_DLG_WELCOME_RAD_UNINST_APP  "Pašalinti 16 bitų programas"
+    IDS_WIZARD_UNINST_APP_TITLE     "Pašalinti 16 bitų programas"
     IDS_WIZARD_UNINST_APP_SUB       "Pašalinti 16 bitų ar OTVDM įdiegtas programas ir likusius aplankus."
     IDS_DLG_UNINST_APP_LIST         "Aptiktos 16 bitų / OTVDM programos:"
     IDS_DLG_UNINST_APP_BROWSE       "Naršyti Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Atnaujinti"
-    IDS_DLG_UNINST_APP_FILES        "Pašalinti likusį programos aplanką ir nukopijuotą ISO"
-    IDS_DLG_UNINST_APP_NOW          "Pašalinti pasirinktą"
+    IDS_DLG_UNINST_APP_FILES        "Pašalinti likusį programos aplanką ir nukopijuotą ISO, jei yra"
     IDS_COL_APPLICATION             "Programa"
     IDS_COL_VERSION                 "Versija"
     IDS_COL_LOCATION                "Vieta"
     IDS_UNINST_APP_NONE             "16 bitų programų nerasta. Naudokite Naršyti."
-    IDS_UNINST_APP_COUNT            "Aptikta %1 programa(-ų). Pasirinkite, kurią pašalinti."
+    IDS_UNINST_APP_COUNT            "Aptikta %1 programa(-ų).  Pasirinkta pašalinti: %2."
     IDS_UNINST_APP_BROWSE_TITLE     "Pasirinkite šalinimo programą, Exe arba .otvdm failą"
     IDS_ERR_COPY_FILE             "Nepavyko nukopijuoti failo: %1\nĮsitikinkite, kad neveikia jokios 16 bitų programos."
     IDS_UNINST_APP_DONE           "%1 - šalinimo programa baigė darbą."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Visi pasirinkti veiksmai atlikti.
 
 Norėdami įkelti 16 bitų piktogramos perdangą, paleiskite „Windows Explorer“ iš naujo (arba atsijunkite ir vėl prisijunkite)."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir programos"
+    IDS_INI_ADD_WINDIR_PROG       "Pridėti susiejimą..."
+    IDS_INI_ADD_PROG_PROMPT       "Seno vykdomojo failo pavadinimas (pvz., CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Tikslinis vykdomasis failas:"
+    IDS_BTN_UNINSTALL               "Pašalinti"
+    IDS_UNINST_OTVDM_WARN_TITLE     "OTVDM failo įspėjimas"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Nepridėta (aplankai diske nerasti):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Pridėta su trūkstamais aplankais:"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Tikslinis aplankas nerastas: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Nukopijuotas ISO aplankas nerastas: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Nenurodytas tikslinis ar nukopijuotas ISO aplankas."
+    IDS_SCAN_APPS_TITLE             "Pašalinti 16 bitų programas"
+    IDS_SCAN_APPS_MSG               "Ieškoma įdiegtų 16 bitų programų..."
+    IDS_UNINST_PROTECTED_DIR        "Negalima pašalinti apsaugoto ar OTVDM katalogo:\n%1\n\nNorėdami pašalinti patį OTVDM, pradžios puslapyje naudokite 'Pašalinti OTVDM'."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - niekas nebuvo pašalinta (nerastas šalinimo įrankis ir aplankas nebuvo ištrintas)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 neatrodo kaip 16 bitų programa ar šalinimo įrankis, o tame aplanke nerasta jokio šalinimo įrankio.
+
+Ar tikrai norite įtraukti jį į šalinimo sąrašą?"
+    IDS_UNINST_ADD_WARN2            "ĮSPĖJIMAS: Jei tęsite %1 šalinimą su įjungtu aplankų trynimu, visas toliau nurodytas aplankas ir visi jame esantys failai gali būti ištrinti visam laikui:
+%2
+
+Ar tikrai norite pridėti šį elementą?"
+    IDS_UNINST_EXEC_WARN1           "Pasirinktuose elementuose yra vienas ar keli ne 16 bitų vykdomieji failai be šalinimo įrankio:%1
+
+Ar tikrai norite tęsti?"
+    IDS_UNINST_EXEC_WARN2           "PASKUTINIS ĮSPĖJIMAS: Šis veiksmas gali visam laikui ištrinti šį (-iuos) aplanką (-us) ir visą jo turinį ir negali būti atšauktas:%1
+
+Vis tiek tęsti?"
 END
 

@@ -169,7 +169,7 @@ BEGIN
 
     IDS_DLG_APP_EDIT_INI        "Redigera app otvdm.ini..."
 
-    IDS_DLG_APP_CLEAR_INI       "Rensa app INI"
+    IDS_DLG_APP_CLEAR_INI       "Rensa app otvdm.ini"
 
     IDS_DLG_APP_RECORD          "Starta && Spela in..."
 
@@ -233,14 +233,12 @@ BEGIN
     IDS_WIZARD_UNINST_APP_SUB       "Ta bort 16-bitars- eller OTVDM-installerade program och kvarvarande mappar."
     IDS_DLG_UNINST_APP_LIST         "Identifierade 16-bitars / OTVDM-program:"
     IDS_DLG_UNINST_APP_BROWSE       "Bläddra Exe / .otvdm..."
-    IDS_DLG_UNINST_APP_REFRESH      "Uppdatera"
-    IDS_DLG_UNINST_APP_FILES        "Ta bort kvarvarande programmapp och kopierad ISO"
-    IDS_DLG_UNINST_APP_NOW          "Avinstallera vald"
+    IDS_DLG_UNINST_APP_FILES        "Ta bort kvarvarande programmapp och kopierad ISO, om de finns"
     IDS_COL_APPLICATION             "Program"
     IDS_COL_VERSION                 "Version"
     IDS_COL_LOCATION                "Plats"
     IDS_UNINST_APP_NONE             "Inga 16-bitarsprogram hittades. Använd Bläddra."
-    IDS_UNINST_APP_COUNT            "%1 program hittades. Välj ett att avinstallera."
+    IDS_UNINST_APP_COUNT            "%1 program hittades.  %2 valda för avinstallation."
     IDS_UNINST_APP_BROWSE_TITLE     "Välj avinstallerare, App Exe eller .otvdm-fil"
     IDS_ERR_COPY_FILE             "Det gick inte att kopiera filen: %1\nSe till att inga 16-bitarsprogram körs."
     IDS_UNINST_APP_DONE           "%1 - avinstallationsprogrammet slutfört."
@@ -252,5 +250,33 @@ BEGIN
     IDS_EXEC_DONE_RESTART_EXP     "Alla valda steg har slutförts.
 
 Starta om Utforskaren (eller logga ut och in igen) för att ladda 16-bitars ikonöverlägget."
+    IDS_INI_CAT_WINDIR_PROGS      "WinDir-program"
+    IDS_INI_ADD_WINDIR_PROG       "Lägg till programkoppling..."
+    IDS_INI_ADD_PROG_PROMPT       "Äldre körbar filnamn (t.ex. CALC.EXE):"
+    IDS_INI_ADD_PROG_TARGET       "Målprogram:"
+    IDS_BTN_UNINSTALL               "Avinstallera"
+    IDS_UNINST_OTVDM_WARN_TITLE     "Varning för OTVDM-fil"
+    IDS_UNINST_OTVDM_NOT_ADDED      "Inte tillagd (mappar hittades inte på disk):"
+    IDS_UNINST_OTVDM_ADDED_MISSING  "Tillagd med saknad(e) mapp(ar):"
+    IDS_UNINST_OTVDM_NO_TARGET      "  Målmapp hittades inte: %1"
+    IDS_UNINST_OTVDM_NO_ISO         "  Kopierad ISO-mapp hittades inte: %1"
+    IDS_UNINST_OTVDM_NO_PATHS       "  Ingen målmapp eller kopierad ISO-mapp angiven."
+    IDS_SCAN_APPS_TITLE             "Avinstallera 16-bitarsprogram"
+    IDS_SCAN_APPS_MSG               "Söker efter installerade 16-bitarsprogram..."
+    IDS_UNINST_PROTECTED_DIR        "Kan inte avinstallera skyddad mapp eller OTVDM-mapp:\n%1\n\nAnvänd 'Avinstallera OTVDM' på välkomstsidan för att ta bort själva OTVDM."
+    IDS_UNINST_APP_NOTHING_DONE     "%1 - inget avinstallerades eller togs bort (inget avinstallationsprogram hittades och mappen togs inte bort)."
+    IDS_UNINST_NOT_16BIT_EXE        "%1 verkar inte vara ett 16-bitarsprogram eller avinstallationsprogram, och inget avinstallationsprogram hittades i den mappen.
+
+Är du säker på att du vill lägga till det i avinstallationslistan?"
+    IDS_UNINST_ADD_WARN2            "VARNING: Om du fortsätter att avinstallera %1 med mappborttagning aktiverad kan hela mappen nedan och alla filer i den tas bort permanent:
+%2
+
+Vill du verkligen lägga till detta objekt?"
+    IDS_UNINST_EXEC_WARN1           "De valda objekten innehåller en eller flera icke-16-bitars körbara filer utan avinstallationsprogram:%1
+
+Är du säker på att du vill fortsätta?"
+    IDS_UNINST_EXEC_WARN2           "SISTA VARNINGEN: Denna åtgärd kan permanent ta bort följande mapp(ar) och allt deras innehåll, och kan inte ångras:%1
+
+Fortsätt ändå?"
 END
 

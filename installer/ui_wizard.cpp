@@ -33,6 +33,8 @@ constexpr UINT WM_APP_EXEC_LOG      = WM_APP + 103;
 constexpr UINT WM_APP_EXEC_PROG     = WM_APP + 104;
 constexpr UINT WM_APP_EXEC_DONE     = WM_APP + 105;
 constexpr UINT WM_APP_STEP_DONE     = WM_APP + 106;
+constexpr UINT WM_APP_UNINST_SCAN_START = WM_APP + 107;
+constexpr UINT WM_APP_UNINST_SCAN_DONE  = WM_APP + 108;
 constexpr int  ID_WIZBACK           = 0x3023;
 constexpr int  ID_WIZNEXT           = 0x3024;
 constexpr int  ID_WIZFINISH         = 0x3025;
@@ -70,7 +72,7 @@ std::wstring BrowseFolderDialog(HWND owner, const wchar_t* title) {
     return result;
 }
 
-std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* title) {
+std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* title, const wchar_t* initialDir = nullptr) {
     wchar_t buf[MAX_PATH] = {};
     OPENFILENAMEW ofn = {};
     ofn.lStructSize = sizeof(ofn);
@@ -79,6 +81,7 @@ std::wstring OpenFileDialog(HWND owner, const wchar_t* filter, const wchar_t* ti
     ofn.lpstrFile = buf;
     ofn.nMaxFile = MAX_PATH;
     ofn.lpstrTitle = title;
+    ofn.lpstrInitialDir = (initialDir && initialDir[0]) ? initialDir : nullptr;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
     if (GetOpenFileNameW(&ofn)) return buf;
     return L"";
@@ -456,6 +459,121 @@ static void SyncIsoDriveComboToEntry(HWND hDlg, int entryIdx, const std::wstring
     RebuildIsoDriveCombo(hDlg, entryIdx, drv);
 }
 
+struct AddWinDirProgDlgData {
+    std::wstring name;
+    std::wstring target;
+};
+
+std::wstring GetSystemRootNoSlash() {
+    wchar_t sysRoot[MAX_PATH] = {};
+    UINT srLen = GetSystemWindowsDirectoryW(sysRoot, MAX_PATH);
+    if (srLen == 0 || srLen >= MAX_PATH) {
+        srLen = GetWindowsDirectoryW(sysRoot, MAX_PATH);
+    }
+    while (srLen > 0 && (sysRoot[srLen - 1] == L'\\' || sysRoot[srLen - 1] == L'/')) {
+        sysRoot[--srLen] = L'\0';
+    }
+    return sysRoot;
+}
+
+std::wstring NormalizeSystemRootPrefix(const std::wstring& path) {
+    std::wstring sysRoot = GetSystemRootNoSlash();
+    if (!sysRoot.empty() && path.size() > sysRoot.size() &&
+        _wcsnicmp(path.c_str(), sysRoot.c_str(), sysRoot.size()) == 0 &&
+        (path[sysRoot.size()] == L'\\' || path[sysRoot.size()] == L'/')) {
+        return L"%SystemRoot%" + path.substr(sysRoot.size());
+    }
+    return path;
+}
+
+const std::vector<std::string>& GetDefaultWinDirProgramsList() {
+    static const std::vector<std::string> kDefaults = {
+        "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
+        "WRITE.EXE=%SystemRoot%\\notepad.exe",
+        "PBRUSH.EXE=%SystemRoot%\\System32\\mspaint.exe",
+        "WINHELP.EXE=winhlp32.exe",
+    };
+    return kDefaults;
+}
+
+INT_PTR CALLBACK AddWinDirProgDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* data = reinterpret_cast<AddWinDirProgDlgData*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
+    switch (msg) {
+    case WM_INITDIALOG: {
+        data = reinterpret_cast<AddWinDirProgDlgData*>(lParam);
+        SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(data));
+        static const CtrlLocEntry kAddProgLoc[] = {
+            {IDC_STATIC_ADD_PROG_PROMPT, IDS_INI_ADD_PROG_PROMPT, L"Legacy executable name (e.g. CALC.EXE):"},
+            {IDC_STATIC_ADD_PROG_TARGET, IDS_INI_ADD_PROG_TARGET, L"Target executable:"},
+            {IDC_BTN_ADD_PROG_BROWSE,    IDS_BTN_BROWSE,          L"Browse..."},
+            {IDOK,                       IDS_BTN_OK,              L"OK"},
+            {IDCANCEL,                   IDS_BTN_CANCEL,          L"Cancel"},
+        };
+        LocalizeDialog(hDlg, IDS_INI_ADD_WINDIR_PROG, L"Add Program Mapping...", kAddProgLoc);
+        SetFocus(GetDlgItem(hDlg, IDC_EDIT_ADD_PROG_NAME));
+        return FALSE;
+    }
+    case WM_COMMAND:
+        if (LOWORD(wParam) == IDC_BTN_ADD_PROG_BROWSE) {
+            std::wstring sysRoot = GetSystemRootNoSlash();
+            std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kExeFilter, L"Select Target Executable",
+                                                 sysRoot.empty() ? nullptr : sysRoot.c_str());
+            if (!chosen.empty()) {
+                std::wstring normTarget = NormalizeSystemRootPrefix(chosen);
+                SetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_TARGET, normTarget.c_str());
+                wchar_t curName[MAX_PATH] = {};
+                GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, curName, MAX_PATH);
+                bool hasName = false;
+                for (const wchar_t* p = curName; *p; ++p) {
+                    if (!iswspace(*p)) { hasName = true; break; }
+                }
+                if (!hasName) {
+                    std::wstring fn = fs::path(chosen).filename().wstring();
+                    for (wchar_t& c : fn) c = static_cast<wchar_t>(towupper(c));
+                    SetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, fn.c_str());
+                }
+            }
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDOK && data) {
+            wchar_t nameBuf[MAX_PATH] = {};
+            wchar_t targetBuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_NAME, nameBuf, MAX_PATH);
+            GetDlgItemTextW(hDlg, IDC_EDIT_ADD_PROG_TARGET, targetBuf, MAX_PATH);
+            data->name = nameBuf;
+            data->target = targetBuf;
+            EndDialog(hDlg, IDOK);
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDCANCEL) {
+            EndDialog(hDlg, IDCANCEL);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+bool PromptAddWinDirProgram(HWND hParent, std::wstring& outEntry) {
+    AddWinDirProgDlgData data;
+    if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_ADD_WINDIR_PROG),
+                        hParent, AddWinDirProgDlgProc, reinterpret_cast<LPARAM>(&data)) != IDOK) {
+        return false;
+    }
+    auto trim = [](std::wstring& s) {
+        while (!s.empty() && iswspace(s.front())) s.erase(s.begin());
+        while (!s.empty() && iswspace(s.back())) s.pop_back();
+    };
+    trim(data.name);
+    trim(data.target);
+    if (data.name.empty() || data.target.empty()) return false;
+    if (data.name.find(L'.') == std::wstring::npos) data.name += L".EXE";
+    for (wchar_t& c : data.name) c = static_cast<wchar_t>(towupper(c));
+    data.target = NormalizeSystemRootPrefix(data.target);
+    outEntry = data.name + L"=" + data.target;
+    return true;
+}
+
 INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     auto* st = reinterpret_cast<IniFieldEditState*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
     switch (msg) {
@@ -481,16 +599,31 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
 
         bool isMulti = opt->allowMultiple;
         bool isIso = (isMulti && _stricmp(opt->key, "ISO") == 0);
+        bool isWinDirProg = (isMulti && _stricmp(opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0);
         bool useCombo = (!isMulti && (opt->kind == IniValueKind::Bool01 || opt->kind == IniValueKind::Enum));
 
-        std::vector<std::string> multiVals = isMulti
-            ? GetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt->key)
-            : std::vector<std::string>{};
+        const char* secName = GetIniSectionForCategory(opt->category);
+        std::vector<std::string> multiVals;
+        if (isWinDirProg) {
+            for (const auto& sec : *st->overrides) {
+                if (_stricmp(sec.section.c_str(), otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                    for (const auto& kv : sec.entries) {
+                        multiVals.push_back(kv.first + "=" + kv.second);
+                    }
+                    break;
+                }
+            }
+        } else if (isMulti) {
+            multiVals = GetAllOverrideValues(*st->overrides, secName, opt->key);
+        }
         bool hasOverride = false;
         std::string curVal = isMulti
             ? (multiVals.empty() ? std::string("") : multiVals[0])
-            : GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt->key, hasOverride);
+            : GetOverrideValue(*st->overrides, secName, opt->key, hasOverride);
         if (isMulti) hasOverride = !multiVals.empty();
+        if (isWinDirProg && !hasOverride) {
+            multiVals = GetDefaultWinDirProgramsList();
+        }
         std::string displayVal = hasOverride ? curVal : opt->defaultValue;
 
         CheckDlgButton(hDlg, IDC_CHK_INI_DEFAULT, hasOverride ? BST_UNCHECKED : BST_CHECKED);
@@ -557,6 +690,14 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
         WORD code = HIWORD(wParam);
         if (id == IDC_CHK_INI_DEFAULT) {
             bool isDef = (IsDlgButtonChecked(hDlg, IDC_CHK_INI_DEFAULT) == BST_CHECKED);
+            if (isDef && _stricmp(st->opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
+                SendMessageW(hLb, LB_RESETCONTENT, 0, 0);
+                for (const auto& v : GetDefaultWinDirProgramsList()) {
+                    SendMessageW(hLb, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Utf8ToWide(v).c_str()));
+                }
+                SendMessageW(hLb, LB_SETCURSEL, 0, 0);
+            }
             EnableWindow(GetDlgItem(hDlg, IDC_EDIT_INI_VAL), isDef ? FALSE : TRUE);
             EnableWindow(GetDlgItem(hDlg, IDC_COMBO_INI_VAL), isDef ? FALSE : TRUE);
             EnableWindow(GetDlgItem(hDlg, IDC_BTN_FIELD_BROWSE), isDef ? FALSE : TRUE);
@@ -595,19 +736,25 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
         }
         if (id == IDC_BTN_MULTI_ADD) {
             bool isIso = (_stricmp(st->opt->key, "ISO") == 0);
-            const wchar_t* filter = isIso ? otvdm_const::kIsoFilter : L"All Files (*.*)\0*.*\0";
-            std::wstring chosen = OpenFileDialog(hDlg, filter, L"Add Item");
-            if (!chosen.empty()) {
-                if (isIso) {
-                    chosen = FormatIsoEntryWithDrive(chosen, GetSelectedIsoDrive(hDlg));
+            bool isWinDirProg = (_stricmp(st->opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0);
+            std::wstring addedEntry;
+            if (isWinDirProg) {
+                PromptAddWinDirProgram(hDlg, addedEntry);
+            } else {
+                const wchar_t* filter = isIso ? otvdm_const::kIsoFilter : L"All Files (*.*)\0*.*\0";
+                std::wstring chosen = OpenFileDialog(hDlg, filter, L"Add Item");
+                if (!chosen.empty()) {
+                    addedEntry = isIso ? FormatIsoEntryWithDrive(chosen, GetSelectedIsoDrive(hDlg)) : chosen;
                 }
+            }
+            if (!addedEntry.empty()) {
                 CheckDlgButton(hDlg, IDC_CHK_INI_DEFAULT, BST_UNCHECKED);
                 HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
                 EnableWindow(hLb, TRUE);
                 EnableWindow(GetDlgItem(hDlg, IDC_BTN_MULTI_DEL), TRUE);
                 EnableWindow(GetDlgItem(hDlg, IDC_BTN_MULTI_UP), TRUE);
                 EnableWindow(GetDlgItem(hDlg, IDC_BTN_MULTI_DOWN), TRUE);
-                SendMessageW(hLb, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(chosen.c_str()));
+                SendMessageW(hLb, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(addedEntry.c_str()));
                 if (isIso) {
                     SendMessageW(hLb, LB_SETCURSEL, static_cast<WPARAM>(-1), 0);
                     RebuildIsoDriveCombo(hDlg, -1, 0);
@@ -622,6 +769,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
             LRESULT sel = SendMessageW(hLb, LB_GETCURSEL, 0, 0);
             if (sel != LB_ERR) {
+                CheckDlgButton(hDlg, IDC_CHK_INI_DEFAULT, BST_UNCHECKED);
                 SendMessageW(hLb, LB_DELETESTRING, static_cast<WPARAM>(sel), 0);
                 if (_stricmp(st->opt->key, "ISO") == 0) {
                     RebuildIsoDriveCombo(hDlg, -1, 0);
@@ -635,6 +783,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             LRESULT cnt = SendMessageW(hLb, LB_GETCOUNT, 0, 0);
             LRESULT target = (id == IDC_BTN_MULTI_UP) ? (sel - 1) : (sel + 1);
             if (sel != LB_ERR && target >= 0 && target < cnt) {
+                CheckDlgButton(hDlg, IDC_CHK_INI_DEFAULT, BST_UNCHECKED);
                 wchar_t buf[MAX_PATH * 2] = {};
                 SendMessageW(hLb, LB_GETTEXT, static_cast<WPARAM>(sel), reinterpret_cast<LPARAM>(buf));
                 SendMessageW(hLb, LB_DELETESTRING, static_cast<WPARAM>(sel), 0);
@@ -656,10 +805,35 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
             return TRUE;
         }
         if (id == IDOK) {
+            const char* secName = GetIniSectionForCategory(st->opt->category);
             bool isDef = (IsDlgButtonChecked(hDlg, IDC_CHK_INI_DEFAULT) == BST_CHECKED);
-            if (st->opt->allowMultiple) {
+            if (_stricmp(st->opt->key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                for (auto it = st->overrides->begin(); it != st->overrides->end();) {
+                    if (_stricmp(it->section.c_str(), otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                        it = st->overrides->erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+                if (!isDef) {
+                    HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
+                    LRESULT cnt = SendMessageW(hLb, LB_GETCOUNT, 0, 0);
+                    IniSectionOverrides sec;
+                    sec.section = otvdm_const::kIniSectionWinDirPrograms;
+                    for (LRESULT i = 0; i < cnt; ++i) {
+                        wchar_t buf[MAX_PATH * 2] = {};
+                        SendMessageW(hLb, LB_GETTEXT, static_cast<WPARAM>(i), reinterpret_cast<LPARAM>(buf));
+                        std::string item = WideToUtf8(buf);
+                        size_t eq = item.find('=');
+                        if (eq != std::string::npos && eq > 0) {
+                            sec.entries.emplace_back(item.substr(0, eq), item.substr(eq + 1));
+                        }
+                    }
+                    if (!sec.entries.empty()) st->overrides->push_back(std::move(sec));
+                }
+            } else if (st->opt->allowMultiple) {
                 if (isDef) {
-                    SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, {});
+                    SetAllOverrideValues(*st->overrides, secName, st->opt->key, {});
                 } else {
                     HWND hLb = GetDlgItem(hDlg, IDC_LIST_FIELD_MULTI);
                     LRESULT cnt = SendMessageW(hLb, LB_GETCOUNT, 0, 0);
@@ -669,10 +843,10 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
                         SendMessageW(hLb, LB_GETTEXT, static_cast<WPARAM>(i), reinterpret_cast<LPARAM>(buf));
                         if (buf[0]) vals.push_back(WideToUtf8(buf));
                     }
-                    SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, vals);
+                    SetAllOverrideValues(*st->overrides, secName, st->opt->key, vals);
                 }
             } else if (isDef) {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, nullptr);
+                SetOverrideValue(*st->overrides, secName, st->opt->key, nullptr);
             } else {
                 bool useCombo = (st->opt->kind == IniValueKind::Bool01 || st->opt->kind == IniValueKind::Enum);
                 std::string val;
@@ -686,7 +860,7 @@ INT_PTR CALLBACK IniFieldEditProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPa
                     GetDlgItemTextW(hDlg, IDC_EDIT_INI_VAL, buf, 512);
                     val = WideToUtf8(buf);
                 }
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, st->opt->key, &val);
+                SetOverrideValue(*st->overrides, secName, st->opt->key, &val);
             }
             EndDialog(hDlg, IDOK);
             return TRUE;
@@ -708,14 +882,28 @@ constexpr int kIdIniHintBase = 23000;
 
 std::wstring FormatComplexDisplayValue(IniEditorState* st, const IniOptionDef& opt, bool& outHasOverride) {
     outHasOverride = false;
+    const char* secName = GetIniSectionForCategory(opt.category);
+    if (_stricmp(opt.key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+        std::vector<std::string> items;
+        for (const auto& sec : *st->overrides) {
+            if (_stricmp(sec.section.c_str(), otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                for (const auto& kv : sec.entries) items.push_back(kv.first + "=" + kv.second);
+                break;
+            }
+        }
+        outHasOverride = !items.empty();
+        if (items.size() == 1) return Utf8ToWide(items[0]);
+        if (items.size() > 1) return std::to_wstring(items.size()) + L" items (" + Utf8ToWide(items[0]) + L", ...)";
+        return L"Default (4 items: NOTEPAD.EXE, WRITE.EXE, PBRUSH.EXE, WINHELP.EXE)";
+    }
     if (opt.allowMultiple) {
-        auto multi = GetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key);
+        auto multi = GetAllOverrideValues(*st->overrides, secName, opt.key);
         outHasOverride = !multi.empty();
         if (multi.size() == 1) return Utf8ToWide(multi[0]);
         if (multi.size() > 1) return std::to_wstring(multi.size()) + L" items (" + Utf8ToWide(multi[0]) + L", ...)";
         return L"Default (none)";
     }
-    std::string val = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, outHasOverride);
+    std::string val = GetOverrideValue(*st->overrides, secName, opt.key, outHasOverride);
     if (outHasOverride) return Utf8ToWide(val);
     std::wstring def = (!opt.defaultValue || !opt.defaultValue[0]) ? L"(empty)" : Utf8ToWide(opt.defaultValue);
     return L"Default (" + def + L")";
@@ -976,6 +1164,7 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
 
         int row = static_cast<int>(st->visibleSchemaIndices.size());
         st->visibleSchemaIndices.push_back(i);
+        const char* secName = GetIniSectionForCategory(opt.category);
 
         IniRowWidgets rw;
         rw.schemaIdx = i;
@@ -1004,7 +1193,7 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
             SendMessageW(rw.hControl, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(defLabel.c_str()));
 
             bool hasOverride = false;
-            std::string curVal = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, hasOverride);
+            std::string curVal = GetOverrideValue(*st->overrides, secName, opt.key, hasOverride);
             int selIdx = 0;
             for (size_t c = 0; c < opt.enumChoices.size(); ++c) {
                 const char* label = (c < opt.enumLabels.size() && opt.enumLabels[c] && opt.enumLabels[c][0])
@@ -1019,7 +1208,7 @@ void PopulateIniList(HWND hDlg, IniEditorState* st) {
             rw.hasOverride = hasOverride;
         } else if (opt.kind == IniValueKind::Int) {
             bool hasOverride = false;
-            std::string curVal = GetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, hasOverride);
+            std::string curVal = GetOverrideValue(*st->overrides, secName, opt.key, hasOverride);
             rw.hasOverride = hasOverride;
 
             rw.hControl = CreateWindowExW(0, L"EDIT", hasOverride ? Utf8ToWide(curVal).c_str() : L"",
@@ -1216,6 +1405,7 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             int row = id - kIdIniCtrlBase;
             if (row < 0 || static_cast<size_t>(row) >= st->rows.size()) break;
             const auto& opt = GetOtvdmIniSchema()[st->rows[static_cast<size_t>(row)].schemaIdx];
+            const char* secName = GetIniSectionForCategory(opt.category);
             if (code == CBN_SETFOCUS || code == EN_SETFOCUS) {
                 SetSelectedIniRow(st, row);
                 return 0;
@@ -1225,11 +1415,11 @@ LRESULT CALLBACK IniScrollPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 HWND hCb = st->rows[static_cast<size_t>(row)].hControl;
                 LRESULT sel = SendMessageW(hCb, CB_GETCURSEL, 0, 0);
                 if (sel == 0) {
-                    SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                    SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
                     st->rows[static_cast<size_t>(row)].hasOverride = false;
                 } else if (sel > 0 && static_cast<size_t>(sel - 1) < opt.enumChoices.size()) {
                     std::string val = opt.enumChoices[static_cast<size_t>(sel - 1)];
-                    SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, &val);
+                    SetOverrideValue(*st->overrides, secName, opt.key, &val);
                     st->rows[static_cast<size_t>(row)].hasOverride = true;
                 }
                 UpdateResetCurrentButton(st);
@@ -1318,9 +1508,11 @@ void InitIniEditorControls(HWND hDlg, IniEditorState* st) {
 
     HWND hCat = GetDlgItem(hDlg, IDC_COMBO_INI_CAT);
     SendMessageW(hCat, CB_RESETCONTENT, 0, 0);
+    std::wstring winDirCatLabel = LoadLocString(IDS_INI_CAT_WINDIR_PROGS, L"WinDir Programs");
     const wchar_t* cats[] = {
         L"All Categories", L"Display & Windowing", L"VM & CPU",
-        L"Directories & Redirection", L"Fonts & Compatibility", L"Debug & ISO"
+        L"Directories & Redirection", L"Fonts & Compatibility", L"Debug & ISO",
+        winDirCatLabel.c_str()
     };
     for (const wchar_t* c : cats) SendMessageW(hCat, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(c));
     SendMessageW(hCat, CB_SETCURSEL, 0, 0);
@@ -1370,10 +1562,19 @@ bool HandleIniEditorCommand(HWND hDlg, IniEditorState* st, WPARAM wParam) {
         if (st->selectedRow >= 0 && static_cast<size_t>(st->selectedRow) < st->rows.size()) {
             IniRowWidgets& rw = st->rows[static_cast<size_t>(st->selectedRow)];
             const auto& opt = GetOtvdmIniSchema()[rw.schemaIdx];
-            if (opt.allowMultiple) {
-                SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, {});
+            const char* secName = GetIniSectionForCategory(opt.category);
+            if (_stricmp(opt.key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                for (auto it = st->overrides->begin(); it != st->overrides->end();) {
+                    if (_stricmp(it->section.c_str(), otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                        it = st->overrides->erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+            } else if (opt.allowMultiple) {
+                SetAllOverrideValues(*st->overrides, secName, opt.key, {});
             } else {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
             }
             rw.hasOverride = false;
             if (opt.kind == IniValueKind::Bool01 || opt.kind == IniValueKind::Enum) {
@@ -1393,10 +1594,19 @@ bool HandleIniEditorCommand(HWND hDlg, IniEditorState* st, WPARAM wParam) {
         const auto& schema = GetOtvdmIniSchema();
         for (size_t idx : st->visibleSchemaIndices) {
             const auto& opt = schema[idx];
-            if (opt.allowMultiple) {
-                SetAllOverrideValues(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, {});
+            const char* secName = GetIniSectionForCategory(opt.category);
+            if (_stricmp(opt.key, otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                for (auto it = st->overrides->begin(); it != st->overrides->end();) {
+                    if (_stricmp(it->section.c_str(), otvdm_const::kIniSectionWinDirPrograms) == 0) {
+                        it = st->overrides->erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+            } else if (opt.allowMultiple) {
+                SetAllOverrideValues(*st->overrides, secName, opt.key, {});
             } else {
-                SetOverrideValue(*st->overrides, otvdm_const::kIniSectionOtvdm, opt.key, nullptr);
+                SetOverrideValue(*st->overrides, secName, opt.key, nullptr);
             }
         }
         PopulateIniList(hDlg, st);
@@ -1737,6 +1947,18 @@ bool PromptNonStandardIso(HWND hDlg,
 void UpdateAppEditEnableStates(HWND hDlg) {
     bool isIso = (IsDlgButtonChecked(hDlg, IDC_RAD_SRC_ISO) == BST_CHECKED);
     bool isCopy = (IsDlgButtonChecked(hDlg, IDC_RAD_ISO_COPY) == BST_CHECKED);
+    bool is32Bit = (IsDlgButtonChecked(hDlg, IDC_CHK_32BIT_APP) == BST_CHECKED);
+
+    wchar_t targetBuf[MAX_PATH] = {};
+    GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
+    bool hasTargetDir = false;
+    for (const wchar_t* p = targetBuf; *p; ++p) {
+        if (!iswspace(*p)) {
+            hasTargetDir = true;
+            break;
+        }
+    }
+    bool canEditAppIni = (!is32Bit && hasTargetDir);
 
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ISO_MOUNT), isIso);
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ISO_COPY), isIso);
@@ -1744,6 +1966,8 @@ void UpdateAppEditEnableStates(HWND hDlg) {
     EnableWindow(GetDlgItem(hDlg, IDC_CHK_ISO_TEMP), isIso && isCopy);
     EnableWindow(GetDlgItem(hDlg, IDC_EDIT_ISO_COPY_DIR), isIso && isCopy);
     EnableWindow(GetDlgItem(hDlg, IDC_BTN_BROWSE_ISOCOPY), isIso && isCopy);
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_APP_INI), canEditAppIni);
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_CLEAR_APP_INI), canEditAppIni);
 }
 
 void UpdateStepsLabel(HWND hDlg, const AppInstallPlan& app) {
@@ -1818,7 +2042,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             {IDC_BTN_BROWSE_TARGET, IDS_BTN_BROWSE,        L"Browse..."},
             {IDC_CHK_32BIT_APP,   IDS_DLG_APP_32BIT,       L"32-bit application with 16-bit installer"},
             {IDC_BTN_APP_INI,     IDS_DLG_APP_EDIT_INI,    L"Edit App otvdm.ini..."},
-            {IDC_BTN_CLEAR_APP_INI, IDS_DLG_APP_CLEAR_INI, L"Clear App INI"},
+            {IDC_BTN_CLEAR_APP_INI, IDS_DLG_APP_CLEAR_INI, L"Clear App otvdm.ini"},
             {IDC_BTN_APP_RECORD,  IDS_DLG_APP_RECORD,      L"Launch && Record..."},
             {IDC_BTN_CLEAR_STEPS, IDS_DLG_APP_CLEAR_STEPS, L"Clear Steps"},
             {IDC_STATIC_STEPS_INFO, IDS_DLG_APP_STEPS_INIT, L"Recorded steps: 0"},
@@ -1902,9 +2126,16 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (!f.empty()) SetDlgItemTextW(hDlg, IDC_EDIT_ISO_COPY_DIR, f.c_str());
             return TRUE;
         }
+        if (id == IDC_EDIT_APP_TARGET && HIWORD(wParam) == EN_CHANGE) {
+            UpdateAppEditEnableStates(hDlg);
+            return TRUE;
+        }
         if (id == IDC_BTN_BROWSE_TARGET) {
             std::wstring f = BrowseFolderDialog(hDlg, LoadLocString(IDS_BROWSE_APP_TARGET_DIR, L"Select application installation folder:").c_str());
-            if (!f.empty()) SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, f.c_str());
+            if (!f.empty()) {
+                SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, f.c_str());
+                UpdateAppEditEnableStates(hDlg);
+            }
             return TRUE;
         }
         if (id == IDC_CHK_32BIT_APP) {
@@ -1912,6 +2143,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (st->app.is32BitWith16BitInstaller) {
                 EnsureWinDirEnvFor32BitApp(st->app.perAppIniOverrides);
             }
+            UpdateAppEditEnableStates(hDlg);
             UpdateStepsLabel(hDlg, st->app);
             return TRUE;
         }
@@ -2092,10 +2324,25 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             DirectorySnapshot beforeSnap = CaptureDirectorySnapshot(watchRoots);
 
             ScopedAppIniLaunch scopedIni;
-            if (!scopedIni.Activate(otvdmDir, st->app.perAppIniOverrides, err)) {
-                UpdateStepsLabel(hDlg, st->app);
-                MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
-                return TRUE;
+            bool wroteRecIniBefore = false;
+            if (!st->app.perAppIniOverrides.empty()) {
+                std::wstring recTargetDir = Utf8ToWide(st->app.targetDir);
+                if (!st->app.is32BitWith16BitInstaller && !recTargetDir.empty()) {
+                    std::wstring writtenIni;
+                    if (!WritePerAppOtvdmIni(otvdmDir, recTargetDir, st->app.perAppIniOverrides, writtenIni, err)) {
+                        UpdateStepsLabel(hDlg, st->app);
+                        MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
+                        return TRUE;
+                    }
+                    if (!writtenIni.empty()) {
+                        scopedIni.ActivateExisting(writtenIni);
+                        wroteRecIniBefore = true;
+                    }
+                } else if (!scopedIni.Activate(otvdmDir, st->app.perAppIniOverrides, err)) {
+                    UpdateStepsLabel(hDlg, st->app);
+                    MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
+                    return TRUE;
+                }
             }
 
             std::wstring launchArgs;
@@ -2138,8 +2385,9 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             if (!newDirs.empty() && st->app.targetDir.empty()) {
                 st->app.targetDir = WideToUtf8(newDirs.front());
                 SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, newDirs.front().c_str());
+                UpdateAppEditEnableStates(hDlg);
             }
-            if (!st->app.perAppIniOverrides.empty()) {
+            if (!st->app.perAppIniOverrides.empty() && !st->app.is32BitWith16BitInstaller && !wroteRecIniBefore) {
                 wchar_t targetBuf[MAX_PATH] = {};
                 GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
                 std::wstring targetDir = targetBuf[0] ? std::wstring(targetBuf) : Utf8ToWide(st->app.targetDir);
@@ -2238,12 +2486,12 @@ void ApplyUniformWizardButtons(HWND hDlg, DWORD wizButtons, const std::wstring& 
     std::wstring paddedPrimary = PadLabelToWidth(hDlg, f, primaryText, maxW);
     std::wstring paddedCancel  = PadLabelToWidth(hDlg, f, cancelTxt, maxW);
     HWND hSheet = GetParent(hDlg);
-    SendMessageW(hSheet, PSM_SETWIZBUTTONS, 0, wizButtons);
     if (wizButtons & (PSWIZB_FINISH | PSWIZB_DISABLEDFINISH)) {
         SendMessageW(hSheet, PSM_SETFINISHTEXTW, 0, reinterpret_cast<LPARAM>(paddedPrimary.c_str()));
     } else if (wizButtons & PSWIZB_NEXT) {
         SendMessageW(hSheet, PSM_SETNEXTTEXTW, 0, reinterpret_cast<LPARAM>(paddedPrimary.c_str()));
     }
+    SendMessageW(hSheet, PSM_SETWIZBUTTONS, 0, wizButtons);
     SendMessageW(hSheet, PSM_SETBUTTONTEXTW, PSWIZB_CANCEL, reinterpret_cast<LPARAM>(paddedCancel.c_str()));
 }
 
@@ -2285,7 +2533,7 @@ INT_PTR CALLBACK WelcomePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             {IDC_RAD_ACTION_INI,          IDS_DLG_WELCOME_RAD_INI,        L"Modify existing otvdm.ini configuration"},
             {IDC_RAD_ACTION_UNINST,       IDS_DLG_WELCOME_RAD_UNINST,     L"Uninstall OTVDM"},
             {IDC_RAD_ACTION_APPS,         IDS_DLG_WELCOME_RAD_APPS,       L"Install and record 16-bit applications"},
-            {IDC_RAD_ACTION_UNINST_APP,   IDS_DLG_WELCOME_RAD_UNINST_APP, L"Uninstall 16-bit application"},
+            {IDC_RAD_ACTION_UNINST_APP,   IDS_DLG_WELCOME_RAD_UNINST_APP, L"Uninstall 16-bit applications"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kWelcomeLoc);
         CheckRadioButton(hDlg, IDC_RAD_ACTION_INSTALL, IDC_RAD_ACTION_UNINST_APP, IDC_RAD_ACTION_INSTALL);
@@ -3097,10 +3345,16 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             std::wstring path = OpenFileDialog(hDlg, otvdm_const::kPlanFilter, L"Load .otvdm Playback File");
             if (!path.empty()) {
                 std::string err;
-                if (LoadOtvdmPlanFile(path, ctx->plan, err)) {
+                OtvdmPlan loadedPlan;
+                if (LoadOtvdmPlanFile(path, loadedPlan, err)) {
                     ctx->loadedPlanPath = path;
                     ctx->loadedPlanDir = fs::path(path).parent_path().wstring();
-                    s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+                    if (loadedPlan.otvdm.action == otvdm_const::kActionSkip && s_execSt.stepInstallOtvdm) {
+                        ctx->plan.applications = std::move(loadedPlan.applications);
+                    } else {
+                        ctx->plan = std::move(loadedPlan);
+                        s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+                    }
                     s_execSt.stepTest16 = false;
                     s_execSt.appChecked.assign(ctx->plan.applications.size(), true);
                     PopulateExecSteps(hDlg, &s_execSt);
@@ -3114,7 +3368,19 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             ctx->plan.otvdm.action = s_execSt.stepInstallOtvdm
                                          ? (ctx->existing.isInstalled ? otvdm_const::kActionUpgrade : otvdm_const::kActionInstall)
                                          : otvdm_const::kActionSkip;
-            std::wstring path = SaveFileDialog(hDlg, otvdm_const::kDefaultPlanName,
+            std::wstring defaultName = otvdm_const::kDefaultPlanName;
+            if (!ctx->loadedPlanPath.empty()) {
+                std::wstring fn = fs::path(ctx->loadedPlanPath).filename().wstring();
+                if (!fn.empty()) defaultName = fn;
+            } else if (!ctx->plan.applications.empty() && !ctx->plan.applications[0].name.empty()) {
+                std::wstring san = Utf8ToWide(ctx->plan.applications[0].name);
+                san.erase(std::remove_if(san.begin(), san.end(), [](wchar_t ch) {
+                              return ch < 0x20 || wcschr(L"<>:\"/\\|?*", ch) != nullptr;
+                          }),
+                          san.end());
+                if (!san.empty()) defaultName = san + otvdm_const::kExtOtvdm;
+            }
+            std::wstring path = SaveFileDialog(hDlg, defaultName.c_str(),
                                                otvdm_const::kPlanFilter,
                                                otvdm_const::kPlanDefExt, L"Save Playback File");
             if (!path.empty()) {
@@ -3297,10 +3563,41 @@ INT_PTR CALLBACK UninstallPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lP
     return FALSE;
 }
 
+struct UninstallAppScanResult {
+    ExistingInstallInfo existing;
+    std::vector<InstalledAppEntry> entries;
+};
+
 struct UninstallAppPageState {
     WizardContext* wiz = nullptr;
     std::vector<InstalledAppEntry> entries;
+    HWND hScanDlg = nullptr;
+    bool scanning = false;
 };
+
+static INT_PTR CALLBACK ScanProgressDlgProc(HWND hDlg, UINT msg, WPARAM, LPARAM) {
+    switch (msg) {
+    case WM_INITDIALOG: {
+        SetWindowTextW(hDlg, LoadLocString(IDS_SCAN_APPS_TITLE, L"Uninstall 16-bit Applications").c_str());
+        SetDlgItemTextW(hDlg, IDC_STATIC_SCAN_MSG,
+                        LoadLocString(IDS_SCAN_APPS_MSG, L"Searching for installed 16-bit applications...").c_str());
+        SendDlgItemMessageW(hDlg, IDC_PROGRESS_SCAN, PBM_SETMARQUEE, TRUE, 30);
+        HWND hOwner = GetWindow(hDlg, GW_OWNER);
+        if (hOwner) {
+            RECT rcOwner = {}, rcDlg = {};
+            GetWindowRect(hOwner, &rcOwner);
+            GetWindowRect(hDlg, &rcDlg);
+            int x = rcOwner.left + ((rcOwner.right - rcOwner.left) - (rcDlg.right - rcDlg.left)) / 2;
+            int y = rcOwner.top + ((rcOwner.bottom - rcOwner.top) - (rcDlg.bottom - rcDlg.top)) / 2;
+            SetWindowPos(hDlg, nullptr, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+        return TRUE;
+    }
+    case WM_CLOSE:
+        return TRUE;
+    }
+    return FALSE;
+}
 
 static std::wstring FindUninstallerCommandInDir(const std::wstring& dir) {
     if (dir.empty()) return L"";
@@ -3329,6 +3626,74 @@ static std::wstring FindUninstallerCommandInDir(const std::wstring& dir) {
     return L"";
 }
 
+static void UpdateUninstallAppSelectionInfo(HWND hDlg, const UninstallAppPageState* st) {
+    if (!st) return;
+    HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+    UINT selCount = 0;
+    if (st->entries.empty()) {
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        LoadLocString(IDS_UNINST_APP_NONE,
+                                      L"No detected 16-bit apps. Use Browse to select an exe or .otvdm file.").c_str());
+    } else {
+        selCount = hList ? ListView_GetSelectedCount(hList) : 0;
+        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
+                        FormatLocString(IDS_UNINST_APP_COUNT,
+                                        L"%1 application(s) detected.  %2 selected to uninstall.",
+                                        {std::to_wstring(st->entries.size()), std::to_wstring(selCount)}).c_str());
+    }
+    ApplyUniformWizardButtons(hDlg,
+                              PSWIZB_BACK | (selCount > 0 ? PSWIZB_FINISH : PSWIZB_DISABLEDFINISH),
+                              LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
+}
+
+static void AdjustUninstallAppListColumns(HWND hList, const UninstallAppPageState* st) {
+    if (!hList || !st) return;
+    HDC hdc = GetDC(hList);
+    HFONT f = reinterpret_cast<HFONT>(SendMessageW(hList, WM_GETFONT, 0, 0));
+    HGDIOBJ oldF = f ? SelectObject(hdc, f) : nullptr;
+    auto measureText = [&](const std::wstring& s) -> int {
+        if (!hdc || s.empty()) return 0;
+        SIZE sz = {};
+        GetTextExtentPoint32W(hdc, s.c_str(), static_cast<int>(s.size()), &sz);
+        return sz.cx;
+    };
+
+    const int kCellPad = 18;
+    const int kHeaderPad = 20;
+    int col0 = measureText(LoadLocString(IDS_COL_APPLICATION, L"Application")) + kHeaderPad;
+    int col1 = measureText(LoadLocString(IDS_COL_VERSION, L"Version")) + kHeaderPad;
+    int col2 = measureText(LoadLocString(IDS_COL_LOCATION, L"Location")) + kHeaderPad;
+
+    for (const auto& e : st->entries) {
+        std::wstring appName = e.displayName.size() > 36 ? e.displayName.substr(0, 36) : e.displayName;
+        int w0 = measureText(appName) + kCellPad;
+        if (w0 > col0) col0 = w0;
+
+        if (!e.displayVersion.empty()) {
+            int w1 = measureText(e.displayVersion) + kCellPad;
+            if (w1 > col1) col1 = w1;
+        }
+
+        const std::wstring& loc = !e.installDir.empty() ? e.installDir : e.uninstallCmd;
+        if (!loc.empty()) {
+            int w2 = measureText(loc) + kCellPad;
+            if (w2 > col2) col2 = w2;
+        }
+    }
+
+    if (oldF) SelectObject(hdc, oldF);
+    if (hdc) ReleaseDC(hList, hdc);
+
+    RECT rc = {};
+    GetClientRect(hList, &rc);
+    int minCol2 = (rc.right - rc.left) - col0 - col1;
+    if (minCol2 > col2) col2 = minCol2;
+
+    ListView_SetColumnWidth(hList, 0, col0);
+    ListView_SetColumnWidth(hList, 1, col1);
+    ListView_SetColumnWidth(hList, 2, col2);
+}
+
 static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
     HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
     if (!hList || !st) return;
@@ -3348,26 +3713,145 @@ static void PopulateUninstallAppListView(HWND hDlg, UninstallAppPageState* st) {
         }
     }
 
-    if (st->entries.empty()) {
-        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
-                        LoadLocString(IDS_UNINST_APP_NONE,
-                                      L"No detected 16-bit apps. Use Browse to select an exe or .otvdm file.").c_str());
-        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), FALSE);
-    } else {
+    if (!st->entries.empty()) {
         ListView_SetItemState(hList, 0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
-        std::wstring cnt = std::to_wstring(st->entries.size());
-        SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO,
-                        FormatLocString(IDS_UNINST_APP_COUNT,
-                                        L"%1 application(s) detected. Select one to uninstall.", {cnt}).c_str());
-        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), TRUE);
     }
+    AdjustUninstallAppListColumns(hList, st);
+    UpdateUninstallAppSelectionInfo(hDlg, st);
 }
 
-static void RefreshUninstallAppList(HWND hDlg, UninstallAppPageState* st) {
-    if (!st || !st->wiz) return;
-    st->wiz->existing = DetectExistingInstallation();
-    st->entries = DiscoverUninstallableApps(st->wiz->existing.installDir);
-    PopulateUninstallAppListView(hDlg, st);
+static void StartAsyncUninstallAppScan(HWND hDlg, UninstallAppPageState* st) {
+    if (!st || !st->wiz || st->scanning) return;
+    st->scanning = true;
+    HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+    if (hList) ListView_DeleteAllItems(hList);
+    SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO, L"");
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_BROWSE), FALSE);
+    ApplyUniformWizardButtons(hDlg, PSWIZB_DISABLEDFINISH, LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
+
+    HWND hSheet = GetParent(hDlg);
+    st->hScanDlg = CreateDialogParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_SCAN_PROGRESS),
+                                      hSheet ? hSheet : hDlg, ScanProgressDlgProc, 0);
+    if (st->hScanDlg) {
+        ShowWindow(st->hScanDlg, SW_SHOW);
+        UpdateWindow(st->hScanDlg);
+    }
+    if (hSheet) EnableWindow(hSheet, FALSE);
+
+    std::thread([hDlg]() {
+        auto* res = new UninstallAppScanResult();
+        res->existing = DetectExistingInstallation();
+        res->entries = DiscoverUninstallableApps(res->existing.installDir);
+        if (!PostMessageW(hDlg, WM_APP_UNINST_SCAN_DONE, 0, reinterpret_cast<LPARAM>(res))) {
+            delete res;
+        }
+    }).detach();
+}
+
+static bool AddOrFocusUninstallAppEntry(std::vector<InstalledAppEntry>& entries,
+                                        InstalledAppEntry&& incoming,
+                                        int& focusIndexOut,
+                                        bool& listChangedOut) {
+    auto sameNoCase = [](const std::wstring& a, const std::wstring& b) -> bool {
+        return !a.empty() && !b.empty() && _wcsicmp(a.c_str(), b.c_str()) == 0;
+    };
+    for (size_t i = 0; i < entries.size(); ++i) {
+        if (sameNoCase(entries[i].installDir, incoming.installDir) ||
+            sameNoCase(entries[i].uninstallCmd, incoming.uninstallCmd)) {
+            if (entries[i].isoCopyDir.empty() && !incoming.isoCopyDir.empty()) {
+                entries[i].isoCopyDir = incoming.isoCopyDir;
+            }
+            if (entries[i].uninstallCmd.empty() && !incoming.uninstallCmd.empty()) {
+                entries[i].uninstallCmd = incoming.uninstallCmd;
+                listChangedOut = true;
+            }
+            if (entries[i].installDir.empty() && !incoming.installDir.empty()) {
+                entries[i].installDir = incoming.installDir;
+                listChangedOut = true;
+            }
+            focusIndexOut = static_cast<int>(i);
+            return false;
+        }
+    }
+    entries.push_back(std::move(incoming));
+    focusIndexOut = static_cast<int>(entries.size()) - 1;
+    listChangedOut = true;
+    return true;
+}
+
+static bool RunSelectedAppUninstalls(HWND hDlg, UninstallAppPageState* st) {
+    if (!st || !st->wiz) return false;
+    HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+    std::vector<int> selectedIndices;
+    if (hList) {
+        int sel = -1;
+        while ((sel = ListView_GetNextItem(hList, sel, LVNI_SELECTED)) >= 0) {
+            if (sel < static_cast<int>(st->entries.size())) {
+                selectedIndices.push_back(sel);
+            }
+        }
+    }
+    if (selectedIndices.empty()) return false;
+
+    std::wstring warnList;
+    for (int sel : selectedIndices) {
+        if (st->entries[sel].requiresConfirm) {
+            warnList += L"\n- " + st->entries[sel].displayName;
+            if (!st->entries[sel].installDir.empty()) {
+                warnList += L" (" + st->entries[sel].installDir + L")";
+            }
+        }
+    }
+    if (!warnList.empty()) {
+        std::wstring title = LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall");
+        if (MessageBoxW(hDlg,
+                        FormatLocString(IDS_UNINST_EXEC_WARN1,
+                                        L"The selected items include one or more non-16-bit executables with no uninstaller:%1\n\nAre you sure you want to proceed?",
+                                        {warnList}).c_str(),
+                        title.c_str(),
+                        MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) {
+            return false;
+        }
+        if (MessageBoxW(hDlg,
+                        FormatLocString(IDS_UNINST_EXEC_WARN2,
+                                        L"FINAL WARNING: This action can permanently delete the following folder(s) and all their contents, and cannot be undone:%1\n\nProceed anyway?",
+                                        {warnList}).c_str(),
+                        title.c_str(),
+                        MB_YESNO | MB_ICONSTOP | MB_DEFBUTTON2) != IDYES) {
+            return false;
+        }
+    }
+
+    bool deleteDirs = (IsDlgButtonChecked(hDlg, IDC_CHK_UNINST_APP_FILES) == BST_CHECKED);
+    HWND hSheet = GetParent(hDlg);
+    std::wstring allSummaries, allErrors;
+    int okCount = 0;
+    for (int sel : selectedIndices) {
+        std::wstring summary, err;
+        if (PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err)) {
+            ++okCount;
+            if (!summary.empty()) {
+                if (!allSummaries.empty()) allSummaries += L"\r\n\r\n";
+                allSummaries += summary;
+            }
+        } else if (!err.empty()) {
+            if (!allErrors.empty()) allErrors += L"\r\n\r\n";
+            allErrors += err;
+        }
+    }
+    SetForegroundWindow(hSheet);
+    if (!allSummaries.empty()) {
+        MessageBoxW(hDlg, allSummaries.c_str(),
+                    LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall").c_str(), MB_OK | MB_ICONINFORMATION);
+    }
+    if (!allErrors.empty()) {
+        MessageBoxW(hDlg, allErrors.c_str(),
+                    LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(), MB_OK | MB_ICONERROR);
+    }
+    if (okCount > 0) {
+        PostMessageW(hDlg, WM_APP_UNINST_SCAN_START, 0, 0);
+    }
+    return true;
 }
 
 INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -3382,10 +3866,8 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
 
         static const CtrlLocEntry kUninstAppLoc[] = {
             {IDC_LBL_UNINST_APP_LIST,    IDS_DLG_UNINST_APP_LIST,    L"Detected 16-bit / OTVDM-installed applications:"},
-            {IDC_BTN_UNINST_APP_BROWSE,  IDS_DLG_UNINST_APP_BROWSE,  L"Browse Exe / .otvdm..."},
-            {IDC_BTN_UNINST_APP_REFRESH, IDS_DLG_UNINST_APP_REFRESH, L"Refresh"},
-            {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO"},
-            {IDC_BTN_UNINST_APP_NOW,     IDS_DLG_UNINST_APP_NOW,     L"Uninstall Selected"},
+            {IDC_BTN_UNINST_APP_BROWSE,  IDS_DLG_UNINST_APP_BROWSE,  L"Browse .exe/.otvdm..."},
+            {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO, if present"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kUninstAppLoc);
         CheckDlgButton(hDlg, IDC_CHK_UNINST_APP_FILES, BST_CHECKED);
@@ -3412,16 +3894,39 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     }
     case WM_DESTROY:
         if (st) {
+            if (st->hScanDlg) {
+                DestroyWindow(st->hScanDlg);
+                st->hScanDlg = nullptr;
+            }
             delete st;
             SetWindowLongPtrW(hDlg, DWLP_USER, 0);
         }
         break;
+    case WM_APP_UNINST_SCAN_START:
+        if (st) StartAsyncUninstallAppScan(hDlg, st);
+        return TRUE;
+    case WM_APP_UNINST_SCAN_DONE: {
+        auto* res = reinterpret_cast<UninstallAppScanResult*>(lParam);
+        if (st) {
+            st->scanning = false;
+            if (st->hScanDlg) {
+                DestroyWindow(st->hScanDlg);
+                st->hScanDlg = nullptr;
+            }
+        }
+        HWND hSheet = GetParent(hDlg);
+        if (hSheet) EnableWindow(hSheet, TRUE);
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_BROWSE), TRUE);
+        if (st && st->wiz && res) {
+            st->wiz->existing = std::move(res->existing);
+            st->entries = std::move(res->entries);
+            PopulateUninstallAppListView(hDlg, st);
+        }
+        delete res;
+        return TRUE;
+    }
     case WM_COMMAND:
         if (!st) break;
-        if (LOWORD(wParam) == IDC_BTN_UNINST_APP_REFRESH) {
-            RefreshUninstallAppList(hDlg, st);
-            return TRUE;
-        }
         if (LOWORD(wParam) == IDC_BTN_UNINST_APP_BROWSE) {
             std::wstring title = LoadLocString(IDS_UNINST_APP_BROWSE_TITLE,
                                                L"Select Uninstaller, App Exe, or .otvdm File");
@@ -3435,6 +3940,8 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
             std::wstring ext = cp.extension().wstring();
             for (wchar_t& c : ext) c = static_cast<wchar_t>(towlower(c));
 
+            int focusIdx = -1;
+            bool listChanged = false;
             if (ext == L".otvdm") {
                 OtvdmPlan plan;
                 std::string err;
@@ -3443,22 +3950,114 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
                                 LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(), MB_OK | MB_ICONERROR);
                     return TRUE;
                 }
+                std::wstring notAddedMsg;
+                std::wstring addedMissingMsg;
                 for (const auto& app : plan.applications) {
                     InstalledAppEntry e;
                     e.displayName = Utf8ToWide(app.name);
                     e.installDir = Utf8ToWide(app.targetDir);
                     e.isoCopyDir = Utf8ToWide(app.isoCopyDir);
-                    e.uninstallCmd = FindUninstallerCommandInDir(e.installDir);
-                    st->entries.push_back(std::move(e));
+
+                    std::error_code ec;
+                    bool hasTarget = !e.installDir.empty() && fs::exists(e.installDir, ec);
+                    bool hasIso = !e.isoCopyDir.empty() && fs::exists(e.isoCopyDir, ec);
+
+                    std::wstring missingDetails;
+                    if (!e.installDir.empty() && !hasTarget) {
+                        missingDetails += L"\r\n" + FormatLocString(
+                            IDS_UNINST_OTVDM_NO_TARGET, L"  Target folder not found: %1", {e.installDir});
+                    }
+                    if (!e.isoCopyDir.empty() && !hasIso) {
+                        missingDetails += L"\r\n" + FormatLocString(
+                            IDS_UNINST_OTVDM_NO_ISO, L"  Copied ISO folder not found: %1", {e.isoCopyDir});
+                    }
+                    if (e.installDir.empty() && e.isoCopyDir.empty()) {
+                        missingDetails += L"\r\n" + LoadLocString(
+                            IDS_UNINST_OTVDM_NO_PATHS, L"  No target or copied ISO folder specified.");
+                    }
+
+                    if (!hasTarget && !hasIso) {
+                        notAddedMsg += L"\r\n- " + e.displayName + missingDetails;
+                        continue;
+                    }
+
+                    std::wstring otvdmDir = st->wiz ? st->wiz->existing.installDir : L"";
+                    if (hasTarget && !IsSafeAppInstallDir(e.installDir, otvdmDir)) {
+                        MessageBoxW(hDlg,
+                                    FormatLocString(IDS_UNINST_PROTECTED_DIR,
+                                                    L"Cannot uninstall protected or OTVDM directory:\n%1\n\nUse 'Uninstall OTVDM' on the Welcome page to remove OTVDM itself.",
+                                                    {e.installDir}).c_str(),
+                                    LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(),
+                                    MB_OK | MB_ICONWARNING);
+                        continue;
+                    }
+
+                    if (!missingDetails.empty()) {
+                        addedMissingMsg += L"\r\n- " + e.displayName + missingDetails;
+                    }
+                    e.uninstallCmd = hasTarget ? FindUninstallerCommandInDir(e.installDir) : L"";
+                    AddOrFocusUninstallAppEntry(st->entries, std::move(e), focusIdx, listChanged);
+                }
+
+                if (!notAddedMsg.empty() || !addedMissingMsg.empty()) {
+                    std::wstring warn;
+                    if (!notAddedMsg.empty()) {
+                        warn += LoadLocString(IDS_UNINST_OTVDM_NOT_ADDED,
+                                              L"Not added (folders not found on disk):") + notAddedMsg;
+                    }
+                    if (!addedMissingMsg.empty()) {
+                        if (!warn.empty()) warn += L"\r\n\r\n";
+                        warn += LoadLocString(IDS_UNINST_OTVDM_ADDED_MISSING,
+                                              L"Added with missing folder(s):") + addedMissingMsg;
+                    }
+                    MessageBoxW(hDlg, warn.c_str(),
+                                LoadLocString(IDS_UNINST_OTVDM_WARN_TITLE, L"OTVDM File Warning").c_str(),
+                                MB_OK | MB_ICONWARNING);
                 }
             } else {
                 InstalledAppEntry e;
                 std::wstring dir = cp.parent_path().wstring();
+                std::wstring otvdmDir = st->wiz ? st->wiz->existing.installDir : L"";
+                std::error_code ecOtvdm;
+                bool isOtvdmSelfDir = fs::exists(cp.parent_path() / L"otvdm.exe", ecOtvdm) ||
+                                      fs::exists(cp.parent_path() / L"otvdmw.exe", ecOtvdm);
+                if (isOtvdmSelfDir || !IsSafeAppInstallDir(dir, otvdmDir)) {
+                    MessageBoxW(hDlg,
+                                FormatLocString(IDS_UNINST_PROTECTED_DIR,
+                                                L"Cannot uninstall protected or OTVDM directory:\n%1\n\nUse 'Uninstall OTVDM' on the Welcome page to remove OTVDM itself.",
+                                                {dir}).c_str(),
+                                LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(),
+                                MB_OK | MB_ICONWARNING);
+                    return TRUE;
+                }
                 std::wstring fname = cp.filename().wstring();
                 std::wstring fnameLow = fname;
                 for (wchar_t& c : fnameLow) c = static_cast<wchar_t>(towlower(c));
+                bool isUninstExe = (fnameLow.rfind(L"unwise", 0) == 0 || fnameLow.rfind(L"uninst", 0) == 0);
+                std::wstring foundUninst = isUninstExe ? L"" : FindUninstallerCommandInDir(dir);
+                bool needsConfirm = (!isUninstExe && !Is16BitNeExecutable(chosen) && foundUninst.empty());
+                if (needsConfirm) {
+                    std::wstring title = LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall");
+                    if (MessageBoxW(hDlg,
+                                    FormatLocString(IDS_UNINST_NOT_16BIT_EXE,
+                                                    L"%1 does not appear to be a 16-bit application or uninstaller, and no uninstaller was found in that folder.\n\nAre you sure you want to add it to the uninstall list?",
+                                                    {fname}).c_str(),
+                                    title.c_str(),
+                                    MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES) {
+                        return TRUE;
+                    }
+                    if (MessageBoxW(hDlg,
+                                    FormatLocString(IDS_UNINST_ADD_WARN2,
+                                                    L"WARNING: If you proceed to uninstall %1 with folder removal enabled, the entire folder below and all files inside it may be permanently deleted:\n%2\n\nDo you really want to add this item?",
+                                                    {fname, dir}).c_str(),
+                                    title.c_str(),
+                                    MB_YESNO | MB_ICONSTOP | MB_DEFBUTTON2) != IDYES) {
+                        return TRUE;
+                    }
+                }
                 e.installDir = dir;
-                if (fnameLow.rfind(L"unwise", 0) == 0 || fnameLow.rfind(L"uninst", 0) == 0) {
+                e.requiresConfirm = needsConfirm;
+                if (isUninstExe) {
                     e.displayName = cp.parent_path().filename().wstring();
                     if (e.displayName.empty()) e.displayName = fname;
                     if (fnameLow == L"unwise.exe" && fs::exists(cp.parent_path() / L"INSTALL.LOG")) {
@@ -3468,36 +4067,20 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
                     }
                 } else {
                     e.displayName = cp.stem().wstring();
-                    e.uninstallCmd = FindUninstallerCommandInDir(dir);
+                    e.uninstallCmd = foundUninst;
                 }
-                st->entries.push_back(std::move(e));
+                AddOrFocusUninstallAppEntry(st->entries, std::move(e), focusIdx, listChanged);
             }
-            PopulateUninstallAppListView(hDlg, st);
-            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
-            if (hList && !st->entries.empty()) {
-                int last = static_cast<int>(st->entries.size()) - 1;
-                ListView_SetItemState(hList, last, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
-                ListView_EnsureVisible(hList, last, FALSE);
+            if (listChanged) {
+                PopulateUninstallAppListView(hDlg, st);
             }
-            return TRUE;
-        }
-        if (LOWORD(wParam) == IDC_BTN_UNINST_APP_NOW && st->wiz) {
-            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
-            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
-            if (sel < 0 || sel >= static_cast<int>(st->entries.size())) return TRUE;
-
-            bool deleteDirs = (IsDlgButtonChecked(hDlg, IDC_CHK_UNINST_APP_FILES) == BST_CHECKED);
-            std::wstring summary, err;
-            HWND hSheet = GetParent(hDlg);
-            bool ok = PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err);
-            SetForegroundWindow(hSheet);
-            if (ok) {
-                MessageBoxW(hDlg, summary.c_str(),
-                            LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall").c_str(), MB_OK | MB_ICONINFORMATION);
-                RefreshUninstallAppList(hDlg, st);
-            } else {
-                MessageBoxW(hDlg, err.c_str(),
-                            LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(), MB_OK | MB_ICONERROR);
+            if (focusIdx >= 0) {
+                HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+                if (hList) {
+                    ListView_SetItemState(hList, -1, 0, LVIS_SELECTED);
+                    ListView_SetItemState(hList, focusIdx, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+                    ListView_EnsureVisible(hList, focusIdx, FALSE);
+                }
             }
             return TRUE;
         }
@@ -3505,15 +4088,29 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     case WM_NOTIFY: {
         auto* nm = reinterpret_cast<NMHDR*>(lParam);
         if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_ITEMCHANGED) {
-            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
-            int sel = hList ? ListView_GetNextItem(hList, -1, LVNI_SELECTED) : -1;
-            EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_NOW), sel >= 0 ? TRUE : FALSE);
+            UpdateUninstallAppSelectionInfo(hDlg, st);
             return TRUE;
         }
+        if (nm->idFrom == IDC_LIST_UNINST_APPS && nm->code == LVN_KEYDOWN) {
+            auto* kd = reinterpret_cast<NMLVKEYDOWN*>(lParam);
+            if ((kd->wVKey == 'A' || kd->wVKey == 'a') && (GetKeyState(VK_CONTROL) & 0x8000)) {
+                HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+                if (hList) ListView_SetItemState(hList, -1, LVIS_SELECTED, LVIS_SELECTED);
+                return TRUE;
+            }
+        }
         if (nm->code == PSN_SETACTIVE && st) {
-            RefreshUninstallAppList(hDlg, st);
-            ApplyUniformWizardButtons(hDlg, PSWIZB_BACK | PSWIZB_FINISH,
-                                      LoadLocString(IDS_BTN_FINISHED, L"Finished"));
+            HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
+            if (hList) ListView_DeleteAllItems(hList);
+            SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_APP_INFO, L"");
+            EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_APP_BROWSE), FALSE);
+            ApplyUniformWizardButtons(hDlg, PSWIZB_DISABLEDFINISH, LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
+            PostMessageW(hDlg, WM_APP_UNINST_SCAN_START, 0, 0);
+            return TRUE;
+        }
+        if (nm->code == PSN_WIZFINISH && st) {
+            RunSelectedAppUninstalls(hDlg, st);
+            SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, TRUE);
             return TRUE;
         }
         if (nm->code == PSN_WIZBACK) {

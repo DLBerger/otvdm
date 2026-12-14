@@ -101,20 +101,6 @@ bool IsPeExecutable(const std::wstring& path) {
     return sig == IMAGE_NT_SIGNATURE;
 }
 
-bool Is16BitNeExecutable(const std::wstring& path) {
-    if (path.empty()) return false;
-    std::ifstream f(path.c_str(), std::ios::binary);
-    if (!f) return false;
-    IMAGE_DOS_HEADER dos = {};
-    if (!f.read(reinterpret_cast<char*>(&dos), sizeof(dos))) return false;
-    if (dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < static_cast<LONG>(sizeof(IMAGE_DOS_HEADER))) return false;
-    f.seekg(dos.e_lfanew, std::ios::beg);
-    DWORD sig = 0;
-    if (!f.read(reinterpret_cast<char*>(&sig), sizeof(sig))) return false;
-    if (sig == IMAGE_NT_SIGNATURE) return false;
-    return (sig & 0xFFFFu) == IMAGE_OS2_SIGNATURE;
-}
-
 std::wstring StripIconPath(const std::wstring& raw) {
     std::wstring s = raw;
     while (!s.empty() && (s.front() == L' ' || s.front() == L'\t')) s.erase(s.begin());
@@ -336,6 +322,39 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
             SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
         }
     }
+
+    // Associate .otvdm playback files with otvdm-setup.exe
+    {
+        std::wstring setupCmdExe = uninstallerPath.empty()
+                                       ? (std::filesystem::path(installDir) / otvdm_const::kSetupExeName).wstring()
+                                       : uninstallerPath;
+        REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+        HKEY hExt = nullptr;
+        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes\\.otvdm", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hExt, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hExt, nullptr, L"otvdm.playback");
+            RegCloseKey(hExt);
+        }
+        HKEY hProg = nullptr;
+        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes\\otvdm.playback", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hProg, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hProg, nullptr, L"OTVDM Application Installation Plan");
+            HKEY hDefIcon = nullptr;
+            if (RegCreateKeyExW(hProg, L"DefaultIcon", 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hDefIcon, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hDefIcon, nullptr, L"\"" + setupCmdExe + L"\",0");
+                RegCloseKey(hDefIcon);
+            }
+            HKEY hCmd = nullptr;
+            if (RegCreateKeyExW(hProg, L"shell\\open\\command", 0, nullptr,
+                                REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hCmd, nullptr) == ERROR_SUCCESS) {
+                WriteRegString(hCmd, nullptr, L"\"" + setupCmdExe + L"\" \"%1\"");
+                RegCloseKey(hCmd);
+            }
+            RegCloseKey(hProg);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
     return true;
 }
 
@@ -393,6 +412,17 @@ bool UninstallRegistryIntegration(std::wstring& errorOut) {
                           0, KEY_WRITE | KEY_WOW64_64KEY, &hApproved) == ERROR_SUCCESS) {
             RegDeleteValueW(hApproved, kClsid);
             RegCloseKey(hApproved);
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
+
+    {
+        REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+        HKEY hClasses = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Classes", 0, KEY_WRITE | clsView, &hClasses) == ERROR_SUCCESS) {
+            RegDeleteTreeW(hClasses, L".otvdm");
+            RegDeleteTreeW(hClasses, L"otvdm.playback");
+            RegCloseKey(hClasses);
         }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     }
@@ -562,6 +592,23 @@ bool IsSafeAppInstallDir(const std::wstring& dir, const std::wstring& otvdmDir) 
     std::wstring sysDrive = normEnv(L"SystemDrive");
     if (!sysDrive.empty() && low == (sysDrive + L"\\users")) return false;
 
+    const KNOWNFOLDERID* protectedKnownFolders[] = {
+        &FOLDERID_Desktop, &FOLDERID_Documents, &FOLDERID_Downloads,
+        &FOLDERID_Pictures, &FOLDERID_Music, &FOLDERID_Videos,
+        &FOLDERID_Public, &FOLDERID_PublicDesktop, &FOLDERID_PublicDocuments,
+        &FOLDERID_PublicDownloads
+    };
+    for (const KNOWNFOLDERID* kf : protectedKnownFolders) {
+        PWSTR kfPath = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderPath(*kf, 0, nullptr, &kfPath)) && kfPath) {
+            std::wstring s = ToLowerWide(kfPath);
+            CoTaskMemFree(kfPath);
+            for (wchar_t& c : s) if (c == L'/') c = L'\\';
+            while (s.size() > 3 && s.back() == L'\\') s.pop_back();
+            if (!s.empty() && low == s) return false;
+        }
+    }
+
     if (!otvdmDir.empty()) {
         std::wstring od = ToLowerWide(TrimWide(otvdmDir));
         for (wchar_t& c : od) if (c == L'/') c = L'\\';
@@ -570,6 +617,20 @@ bool IsSafeAppInstallDir(const std::wstring& dir, const std::wstring& otvdmDir) 
     }
 
     return true;
+}
+
+bool Is16BitNeExecutable(const std::wstring& path) {
+    if (path.empty()) return false;
+    std::ifstream f(path.c_str(), std::ios::binary);
+    if (!f) return false;
+    IMAGE_DOS_HEADER dos = {};
+    if (!f.read(reinterpret_cast<char*>(&dos), sizeof(dos))) return false;
+    if (dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < static_cast<LONG>(sizeof(IMAGE_DOS_HEADER))) return false;
+    f.seekg(dos.e_lfanew, std::ios::beg);
+    DWORD sig = 0;
+    if (!f.read(reinterpret_cast<char*>(&sig), sizeof(sig))) return false;
+    if (sig == IMAGE_NT_SIGNATURE) return false;
+    return (sig & 0xFFFFu) == IMAGE_OS2_SIGNATURE;
 }
 
 std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
@@ -977,6 +1038,7 @@ bool PerformAppUninstall(const InstalledAppEntry& entry,
         }
     }
 
+    bool removedReg = false;
     if (!entry.regSubkey.empty()) {
         REGSAM viewFlag = 0;
         std::wstring subkey = entry.regSubkey;
@@ -990,9 +1052,18 @@ bool PerformAppUninstall(const InstalledAppEntry& entry,
         HKEY hParent = nullptr;
         if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegUninstallParent,
                           0, KEY_WRITE | viewFlag, &hParent) == ERROR_SUCCESS) {
-            RegDeleteTreeW(hParent, subkey.c_str());
+            if (RegDeleteTreeW(hParent, subkey.c_str()) == ERROR_SUCCESS) {
+                removedReg = true;
+            }
             RegCloseKey(hParent);
         }
+    }
+
+    if (!ranUninstaller && removedDirs == 0 && !removedReg) {
+        errorOut = FormatLocString(IDS_UNINST_APP_NOTHING_DONE,
+                                   L"%1 - nothing was uninstalled or removed (no uninstaller found, and the folder was not removed).",
+                                   {entry.displayName});
+        return false;
     }
 
     if (ranUninstaller && removedDirs > 0) {
