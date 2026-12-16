@@ -731,9 +731,9 @@ HINSTANCE16 WINAPI ShellExecute16( HWND16 hWnd, LPCSTR lpOperation,
         (!lpOperation || !_stricmp(lpOperation, "open")) &&
         krnl386_resolve_windir_program(lpFile, resolved, sizeof(resolved)))
     {
-        lpFile = resolved;
-        rret1632 = WOWShellExecute(HWND_32(hWnd), lpOperation, lpFile, lpParameters,
-            lpDirectory, iShowCmd, callback);
+        HINSTANCE rret = ShellExecuteA(HWND_32(hWnd), lpOperation, resolved, lpParameters,
+            lpDirectory, iShowCmd);
+        return (rret >= (HINSTANCE)32) ? HINSTANCE_16(rret) : (HINSTANCE16)(ULONG_PTR)rret;
     }
     if (rret1632 >= 32)
     {
