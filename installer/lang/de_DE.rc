@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16-Bit-App hinzufügen..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm laden..."
+    IDS_DLG_EXEC_LOAD           ".otvdm-Datei hinzufügen..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm-Datei speichern..."
+    IDS_DLG_EXEC_SAVE           "In .otvdm-Datei speichern..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM installieren"
 
@@ -277,5 +277,8 @@ Möchten Sie wirklich fortfahren?"
     IDS_UNINST_EXEC_WARN2           "LETZTE WARNUNG: Diese Aktion kann die folgenden Ordner und deren gesamten Inhalt dauerhaft löschen und nicht rückgängig gemacht werden:%1
 
 Trotzdem fortfahren?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Vorhandene .otvdm-Datei installieren oder ändern"
+    IDS_DLG_APP_SAVE_OTVDM          "In .otvdm-Datei speichern..."
+    IDS_CHK_USE_REL_PATHS           "Relative Pfade verwenden"
 END
 

@@ -24,6 +24,7 @@ struct WizardContext {
     bool iniLoadedFromExisting = false;
     std::vector<IniSectionOverrides>* singlePageIniOverrides = nullptr;
     std::wstring singlePageIniTitle;
+    bool isNestedOtvdmEditor = false;
 };
 
 // Runs the native Win32 Aero Wizard (PSH_AEROWIZARD).

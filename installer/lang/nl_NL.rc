@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16-bits app toevoegen..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm laden..."
+    IDS_DLG_EXEC_LOAD           ".otvdm-bestand toevoegen..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm-bestand opslaan..."
+    IDS_DLG_EXEC_SAVE           "Opslaan naar .otvdm-bestand..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM installeren"
 
@@ -277,5 +277,8 @@ Weet u zeker dat u wilt doorgaan?"
     IDS_UNINST_EXEC_WARN2           "LAATSTE WAARSCHUWING: Deze actie kan de volgende map(pen) en alle inhoud ervan permanent verwijderen en kan niet ongedaan worden gemaakt:%1
 
 Toch doorgaan?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Een bestaand .otvdm-bestand installeren of wijzigen"
+    IDS_DLG_APP_SAVE_OTVDM          "Opslaan naar .otvdm-bestand..."
+    IDS_CHK_USE_REL_PATHS           "Relatieve paden gebruiken"
 END
 

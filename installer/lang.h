@@ -179,6 +179,9 @@
 #define IDS_UNINST_ADD_WARN2        2262
 #define IDS_UNINST_EXEC_WARN1       2263
 #define IDS_UNINST_EXEC_WARN2       2264
+#define IDS_DLG_WELCOME_RAD_OPEN_OTVDM 2265
+#define IDS_DLG_APP_SAVE_OTVDM      2266
+#define IDS_CHK_USE_REL_PATHS       2267
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

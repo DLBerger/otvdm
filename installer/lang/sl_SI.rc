@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Dodaj 16-bitno aplikacijo..."
 
-    IDS_DLG_EXEC_LOAD           "Naloži .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Dodaj datoteko .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Shrani datoteko .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Shrani v datoteko .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Namesti OTVDM"
 
@@ -277,5 +277,8 @@ Ali ste prepričani, da želite nadaljevati?"
     IDS_UNINST_EXEC_WARN2           "ZADNJE OPOZORILO: To dejanje lahko trajno izbriše naslednje mape in vso njihovo vsebino ter ga ni mogoče razveljaviti:%1
 
 Vseeno nadaljujem?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Namesti ali spremeni obstoječo datoteko .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Shrani v datoteko .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Uporabi relativne poti"
 END
 

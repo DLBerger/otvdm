@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Lisa 16-bitine rakendus..."
 
-    IDS_DLG_EXEC_LOAD           "Laadi .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Lisa .otvdm-fail..."
 
-    IDS_DLG_EXEC_SAVE           "Salvesta .otvdm-fail..."
+    IDS_DLG_EXEC_SAVE           "Salvesta .otvdm-faili..."
 
     IDS_STEP_INSTALL_OTVDM      "Installi OTVDM"
 
@@ -277,5 +277,8 @@ Kas olete kindel, et soovite jätkata?"
     IDS_UNINST_EXEC_WARN2           "VIIMANE HOIATUS: See toiming võib järgmised kaustad ja kogu nende sisu jäädavalt kustutada ning seda ei saa tagasi võtta:%1
 
 Kas jätkata siiski?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Installi või muuda olemasolevat .otvdm-faili"
+    IDS_DLG_APP_SAVE_OTVDM          "Salvesta .otvdm-faili..."
+    IDS_CHK_USE_REL_PATHS           "Kasuta suhtelisi teid"
 END
 

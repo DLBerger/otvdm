@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Adicionar app 16 bits..."
 
-    IDS_DLG_EXEC_LOAD           "Carregar .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Adicionar arquivo .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Salvar arquivo .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Salvar em arquivo .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Instalar OTVDM"
 
@@ -277,5 +277,8 @@ Tem certeza de que deseja prosseguir?"
     IDS_UNINST_EXEC_WARN2           "AVISO FINAL: Esta ação pode excluir permanentemente as seguintes pastas e todo o seu conteúdo, e não pode ser desfeita:%1
 
 Prosseguir mesmo assim?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Instalar ou modificar um arquivo .otvdm existente"
+    IDS_DLG_APP_SAVE_OTVDM          "Salvar em arquivo .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Usar caminhos relativos"
 END
 

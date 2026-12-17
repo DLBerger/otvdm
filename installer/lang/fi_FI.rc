@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Lisää 16-bittinen sovellus..."
 
-    IDS_DLG_EXEC_LOAD           "Lataa .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Lisää .otvdm-tiedosto..."
 
-    IDS_DLG_EXEC_SAVE           "Tallenna .otvdm-tiedosto..."
+    IDS_DLG_EXEC_SAVE           "Tallenna .otvdm-tiedostoon..."
 
     IDS_STEP_INSTALL_OTVDM      "Asenna OTVDM"
 
@@ -277,5 +277,8 @@ Haluatko varmasti jatkaa?"
     IDS_UNINST_EXEC_WARN2           "VIIMEINEN VAROITUS: Tämä toiminto voi poistaa seuraavat kansiot ja kaiken niiden sisällön pysyvästi, eikä sitä voi kumota:%1
 
 Jatketaanko silti?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Asenna tai muokkaa olemassa olevaa .otvdm-tiedostoa"
+    IDS_DLG_APP_SAVE_OTVDM          "Tallenna .otvdm-tiedostoon..."
+    IDS_CHK_USE_REL_PATHS           "Käytä suhteellisia polkuja"
 END
 

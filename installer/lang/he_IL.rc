@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "הוסף יישום 16-סיביות..."
 
-    IDS_DLG_EXEC_LOAD           "טען .otvdm..."
+    IDS_DLG_EXEC_LOAD           "הוסף קובץ .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "שמור קובץ .otvdm..."
+    IDS_DLG_EXEC_SAVE           "שמור לקובץ .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "התקן OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "אזהרה אחרונה: פעולה זו עלולה למחוק לצמיתות את התיקיות הבאות ואת כל תוכנן, ולא ניתן לבטלה:%1
 
 להמשיך בכל זאת?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "התקן או שנה קובץ .otvdm קיים"
+    IDS_DLG_APP_SAVE_OTVDM          "שמור לקובץ .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "השתמש בנתיבים יחסיים"
 END
 

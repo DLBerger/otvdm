@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Legg til 16-bit app..."
 
-    IDS_DLG_EXEC_LOAD           "Last .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Legg til .otvdm-fil..."
 
-    IDS_DLG_EXEC_SAVE           "Lagre .otvdm-fil..."
+    IDS_DLG_EXEC_SAVE           "Lagre til .otvdm-fil..."
 
     IDS_STEP_INSTALL_OTVDM      "Installer OTVDM"
 
@@ -277,5 +277,8 @@ Er du sikker på at du vil fortsette?"
     IDS_UNINST_EXEC_WARN2           "SISTE ADVARSEL: Denne handlingen kan slette følgende mappe(r) og alt innholdet i dem permanent, og kan ikke angres:%1
 
 Fortsett likevel?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Installer eller endre en eksisterende .otvdm-fil"
+    IDS_DLG_APP_SAVE_OTVDM          "Lagre til .otvdm-fil..."
+    IDS_CHK_USE_REL_PATHS           "Bruk relative baner"
 END
 

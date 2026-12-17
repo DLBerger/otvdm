@@ -879,13 +879,18 @@ bool ExecuteOtvdmStep(const OtvdmPlan& plan,
     return true;
 }
 
-bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
-                             size_t appIndex,
-                             const std::wstring& planBaseDir,
-                             const std::atomic<bool>* cancelFlag,
-                             std::wstring& errorOut,
-                             EngineLogCallback onLog,
-                             EngineProgressCallback onProgress) {
+static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
+                                         size_t appIndex,
+                                         const std::wstring& planBaseDir,
+                                         const std::atomic<bool>* cancelFlag,
+                                         std::wstring& errorOut,
+                                         EngineLogCallback onLog,
+                                         EngineProgressCallback onProgress,
+                                         int depth) {
+    if (depth > otvdm_const::kMaxNestedOtvdmDepth) {
+        errorOut = L"Maximum nested .otvdm depth exceeded (possible circular reference).";
+        return false;
+    }
     if (appIndex >= plan.applications.size()) {
         errorOut = L"Invalid application index.";
         return false;
@@ -893,6 +898,39 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
     auto log = [&](const std::wstring& s) { if (onLog) onLog(s); };
     auto prog = [&](int p) { if (onProgress) onProgress(p); };
     auto isCancelled = [&]() { return cancelFlag && cancelFlag->load(); };
+
+    const AppInstallPlan& appRef = plan.applications[appIndex];
+    if (appRef.sourceType == otvdm_const::kSourceOtvdm) {
+        std::wstring rawOtvdm = Utf8ToWide(appRef.otvdmPath);
+        std::wstring resolvedOtvdm = ResolvePathRelativeToOtvdmDir(planBaseDir, rawOtvdm);
+        if (resolvedOtvdm.empty()) {
+            errorOut = L"Cannot find referenced .otvdm file: " + rawOtvdm;
+            return false;
+        }
+        log(L"--- Loading nested .otvdm: " + resolvedOtvdm + L" ---");
+        OtvdmPlan childPlan;
+        std::string loadErr;
+        if (!LoadOtvdmPlanFile(resolvedOtvdm, childPlan, loadErr)) {
+            errorOut = L"Failed to load nested .otvdm (" + resolvedOtvdm + L"): " + Utf8ToWide(loadErr);
+            return false;
+        }
+        std::wstring childDir = fs::path(resolvedOtvdm).parent_path().wstring();
+        const size_t total = childPlan.applications.size();
+        for (size_t ci = 0; ci < total; ++ci) {
+            if (isCancelled()) {
+                errorOut = L"Cancelled by user.";
+                return false;
+            }
+            auto childProg = [&](int p) {
+                if (total > 0) prog(static_cast<int>((ci * 100 + p) / total));
+            };
+            if (!ExecuteSingleAppInstallDepth(childPlan, ci, childDir, cancelFlag, errorOut, onLog, childProg, depth + 1)) {
+                return false;
+            }
+        }
+        prog(100);
+        return true;
+    }
 
     ExistingInstallInfo existing = DetectExistingInstallation();
     std::wstring otvdmDir = ResolvePlanOtvdmDir(plan, existing);
@@ -944,7 +982,12 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
         std::wstring workDir;
 
         if (app.sourceType == otvdm_const::kSourceIso) {
-            std::wstring isoPath = ResolvePlanPath(Utf8ToWide(app.isoPath), planBaseDir);
+            std::wstring rawIso = Utf8ToWide(app.isoPath);
+            std::wstring isoPath = ResolvePathRelativeToOtvdmDir(planBaseDir, rawIso);
+            if (isoPath.empty()) {
+                errorOut = L"Cannot find ISO file: " + rawIso;
+                return false;
+            }
             std::wstring mode = Utf8ToWide(app.isoMode);
             if (mode != otvdm_const::kIsoModeCopyW) {
                 IsoAnalysis isoInfo;
@@ -1009,7 +1052,12 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
                 exeToRun = (fs::path(sourceRoot) / Utf8ToWide(app.exePath)).wstring();
             }
         } else {
-            exeToRun = ResolvePlanPath(Utf8ToWide(app.exePath), planBaseDir);
+            std::wstring rawExe = Utf8ToWide(app.exePath);
+            exeToRun = ResolvePathRelativeToOtvdmDir(planBaseDir, rawExe);
+            if (exeToRun.empty()) {
+                errorOut = L"Cannot find installer executable: " + rawExe;
+                return false;
+            }
             workDir = fs::path(exeToRun).parent_path().wstring();
         }
 
@@ -1123,6 +1171,16 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
         prog(100);
     }
     return true;
+}
+
+bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
+                             size_t appIndex,
+                             const std::wstring& planBaseDir,
+                             const std::atomic<bool>* cancelFlag,
+                             std::wstring& errorOut,
+                             EngineLogCallback onLog,
+                             EngineProgressCallback onProgress) {
+    return ExecuteSingleAppInstallDepth(plan, appIndex, planBaseDir, cancelFlag, errorOut, onLog, onProgress, 0);
 }
 
 bool ExecuteOtvdmPlan(const OtvdmPlan& plan,

@@ -37,6 +37,7 @@
 #define IDC_BTN_BROWSE_PLAY     1008
 #define IDC_CHK_EDIT_PLAY       1009
 #define IDC_RAD_ACTION_UNINST_APP 1010
+#define IDC_RAD_ACTION_OPEN_OTVDM 1011
 
 // Install Options Page Controls
 #define IDC_EDIT_DIR            1020
@@ -93,6 +94,7 @@
 #define IDC_BTN_APP_RECORD      1086
 #define IDC_STATIC_STEPS_INFO   1087
 #define IDC_BTN_CLEAR_STEPS     1088
+#define IDC_BTN_APP_SAVE_OTVDM  1091
 #define IDC_CHK_32BIT_APP       1089
 #define IDC_BTN_CLEAR_APP_INI   1095
 

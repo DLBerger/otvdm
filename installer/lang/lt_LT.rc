@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Pridėti 16 bitų programą..."
 
-    IDS_DLG_EXEC_LOAD           "Įkelti .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Pridėti .otvdm failą..."
 
-    IDS_DLG_EXEC_SAVE           "Išsaugoti .otvdm failą..."
+    IDS_DLG_EXEC_SAVE           "Įrašyti į .otvdm failą..."
 
     IDS_STEP_INSTALL_OTVDM      "Įdiegti OTVDM"
 
@@ -277,5 +277,8 @@ Ar tikrai norite tęsti?"
     IDS_UNINST_EXEC_WARN2           "PASKUTINIS ĮSPĖJIMAS: Šis veiksmas gali visam laikui ištrinti šį (-iuos) aplanką (-us) ir visą jo turinį ir negali būti atšauktas:%1
 
 Vis tiek tęsti?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Įdiegti arba keisti esamą .otvdm failą"
+    IDS_DLG_APP_SAVE_OTVDM          "Įrašyti į .otvdm failą..."
+    IDS_CHK_USE_REL_PATHS           "Naudoti santykinius kelius"
 END
 

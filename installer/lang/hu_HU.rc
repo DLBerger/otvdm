@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16 bites app hozzáadása..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm betöltése..."
+    IDS_DLG_EXEC_LOAD           ".otvdm fájl hozzáadása..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm fájl mentése..."
+    IDS_DLG_EXEC_SAVE           "Mentés .otvdm fájlba..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM telepítése"
 
@@ -277,5 +277,8 @@ Biztosan folytatja?"
     IDS_UNINST_EXEC_WARN2           "VÉGSŐ FIGYELMEZTETÉS: Ez a művelet véglegesen törölheti a következő mappá(ka)t és azok teljes tartalmát, és nem vonható vissza:%1
 
 Mindenképp folytatja?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Meglévő .otvdm fájl telepítése vagy módosítása"
+    IDS_DLG_APP_SAVE_OTVDM          "Mentés .otvdm fájlba..."
+    IDS_CHK_USE_REL_PATHS           "Relatív elérési utak használata"
 END
 

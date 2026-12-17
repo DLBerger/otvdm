@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "添加 16 位应用..."
 
-    IDS_DLG_EXEC_LOAD           "加载 .otvdm..."
+    IDS_DLG_EXEC_LOAD           "添加 .otvdm 文件..."
 
-    IDS_DLG_EXEC_SAVE           "保存 .otvdm 文件..."
+    IDS_DLG_EXEC_SAVE           "保存到 .otvdm 文件..."
 
     IDS_STEP_INSTALL_OTVDM      "安装 OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "最后警告：此操作可能会永久删除以下文件夹及其所有内容，且无法撤销：%1
 
 仍要继续吗？"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "安装或修改现有的 .otvdm 文件"
+    IDS_DLG_APP_SAVE_OTVDM          "保存到 .otvdm 文件..."
+    IDS_CHK_USE_REL_PATHS           "使用相对路径"
 END
 

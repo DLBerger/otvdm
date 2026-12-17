@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Pridať 16-bitovú aplikáciu..."
 
-    IDS_DLG_EXEC_LOAD           "Načítať .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Pridať súbor .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Uložiť súbor .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Uložiť do súboru .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Inštalovať OTVDM"
 
@@ -277,5 +277,8 @@ Naozaj chcete pokračovať?"
     IDS_UNINST_EXEC_WARN2           "POSLEDNÉ UPOZORNENIE: Táto akcia môže natrvalo odstrániť nasledujúce priečinky a všetok ich obsah a nedá sa vrátiť späť:%1
 
 Napriek tomu pokračovať?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Nainštalovať alebo upraviť existujúci súbor .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Uložiť do súboru .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Použiť relatívne cesty"
 END
 

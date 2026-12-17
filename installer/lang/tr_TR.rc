@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16-bit Uygulama Ekle..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm Yükle..."
+    IDS_DLG_EXEC_LOAD           ".otvdm dosyası ekle..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm Dosyası Kaydet..."
+    IDS_DLG_EXEC_SAVE           ".otvdm dosyasına kaydet..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM'yi Yükle"
 
@@ -277,5 +277,8 @@ Devam etmek istediğinizden emin misiniz?"
     IDS_UNINST_EXEC_WARN2           "SON UYARI: Bu işlem aşağıdaki klasörleri ve tüm içeriklerini kalıcı olarak silebilir ve geri alınamaz:%1
 
 Yine de devam edilsin mi?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Mevcut bir .otvdm dosyasını yükle veya değiştir"
+    IDS_DLG_APP_SAVE_OTVDM          ".otvdm dosyasına kaydet..."
+    IDS_CHK_USE_REL_PATHS           "Göreli yolları kullan"
 END
 

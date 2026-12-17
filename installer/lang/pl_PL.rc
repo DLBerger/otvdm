@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Dodaj aplikację 16-bit..."
 
-    IDS_DLG_EXEC_LOAD           "Wczytaj .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Dodaj plik .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Zapisz plik .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Zapisz do pliku .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Zainstaluj OTVDM"
 
@@ -277,5 +277,8 @@ Czy na pewno chcesz kontynuować?"
     IDS_UNINST_EXEC_WARN2           "OSTATECZNE OSTRZEŻENIE: Ta operacja może trwale usunąć następujące foldery i całą ich zawartość, i nie można jej cofnąć:%1
 
 Kontynuować mimo to?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Zainstaluj lub zmodyfikuj istniejący plik .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Zapisz do pliku .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Użyj ścieżek względnych"
 END
 

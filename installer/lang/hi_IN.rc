@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16-बिट ऐप जोड़ें..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm लोड करें..."
+    IDS_DLG_EXEC_LOAD           ".otvdm फ़ाइल जोड़ें..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm फ़ाइल सहेजें..."
+    IDS_DLG_EXEC_SAVE           ".otvdm फ़ाइल में सहेजें..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM इंस्टॉल करें"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "अंतिम चेतावनी: यह क्रिया निम्नलिखित फ़ोल्डर और उनकी सभी सामग्री को स्थायी रूप से हटा सकती है, और इसे पूर्ववत नहीं किया जा सकता:%1
 
 फिर भी आगे बढ़ें?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "मौजूदा .otvdm फ़ाइल इंस्टॉल या संशोधित करें"
+    IDS_DLG_APP_SAVE_OTVDM          ".otvdm फ़ाइल में सहेजें..."
+    IDS_CHK_USE_REL_PATHS           "सापेक्ष पथ का उपयोग करें"
 END
 

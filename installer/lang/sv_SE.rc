@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Lägg till 16-bitars app..."
 
-    IDS_DLG_EXEC_LOAD           "Läs in .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Lägg till .otvdm-fil..."
 
-    IDS_DLG_EXEC_SAVE           "Spara .otvdm-fil..."
+    IDS_DLG_EXEC_SAVE           "Spara till .otvdm-fil..."
 
     IDS_STEP_INSTALL_OTVDM      "Installera OTVDM"
 
@@ -277,5 +277,8 @@ Vill du verkligen lägga till detta objekt?"
     IDS_UNINST_EXEC_WARN2           "SISTA VARNINGEN: Denna åtgärd kan permanent ta bort följande mapp(ar) och allt deras innehåll, och kan inte ångras:%1
 
 Fortsätt ändå?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Installera eller ändra en befintlig .otvdm-fil"
+    IDS_DLG_APP_SAVE_OTVDM          "Spara till .otvdm-fil..."
+    IDS_CHK_USE_REL_PATHS           "Använd relativa sökvägar"
 END
 

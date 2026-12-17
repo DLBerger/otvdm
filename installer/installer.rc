@@ -20,8 +20,9 @@ BEGIN
     AUTORADIOBUTTON "Install or upgrade OTVDM (with optional apps)", IDC_RAD_ACTION_INSTALL, 14, 66, 300, 12, WS_GROUP | WS_TABSTOP
     AUTORADIOBUTTON "Modify existing otvdm.ini configuration", IDC_RAD_ACTION_INI, 14, 86, 300, 12
     AUTORADIOBUTTON "Uninstall OTVDM", IDC_RAD_ACTION_UNINST, 14, 106, 300, 12
-    AUTORADIOBUTTON "Install and record 16-bit applications", IDC_RAD_ACTION_APPS, 14, 126, 300, 12
-    AUTORADIOBUTTON "Uninstall 16-bit applications", IDC_RAD_ACTION_UNINST_APP, 14, 146, 300, 12
+    AUTORADIOBUTTON "Install or modify an existing .otvdm file", IDC_RAD_ACTION_OPEN_OTVDM, 14, 126, 300, 12
+    AUTORADIOBUTTON "Install and record 16-bit applications", IDC_RAD_ACTION_APPS, 14, 146, 300, 12
+    AUTORADIOBUTTON "Uninstall 16-bit applications", IDC_RAD_ACTION_UNINST_APP, 14, 166, 300, 12
 END
 
 // Page 2: OTVDM Install Options
@@ -83,8 +84,8 @@ BEGIN
     LTEXT           "", IDC_EXEC_STEPS_HOST, 8, 6, 324, 102, NOT WS_VISIBLE
 
     PUSHBUTTON      "Add 16-bit Application...", IDC_BTN_EXEC_ADD_APP, 7, 113, 106, 16
-    PUSHBUTTON      "Load .otvdm...", IDC_BTN_EXEC_LOAD, 117, 113, 106, 16
-    PUSHBUTTON      "Save .otvdm File...", IDC_BTN_SAVE_PLAN, 227, 113, 106, 16
+    PUSHBUTTON      "Add .otvdm file...", IDC_BTN_EXEC_LOAD, 117, 113, 106, 16
+    PUSHBUTTON      "Save to .otvdm file...", IDC_BTN_SAVE_PLAN, 227, 113, 106, 16
 
     CONTROL         "", IDC_PROGRESS_BAR, "msctls_progress32", WS_BORDER, 8, 134, 324, 10
     EDITTEXT        IDC_EDIT_LOG, 8, 148, 324, 58, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
@@ -197,6 +198,7 @@ BEGIN
     PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 308, 202, 78, 16
     LTEXT           "Recorded steps: 0", IDC_STATIC_STEPS_INFO, 10, 224, 376, 12
 
+    PUSHBUTTON      "Save to .otvdm file...", IDC_BTN_APP_SAVE_OTVDM, 10, 248, 128, 16
     DEFPUSHBUTTON   "Save", IDOK, 270, 248, 56, 16
     PUSHBUTTON      "Cancel", IDCANCEL, 330, 248, 56, 16
 END

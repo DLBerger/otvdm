@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16비트 앱 추가..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm 불러오기..."
+    IDS_DLG_EXEC_LOAD           ".otvdm 파일 추가..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm 파일 저장..."
+    IDS_DLG_EXEC_SAVE           ".otvdm 파일로 저장..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM 설치"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "최종 경고: 이 작업은 다음 폴더와 모든 내용을 영구적으로 삭제할 수 있으며 되돌릴 수 없습니다:%1
 
 그래도 계속하시겠습니까?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "기존 .otvdm 파일 설치 또는 수정"
+    IDS_DLG_APP_SAVE_OTVDM          ".otvdm 파일로 저장..."
+    IDS_CHK_USE_REL_PATHS           "상대 경로 사용"
 END
 

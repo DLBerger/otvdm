@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Adăugare aplicație 16 biți..."
 
-    IDS_DLG_EXEC_LOAD           "Încărcare .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Adaugă fișier .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Salvare fișier .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Salvează în fișier .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Instalare OTVDM"
 
@@ -277,5 +277,8 @@ Sigur doriți să continuați?"
     IDS_UNINST_EXEC_WARN2           "AVERTISMENT FINAL: Această acțiune poate șterge definitiv următoarele foldere și tot conținutul lor și nu poate fi anulată:%1
 
 Continuați oricum?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Instalează sau modifică un fișier .otvdm existent"
+    IDS_DLG_APP_SAVE_OTVDM          "Salvează în fișier .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Folosește căi relative"
 END
 

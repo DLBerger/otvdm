@@ -40,7 +40,8 @@ struct RecordedStep {
 
 struct AppInstallPlan {
     std::string name;
-    std::string sourceType = "exe"; // "exe" or "iso"
+    std::string sourceType = "exe"; // "exe", "iso", or "otvdm"
+    std::string otvdmPath;
     std::string isoPath;
     std::string isoMode = "mount";  // "mount" or "copy"
     std::string isoCopyDir;
@@ -52,6 +53,7 @@ struct AppInstallPlan {
     bool is32BitWith16BitInstaller = false;
     std::vector<IniSectionOverrides> perAppIniOverrides;
     std::vector<RecordedStep> steps;
+    bool useRelativePath = false;   // Transient UI flag when adding .otvdm before root is saved
 };
 
 struct OtvdmInstallPlan {
@@ -78,3 +80,8 @@ bool LoadOtvdmPlanFile(const std::wstring& path, OtvdmPlan& outPlan, std::string
 
 // Serializes IniSectionOverrides into standard INI text suitable for MergeOtvdmIniContent.
 std::string IniOverridesToIniText(const std::vector<IniSectionOverrides>& overrides);
+
+// Relative/suffix-stripping path helpers for nested .otvdm files and exe/iso sources.
+bool IsRelativeOtvdmPath(const std::wstring& p);
+std::wstring MakeRelativeOtvdmPath(const std::wstring& baseDir, const std::wstring& fullPath);
+std::wstring ResolvePathRelativeToOtvdmDir(const std::wstring& otvdmDir, const std::wstring& storedPath);

@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Προσθήκη εφαρμογής 16-bit..."
 
-    IDS_DLG_EXEC_LOAD           "Φόρτωση .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Προσθήκη αρχείου .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Αποθήκευση αρχείου .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Αποθήκευση σε αρχείο .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Εγκατάσταση OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "ΤΕΛΙΚΗ ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Αυτή η ενέργεια μπορεί να διαγράψει οριστικά τους ακόλουθους φακέλους και όλο το περιεχόμενό τους και δεν μπορεί να αναιρεθεί:%1
 
 Συνέχεια ούτως ή άλλως;"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Εγκατάσταση ή τροποποίηση υπάρχοντος αρχείου .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Αποθήκευση σε αρχείο .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Χρήση σχετικών διαδρομών"
 END
 

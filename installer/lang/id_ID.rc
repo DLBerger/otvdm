@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Tambah Aplikasi 16-bit..."
 
-    IDS_DLG_EXEC_LOAD           "Muat .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Tambah file .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Simpan File .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Simpan ke file .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Instal OTVDM"
 
@@ -277,5 +277,8 @@ Apakah Anda yakin ingin melanjutkan?"
     IDS_UNINST_EXEC_WARN2           "PERINGATAN TERAKHIR: Tindakan ini dapat menghapus permanen folder berikut beserta seluruh isinya, dan tidak dapat dibatalkan:%1
 
 Tetap lanjutkan?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Pasang atau ubah file .otvdm yang ada"
+    IDS_DLG_APP_SAVE_OTVDM          "Simpan ke file .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Gunakan jalur relatif"
 END
 

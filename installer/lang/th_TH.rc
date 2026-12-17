@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "เพิ่มแอป 16 บิต..."
 
-    IDS_DLG_EXEC_LOAD           "โหลด .otvdm..."
+    IDS_DLG_EXEC_LOAD           "เพิ่มไฟล์ .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "บันทึกไฟล์ .otvdm..."
+    IDS_DLG_EXEC_SAVE           "บันทึกไปยังไฟล์ .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "ติดตั้ง OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "คำเตือนสุดท้าย: การดำเนินการนี้อาจลบโฟลเดอร์ต่อไปนี้และเนื้อหาทั้งหมดอย่างถาวร และไม่สามารถยกเลิกได้:%1
 
 ดำเนินการต่อหรือไม่?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "ติดตั้งหรือแก้ไขไฟล์ .otvdm ที่มีอยู่"
+    IDS_DLG_APP_SAVE_OTVDM          "บันทึกไปยังไฟล์ .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "ใช้เส้นทางสัมพัทธ์"
 END
 

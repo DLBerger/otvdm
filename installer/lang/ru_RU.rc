@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Добавить 16-бит приложение..."
 
-    IDS_DLG_EXEC_LOAD           "Загрузить .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Добавить файл .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Сохранить файл .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Сохранить в файл .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Установить OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ: Это действие может безвозвратно удалить следующие папки и всё их содержимое и не может быть отменено:%1
 
 Всё равно продолжить?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Установить или изменить существующий файл .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Сохранить в файл .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Использовать относительные пути"
 END
 

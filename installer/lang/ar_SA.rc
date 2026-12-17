@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "إضافة تطبيق 16-بت..."
 
-    IDS_DLG_EXEC_LOAD           "تحميل .otvdm..."
+    IDS_DLG_EXEC_LOAD           "إضافة ملف .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "حفظ ملف .otvdm..."
+    IDS_DLG_EXEC_SAVE           "حفظ إلى ملف .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "تثبيت OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "تحذير نهائي: قد يؤدي هذا الإجراء إلى حذف المجلد (المجلدات) التالية وجميع محتوياتها نهائيًا ولا يمكن التراجع عنه:%1
 
 هل تريد المتابعة على أي حال؟"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "تثبيت أو تعديل ملف .otvdm موجود"
+    IDS_DLG_APP_SAVE_OTVDM          "حفظ إلى ملف .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "استخدام مسارات نسبية"
 END
 

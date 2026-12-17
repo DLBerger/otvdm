@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "16 ビット アプリを追加..."
 
-    IDS_DLG_EXEC_LOAD           ".otvdm を読み込む..."
+    IDS_DLG_EXEC_LOAD           ".otvdm ファイルを追加..."
 
-    IDS_DLG_EXEC_SAVE           ".otvdm ファイルを保存..."
+    IDS_DLG_EXEC_SAVE           ".otvdm ファイルに保存..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM をインストール"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "最終警告: この操作により、以下のフォルダとそのすべての内容が完全に削除される可能性があり、元に戻すことはできません:%1
 
 それでも続行しますか？"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "既存の .otvdm ファイルをインストールまたは変更"
+    IDS_DLG_APP_SAVE_OTVDM          ".otvdm ファイルに保存..."
+    IDS_CHK_USE_REL_PATHS           "相対パスを使用する"
 END
 

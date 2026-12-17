@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Thêm ứng dụng 16-bit..."
 
-    IDS_DLG_EXEC_LOAD           "Tải .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Thêm tệp .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Lưu tệp .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Lưu vào tệp .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Cài đặt OTVDM"
 
@@ -277,5 +277,8 @@ Bạn có chắc muốn tiếp tục không?"
     IDS_UNINST_EXEC_WARN2           "CẢNH BÁO CUỐI CÙNG: Hành động này có thể xóa vĩnh viễn các thư mục sau cùng toàn bộ nội dung bên trong và không thể hoàn tác:%1
 
 Vẫn tiếp tục chứ?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Cài đặt hoặc sửa tệp .otvdm hiện có"
+    IDS_DLG_APP_SAVE_OTVDM          "Lưu vào tệp .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Dùng đường dẫn tương đối"
 END
 

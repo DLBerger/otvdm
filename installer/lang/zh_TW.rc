@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "新增 16 位元應用..."
 
-    IDS_DLG_EXEC_LOAD           "載入 .otvdm..."
+    IDS_DLG_EXEC_LOAD           "新增 .otvdm 檔案..."
 
-    IDS_DLG_EXEC_SAVE           "儲存 .otvdm 檔案..."
+    IDS_DLG_EXEC_SAVE           "儲存至 .otvdm 檔案..."
 
     IDS_STEP_INSTALL_OTVDM      "安裝 OTVDM"
 
@@ -277,5 +277,8 @@ BEGIN
     IDS_UNINST_EXEC_WARN2           "最後警告：此操作可能會永久刪除下列資料夾及其所有內容，且無法復原：%1
 
 仍要繼續嗎？"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "安裝或修改現有的 .otvdm 檔案"
+    IDS_DLG_APP_SAVE_OTVDM          "儲存至 .otvdm 檔案..."
+    IDS_CHK_USE_REL_PATHS           "使用相對路徑"
 END
 

@@ -55,8 +55,8 @@ BEGIN
     IDS_DLG_INI_SAVE            "Save INI..."
     IDS_DLG_INI_EDIT_SEL        "Edit Selected >"
     IDS_DLG_EXEC_ADD_APP        "Add 16-bit Application..."
-    IDS_DLG_EXEC_LOAD           "Load .otvdm..."
-    IDS_DLG_EXEC_SAVE           "Save .otvdm File..."
+    IDS_DLG_EXEC_LOAD           "Add .otvdm file..."
+    IDS_DLG_EXEC_SAVE           "Save to .otvdm file..."
     IDS_STEP_INSTALL_OTVDM      "Install OTVDM"
     IDS_STEP_UPGRADE_OTVDM      "Upgrade OTVDM"
     IDS_STEP_TEST_16            "Test 16-bit App"
@@ -178,4 +178,7 @@ Are you sure you want to proceed?"
     IDS_UNINST_EXEC_WARN2           "FINAL WARNING: This action can permanently delete the following folder(s) and all their contents, and cannot be undone:%1
 
 Proceed anyway?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Install or modify an existing .otvdm file"
+    IDS_DLG_APP_SAVE_OTVDM          "Save to .otvdm file..."
+    IDS_CHK_USE_REL_PATHS           "Use relative paths"
 END

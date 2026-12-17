@@ -107,6 +107,72 @@ std::wstring SaveFileDialog(HWND owner,
     return L"";
 }
 
+std::wstring SanitizeOtvdmFileName(const std::wstring& appName) {
+    std::wstring san = appName;
+    san.erase(std::remove_if(san.begin(), san.end(), [](wchar_t ch) {
+                  return ch < 0x20 || wcschr(L"<>:\"/\\|?*", ch) != nullptr;
+              }),
+              san.end());
+    if (san.empty()) return L"";
+    return san + otvdm_const::kExtOtvdm;
+}
+
+std::wstring OpenOtvdmWithRelativeCheckbox(HWND owner, const wchar_t* title, bool& outUseRelative) {
+    outUseRelative = false;
+    HRESULT hrInit = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    bool needUninit = SUCCEEDED(hrInit);
+    std::wstring result;
+
+    IFileOpenDialog* pfd = nullptr;
+    if (SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER,
+                                   IID_PPV_ARGS(&pfd))) && pfd) {
+        DWORD opts = 0;
+        if (SUCCEEDED(pfd->GetOptions(&opts))) {
+            pfd->SetOptions(opts | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST);
+        }
+        if (title && title[0]) pfd->SetTitle(title);
+        COMDLG_FILTERSPEC filters[] = {
+            {L"OTVDM Playback Files (*.otvdm)", L"*.otvdm"},
+            {L"All Files (*.*)", L"*.*"}
+        };
+        pfd->SetFileTypes(2, filters);
+        pfd->SetDefaultExtension(L"otvdm");
+
+        IFileDialogCustomize* pfdc = nullptr;
+        const DWORD kChkRelId = 1001;
+        if (SUCCEEDED(pfd->QueryInterface(IID_PPV_ARGS(&pfdc))) && pfdc) {
+            pfdc->AddCheckButton(kChkRelId,
+                                 LoadLocString(IDS_CHK_USE_REL_PATHS, L"Use relative paths").c_str(),
+                                 FALSE);
+        }
+
+        if (SUCCEEDED(pfd->Show(owner))) {
+            if (pfdc) {
+                BOOL checked = FALSE;
+                if (SUCCEEDED(pfdc->GetCheckButtonState(kChkRelId, &checked))) {
+                    outUseRelative = (checked == TRUE);
+                }
+            }
+            IShellItem* psi = nullptr;
+            if (SUCCEEDED(pfd->GetResult(&psi)) && psi) {
+                PWSTR pszPath = nullptr;
+                if (SUCCEEDED(psi->GetDisplayName(SIGDN_FILESYSPATH, &pszPath)) && pszPath) {
+                    result = pszPath;
+                    CoTaskMemFree(pszPath);
+                }
+                psi->Release();
+            }
+        }
+        if (pfdc) pfdc->Release();
+        pfd->Release();
+    } else {
+        result = OpenFileDialog(owner, otvdm_const::kPlanFilter, title);
+    }
+
+    if (needUninit) CoUninitialize();
+    return result;
+}
+
 struct SavedFileDlgData {
     std::wstring title;
     std::wstring message;
@@ -1786,6 +1852,7 @@ struct AppEditState {
     AppInstallPlan app;
     WizardContext* wiz = nullptr;
     bool tempIso2048Approved = false;
+    std::wstring editingOtvdmPath;
 };
 
 struct IsoNonStandardState {
@@ -2046,6 +2113,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             {IDC_BTN_APP_RECORD,  IDS_DLG_APP_RECORD,      L"Launch && Record..."},
             {IDC_BTN_CLEAR_STEPS, IDS_DLG_APP_CLEAR_STEPS, L"Clear Steps"},
             {IDC_STATIC_STEPS_INFO, IDS_DLG_APP_STEPS_INIT, L"Recorded steps: 0"},
+            {IDC_BTN_APP_SAVE_OTVDM, IDS_DLG_APP_SAVE_OTVDM, L"Save to .otvdm file..."},
             {IDOK,                IDS_BTN_SAVE,            L"Save"},
             {IDCANCEL,            IDS_BTN_CANCEL,          L"Cancel"},
         };
@@ -2401,6 +2469,39 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             UpdateStepsLabel(hDlg, st->app);
             return TRUE;
         }
+        if (id == IDC_BTN_APP_SAVE_OTVDM) {
+            AppInstallPlan tempApp = st->app;
+            ReadAppEditFields(hDlg, tempApp);
+            std::wstring defaultName;
+            if (!st->editingOtvdmPath.empty()) {
+                defaultName = fs::path(st->editingOtvdmPath).filename().wstring();
+            } else if (!tempApp.name.empty()) {
+                defaultName = SanitizeOtvdmFileName(Utf8ToWide(tempApp.name));
+            }
+            std::wstring path = SaveFileDialog(hDlg, defaultName.c_str(),
+                                               otvdm_const::kPlanFilter,
+                                               otvdm_const::kPlanDefExt,
+                                               LoadLocString(IDS_DLG_APP_SAVE_OTVDM, L"Save to .otvdm file...").c_str());
+            if (!path.empty()) {
+                OtvdmPlan singlePlan;
+                singlePlan.otvdm.action = otvdm_const::kActionSkip;
+                singlePlan.applications.push_back(tempApp);
+                std::string err;
+                if (SaveOtvdmPlanFile(path, singlePlan, err)) {
+                    st->editingOtvdmPath = path;
+                    ShowSavedFilePathDialog(hDlg,
+                                            LoadLocString(IDS_APP_TITLE, L"OTVDM Setup"),
+                                            LoadLocString(IDS_DLG_SAVED_PLAN_MSG, L"Saved playback file:"),
+                                            path);
+                } else {
+                    std::wstring errMsg = err.empty()
+                        ? LoadLocString(IDS_ERR_SAVE_PLAN_MSG, L"Failed to save playback file:")
+                        : FormatLocString(IDS_ERR_SAVE_PLAN_DETAIL, L"Failed to save playback file (%1):", {Utf8ToWide(err)});
+                    ShowSavedFilePathDialog(hDlg, LoadLocString(IDS_ERR_SAVE_TITLE, L"Save Error"), errMsg, path, true);
+                }
+            }
+            return TRUE;
+        }
         if (id == IDOK) {
             ReadAppEditFields(hDlg, st->app);
             EndDialog(hDlg, IDOK);
@@ -2533,6 +2634,7 @@ INT_PTR CALLBACK WelcomePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             {IDC_RAD_ACTION_INI,          IDS_DLG_WELCOME_RAD_INI,        L"Modify existing otvdm.ini configuration"},
             {IDC_RAD_ACTION_UNINST,       IDS_DLG_WELCOME_RAD_UNINST,     L"Uninstall OTVDM"},
             {IDC_RAD_ACTION_APPS,         IDS_DLG_WELCOME_RAD_APPS,       L"Install and record 16-bit applications"},
+            {IDC_RAD_ACTION_OPEN_OTVDM,   IDS_DLG_WELCOME_RAD_OPEN_OTVDM, L"Install or modify an existing .otvdm file"},
             {IDC_RAD_ACTION_UNINST_APP,   IDS_DLG_WELCOME_RAD_UNINST_APP, L"Uninstall 16-bit applications"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kWelcomeLoc);
@@ -2579,14 +2681,42 @@ INT_PTR CALLBACK WelcomePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_INI_EDITOR);
                 return TRUE;
             }
+            if (IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_OPEN_OTVDM) == BST_CHECKED) {
+                std::wstring path = OpenFileDialog(hDlg, otvdm_const::kPlanFilter,
+                                                   LoadLocString(IDS_DLG_WELCOME_RAD_OPEN_OTVDM,
+                                                                 L"Install or modify an existing .otvdm file").c_str());
+                if (path.empty()) {
+                    SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, -1);
+                    return TRUE;
+                }
+                OtvdmPlan loadedPlan;
+                std::string err;
+                if (!LoadOtvdmPlanFile(path, loadedPlan, err)) {
+                    MessageBoxW(hDlg, Utf8ToWide(err).c_str(),
+                                LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(),
+                                MB_OK | MB_ICONERROR);
+                    SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, -1);
+                    return TRUE;
+                }
+                ctx->action = WizardAction::Playback;
+                ctx->plan = std::move(loadedPlan);
+                ctx->loadedPlanPath = path;
+                ctx->loadedPlanDir = fs::path(path).parent_path().wstring();
+                SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_EXECUTE);
+                return TRUE;
+            }
             if (IsDlgButtonChecked(hDlg, IDC_RAD_ACTION_APPS) == BST_CHECKED) {
                 ctx->action = WizardAction::AppsOnly;
                 ctx->plan.otvdm.action = otvdm_const::kActionSkip;
+                ctx->loadedPlanPath.clear();
+                ctx->loadedPlanDir.clear();
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_EXECUTE);
                 return TRUE;
             }
             ctx->action = WizardAction::Install;
             ctx->plan.otvdm.action = ctx->existing.isInstalled ? otvdm_const::kActionUpgrade : otvdm_const::kActionInstall;
+            ctx->loadedPlanPath.clear();
+            ctx->loadedPlanDir.clear();
             SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_INSTALL_OPTS);
             return TRUE;
         }
@@ -2955,6 +3085,9 @@ void PopulateExecSteps(HWND hDlg, ExecStepsState* st) {
         ExecStepRowWidgets rw;
         std::wstring appName = apps[k].name.empty() ? (L"Application " + std::to_wstring(k + 1)) : Utf8ToWide(apps[k].name);
         std::wstring lbl = instPrefix + appName;
+        if (apps[k].sourceType == otvdm_const::kSourceOtvdm && !apps[k].otvdmPath.empty()) {
+            lbl += L" (" + Utf8ToWide(apps[k].otvdmPath) + L")";
+        }
         rw.hCheck = CreateWindowExW(0, L"BUTTON", lbl.c_str(),
                                     WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                     0, 0, 180, 20, st->hScrollPane,
@@ -2976,6 +3109,8 @@ void PopulateExecSteps(HWND hDlg, ExecStepsState* st) {
     UpdateExecInstallButton(hDlg, st);
     InvalidateRect(st->hScrollPane, nullptr, TRUE);
 }
+
+INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 
 LRESULT CALLBACK ExecStepsPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     auto* st = reinterpret_cast<ExecStepsState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
@@ -3073,14 +3208,91 @@ LRESULT CALLBACK ExecStepsPaneProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             }
             size_t k = static_cast<size_t>(r - 2);
             if (k < st->wiz->plan.applications.size()) {
-                AppEditState est;
-                est.wiz = st->wiz;
-                est.app = st->wiz->plan.applications[k];
-                if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_EDIT),
-                                    st->hPage, AppEditDlgProc, reinterpret_cast<LPARAM>(&est)) == IDOK) {
-                    st->wiz->plan.applications[k] = std::move(est.app);
-                    if (k < st->appChecked.size()) st->appChecked[k] = true;
-                    PopulateExecSteps(st->hPage, st);
+                AppInstallPlan& targetApp = st->wiz->plan.applications[k];
+                if (targetApp.sourceType == otvdm_const::kSourceOtvdm) {
+                    std::wstring rawOtvdm = Utf8ToWide(targetApp.otvdmPath);
+                    std::wstring resolved = ResolvePathRelativeToOtvdmDir(st->wiz->loadedPlanDir, rawOtvdm);
+                    if (resolved.empty()) {
+                        MessageBoxW(st->hPage,
+                                    (L"Cannot find referenced .otvdm file:\n" + rawOtvdm).c_str(),
+                                    LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(),
+                                    MB_OK | MB_ICONERROR);
+                        return 0;
+                    }
+                    OtvdmPlan childPlan;
+                    std::string err;
+                    if (!LoadOtvdmPlanFile(resolved, childPlan, err)) {
+                        MessageBoxW(st->hPage, Utf8ToWide(err).c_str(),
+                                    LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(),
+                                    MB_OK | MB_ICONERROR);
+                        return 0;
+                    }
+                    if (childPlan.applications.size() == 1) {
+                        AppEditState est;
+                        est.wiz = st->wiz;
+                        est.app = childPlan.applications[0];
+                        est.editingOtvdmPath = resolved;
+                        if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_EDIT),
+                                            st->hPage, AppEditDlgProc, reinterpret_cast<LPARAM>(&est)) == IDOK) {
+                            childPlan.applications[0] = std::move(est.app);
+                            std::wstring saveTarget = est.editingOtvdmPath.empty() ? resolved : est.editingOtvdmPath;
+                            if (!SaveOtvdmPlanFile(saveTarget, childPlan, err)) {
+                                MessageBoxW(st->hPage, Utf8ToWide(err).c_str(),
+                                            LoadLocString(IDS_ERR_SAVE_TITLE, L"Save Error").c_str(),
+                                            MB_OK | MB_ICONERROR);
+                            } else {
+                                if (!childPlan.applications[0].name.empty()) {
+                                    targetApp.name = childPlan.applications[0].name;
+                                }
+                                PopulateExecSteps(st->hPage, st);
+                            }
+                        }
+                    } else {
+                        WizardContext childCtx;
+                        childCtx.action = WizardAction::Playback;
+                        childCtx.existing = st->wiz->existing;
+                        childCtx.plan = std::move(childPlan);
+                        childCtx.loadedPlanPath = resolved;
+                        childCtx.loadedPlanDir = fs::path(resolved).parent_path().wstring();
+                        childCtx.isNestedOtvdmEditor = true;
+
+                        PROPSHEETPAGEW psp = {};
+                        psp.dwSize = sizeof(psp);
+                        psp.dwFlags = PSP_DEFAULT | PSP_USEHEADERTITLE | PSP_USEHEADERSUBTITLE;
+                        psp.hInstance = GetModuleHandleW(nullptr);
+                        psp.pszTemplate = MAKEINTRESOURCEW(IDD_PAGE_EXECUTE);
+                        psp.pfnDlgProc = ExecutePageProc;
+                        psp.lParam = reinterpret_cast<LPARAM>(&childCtx);
+                        std::wstring title = LoadLocString(IDS_WIZARD_EXEC_TITLE, L"Install");
+                        std::wstring sub = fs::path(resolved).filename().wstring();
+                        psp.pszHeaderTitle = title.c_str();
+                        psp.pszHeaderSubTitle = sub.c_str();
+                        HPROPSHEETPAGE hPage = CreatePropertySheetPageW(&psp);
+                        if (hPage) {
+                            PROPSHEETHEADERW psh = {};
+                            psh.dwSize = sizeof(psh);
+                            psh.dwFlags = PSH_AEROWIZARD | PSH_NOCONTEXTHELP | PSH_USEICONID;
+                            psh.hwndParent = st->hPage;
+                            psh.hInstance = GetModuleHandleW(nullptr);
+                            psh.pszIcon = MAKEINTRESOURCEW(IDI_APP_ICON);
+                            std::wstring cap = fs::path(resolved).filename().wstring();
+                            psh.pszCaption = cap.c_str();
+                            psh.nPages = 1;
+                            psh.phpage = &hPage;
+                            PropertySheetW(&psh);
+                            PopulateExecSteps(st->hPage, st);
+                        }
+                    }
+                } else {
+                    AppEditState est;
+                    est.wiz = st->wiz;
+                    est.app = targetApp;
+                    if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_EDIT),
+                                        st->hPage, AppEditDlgProc, reinterpret_cast<LPARAM>(&est)) == IDOK) {
+                        targetApp = std::move(est.app);
+                        if (k < st->appChecked.size()) st->appChecked[k] = true;
+                        PopulateExecSteps(st->hPage, st);
+                    }
                 }
             }
             return 0;
@@ -3269,31 +3481,33 @@ void StartCheckedInstallSteps(HWND hDlg, WizardContext* ctx, ExecStepsState* st)
 
 INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     WizardContext* ctx = GetWizCtx(hDlg, lParam, msg);
-    static ExecStepsState s_execSt;
+    auto* execSt = reinterpret_cast<ExecStepsState*>(GetWindowLongPtrW(hDlg, DWLP_USER));
     switch (msg) {
     case WM_INITDIALOG: {
+        execSt = new ExecStepsState();
+        SetWindowLongPtrW(hDlg, DWLP_USER, reinterpret_cast<LONG_PTR>(execSt));
         static const CtrlLocEntry kExecLoc[] = {
             {IDC_BTN_EXEC_ADD_APP, IDS_DLG_EXEC_ADD_APP, L"Add 16-bit Application..."},
-            {IDC_BTN_EXEC_LOAD,    IDS_DLG_EXEC_LOAD,    L"Load .otvdm..."},
-            {IDC_BTN_SAVE_PLAN,    IDS_DLG_EXEC_SAVE,    L"Save .otvdm File..."},
+            {IDC_BTN_EXEC_LOAD,    IDS_DLG_EXEC_LOAD,    L"Add .otvdm file..."},
+            {IDC_BTN_SAVE_PLAN,    IDS_DLG_EXEC_SAVE,    L"Save to .otvdm file..."},
         };
         LocalizeDialog(hDlg, 0, nullptr, kExecLoc);
-        s_execSt.wiz = ctx;
-        s_execSt.hPage = hDlg;
-        s_execSt.hFont = reinterpret_cast<HFONT>(SendMessageW(hDlg, WM_GETFONT, 0, 0));
-        if (s_execSt.hFont) {
+        execSt->wiz = ctx;
+        execSt->hPage = hDlg;
+        execSt->hFont = reinterpret_cast<HFONT>(SendMessageW(hDlg, WM_GETFONT, 0, 0));
+        if (execSt->hFont) {
             HDC hdc = GetDC(hDlg);
-            HGDIOBJ oldF = SelectObject(hdc, s_execSt.hFont);
+            HGDIOBJ oldF = SelectObject(hdc, execSt->hFont);
             TEXTMETRICW tm = {};
             if (GetTextMetricsW(hdc, &tm)) {
-                s_execSt.textHeight = (tm.tmHeight > 12) ? tm.tmHeight : 12;
+                execSt->textHeight = (tm.tmHeight > 12) ? tm.tmHeight : 12;
             }
             SelectObject(hdc, oldF);
             ReleaseDC(hDlg, hdc);
         }
-        int compactBtnH = (s_execSt.textHeight + 2 > 18) ? (s_execSt.textHeight + 2) : 18;
-        s_execSt.btnHeight = compactBtnH;
-        s_execSt.rowHeight = compactBtnH + 2;
+        int compactBtnH = (execSt->textHeight + 2 > 18) ? (execSt->textHeight + 2) : 18;
+        execSt->btnHeight = compactBtnH;
+        execSt->rowHeight = compactBtnH + 2;
 
         static bool s_stepsReg = false;
         if (!s_stepsReg) {
@@ -3314,50 +3528,65 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
         MapWindowPoints(HWND_DESKTOP, hDlg, reinterpret_cast<LPPOINT>(&rc), 2);
         ShowWindow(hPlaceholder, SW_HIDE);
 
-        if (s_execSt.hScrollPane) {
-            DestroyWindow(s_execSt.hScrollPane);
-            s_execSt.hScrollPane = nullptr;
-        }
-        s_execSt.hScrollPane = CreateWindowExW(
+        execSt->hScrollPane = CreateWindowExW(
             WS_EX_CONTROLPARENT, L"OtvdmExecStepsPane", L"",
             WS_CHILD | WS_VISIBLE | WS_BORDER | WS_VSCROLL | WS_TABSTOP | WS_CLIPCHILDREN,
             rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
-            hDlg, nullptr, GetModuleHandleW(nullptr), &s_execSt);
+            hDlg, nullptr, GetModuleHandleW(nullptr), execSt);
 
         SendDlgItemMessageW(hDlg, IDC_PROGRESS_BAR, PBM_SETRANGE, 0, MAKELPARAM(0, 100));
         return TRUE;
     }
+    case WM_DESTROY:
+        if (execSt) {
+            if (execSt->hScrollPane) {
+                DestroyWindow(execSt->hScrollPane);
+                execSt->hScrollPane = nullptr;
+            }
+            delete execSt;
+            SetWindowLongPtrW(hDlg, DWLP_USER, 0);
+        }
+        break;
     case WM_COMMAND: {
-        if (!ctx) break;
+        if (!ctx || !execSt) break;
         WORD id = LOWORD(wParam);
-        if (id == IDC_BTN_EXEC_ADD_APP && !s_execSt.running.load()) {
+        if (id == IDC_BTN_EXEC_ADD_APP && !execSt->running.load()) {
             AppEditState est;
             est.wiz = ctx;
             if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_EDIT),
                                 hDlg, AppEditDlgProc, reinterpret_cast<LPARAM>(&est)) == IDOK) {
                 ctx->plan.applications.push_back(std::move(est.app));
-                s_execSt.appChecked.push_back(true);
-                PopulateExecSteps(hDlg, &s_execSt);
+                execSt->appChecked.push_back(true);
+                PopulateExecSteps(hDlg, execSt);
             }
             return TRUE;
         }
-        if (id == IDC_BTN_EXEC_LOAD && !s_execSt.running.load()) {
-            std::wstring path = OpenFileDialog(hDlg, otvdm_const::kPlanFilter, L"Load .otvdm Playback File");
+        if (id == IDC_BTN_EXEC_LOAD && !execSt->running.load()) {
+            bool useRel = false;
+            std::wstring path = OpenOtvdmWithRelativeCheckbox(
+                hDlg,
+                LoadLocString(IDS_DLG_EXEC_LOAD, L"Add .otvdm file...").c_str(),
+                useRel);
             if (!path.empty()) {
                 std::string err;
                 OtvdmPlan loadedPlan;
                 if (LoadOtvdmPlanFile(path, loadedPlan, err)) {
-                    ctx->loadedPlanPath = path;
-                    ctx->loadedPlanDir = fs::path(path).parent_path().wstring();
-                    if (loadedPlan.otvdm.action == otvdm_const::kActionSkip && s_execSt.stepInstallOtvdm) {
-                        ctx->plan.applications = std::move(loadedPlan.applications);
+                    AppInstallPlan ref;
+                    ref.sourceType = otvdm_const::kSourceOtvdm;
+                    ref.useRelativePath = useRel;
+                    if (useRel && !ctx->loadedPlanDir.empty()) {
+                        ref.otvdmPath = WideToUtf8(MakeRelativeOtvdmPath(ctx->loadedPlanDir, path));
                     } else {
-                        ctx->plan = std::move(loadedPlan);
-                        s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+                        ref.otvdmPath = WideToUtf8(path);
                     }
-                    s_execSt.stepTest16 = false;
-                    s_execSt.appChecked.assign(ctx->plan.applications.size(), true);
-                    PopulateExecSteps(hDlg, &s_execSt);
+                    if (loadedPlan.applications.size() == 1 && !loadedPlan.applications[0].name.empty()) {
+                        ref.name = loadedPlan.applications[0].name;
+                    } else {
+                        ref.name = WideToUtf8(fs::path(path).stem().wstring());
+                    }
+                    ctx->plan.applications.push_back(std::move(ref));
+                    execSt->appChecked.push_back(true);
+                    PopulateExecSteps(hDlg, execSt);
                 } else {
                     MessageBoxW(hDlg, Utf8ToWide(err).c_str(), LoadLocString(IDS_ERR_LOAD_TITLE, L"Load Error").c_str(), MB_OK | MB_ICONERROR);
                 }
@@ -3365,27 +3594,34 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             return TRUE;
         }
         if (id == IDC_BTN_SAVE_PLAN) {
-            ctx->plan.otvdm.action = s_execSt.stepInstallOtvdm
+            ctx->plan.otvdm.action = execSt->stepInstallOtvdm
                                          ? (ctx->existing.isInstalled ? otvdm_const::kActionUpgrade : otvdm_const::kActionInstall)
                                          : otvdm_const::kActionSkip;
-            std::wstring defaultName = otvdm_const::kDefaultPlanName;
+            std::wstring defaultName;
             if (!ctx->loadedPlanPath.empty()) {
-                std::wstring fn = fs::path(ctx->loadedPlanPath).filename().wstring();
-                if (!fn.empty()) defaultName = fn;
-            } else if (!ctx->plan.applications.empty() && !ctx->plan.applications[0].name.empty()) {
-                std::wstring san = Utf8ToWide(ctx->plan.applications[0].name);
-                san.erase(std::remove_if(san.begin(), san.end(), [](wchar_t ch) {
-                              return ch < 0x20 || wcschr(L"<>:\"/\\|?*", ch) != nullptr;
-                          }),
-                          san.end());
-                if (!san.empty()) defaultName = san + otvdm_const::kExtOtvdm;
+                defaultName = fs::path(ctx->loadedPlanPath).filename().wstring();
+            } else if (ctx->plan.applications.size() == 1 && !ctx->plan.applications[0].name.empty()) {
+                defaultName = SanitizeOtvdmFileName(Utf8ToWide(ctx->plan.applications[0].name));
             }
             std::wstring path = SaveFileDialog(hDlg, defaultName.c_str(),
                                                otvdm_const::kPlanFilter,
-                                               otvdm_const::kPlanDefExt, L"Save Playback File");
+                                               otvdm_const::kPlanDefExt,
+                                               LoadLocString(IDS_DLG_EXEC_SAVE, L"Save to .otvdm file...").c_str());
             if (!path.empty()) {
+                std::wstring saveDir = fs::path(path).parent_path().wstring();
+                for (auto& app : ctx->plan.applications) {
+                    if (app.sourceType == otvdm_const::kSourceOtvdm && app.useRelativePath && !app.otvdmPath.empty()) {
+                        std::wstring raw = Utf8ToWide(app.otvdmPath);
+                        std::wstring full = ResolvePathRelativeToOtvdmDir(ctx->loadedPlanDir, raw);
+                        if (full.empty()) full = raw;
+                        app.otvdmPath = WideToUtf8(MakeRelativeOtvdmPath(saveDir, full));
+                    }
+                }
                 std::string err;
                 if (SaveOtvdmPlanFile(path, ctx->plan, err)) {
+                    ctx->loadedPlanPath = path;
+                    ctx->loadedPlanDir = saveDir;
+                    PopulateExecSteps(hDlg, execSt);
                     ShowSavedFilePathDialog(hDlg,
                                             LoadLocString(IDS_APP_TITLE, L"OTVDM Setup"),
                                             LoadLocString(IDS_DLG_SAVED_PLAN_MSG, L"Saved playback file:"),
@@ -3402,20 +3638,21 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
         break;
     }
     case WM_APP_STEP_DONE: {
+        if (!execSt) break;
         int r = static_cast<int>(wParam);
         if (r == 0) {
-            s_execSt.stepInstallOtvdm = false;
+            execSt->stepInstallOtvdm = false;
             if (ctx) ctx->plan.otvdm.action = otvdm_const::kActionSkip;
         } else if (r == 1) {
-            s_execSt.stepTest16 = false;
+            execSt->stepTest16 = false;
         } else {
             size_t k = static_cast<size_t>(r - 2);
-            if (k < s_execSt.appChecked.size()) s_execSt.appChecked[k] = false;
+            if (k < execSt->appChecked.size()) execSt->appChecked[k] = false;
         }
-        if (static_cast<size_t>(r) < s_execSt.rows.size() && s_execSt.rows[static_cast<size_t>(r)].hCheck) {
-            SendMessageW(s_execSt.rows[static_cast<size_t>(r)].hCheck, BM_SETCHECK, BST_UNCHECKED, 0);
+        if (static_cast<size_t>(r) < execSt->rows.size() && execSt->rows[static_cast<size_t>(r)].hCheck) {
+            SendMessageW(execSt->rows[static_cast<size_t>(r)].hCheck, BM_SETCHECK, BST_UNCHECKED, 0);
         }
-        UpdateExecInstallButton(hDlg, &s_execSt);
+        UpdateExecInstallButton(hDlg, execSt);
         return TRUE;
     }
     case WM_APP_EXEC_LOG: {
@@ -3434,8 +3671,9 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
         SendDlgItemMessageW(hDlg, IDC_PROGRESS_BAR, PBM_SETPOS, wParam, 0);
         return TRUE;
     case WM_APP_EXEC_DONE: {
-        s_execSt.running = false;
-        s_execSt.cancelRequested = false;
+        if (!execSt) break;
+        execSt->running = false;
+        execSt->cancelRequested = false;
         HWND hSheet = GetParent(hDlg);
         if (IsIconic(hSheet)) ShowWindow(hSheet, SW_RESTORE);
         SetForegroundWindow(hSheet);
@@ -3443,7 +3681,7 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
         EnableWindow(GetDlgItem(hDlg, IDC_BTN_EXEC_ADD_APP), TRUE);
         EnableWindow(GetDlgItem(hDlg, IDC_BTN_EXEC_LOAD), TRUE);
         EnableWindow(GetDlgItem(hDlg, IDC_BTN_SAVE_PLAN), TRUE);
-        PopulateExecSteps(hDlg, &s_execSt);
+        PopulateExecSteps(hDlg, execSt);
         auto* resText = reinterpret_cast<std::wstring*>(lParam);
         if (resText) {
             MessageBoxW(hDlg, resText->c_str(), LoadLocString(IDS_APP_TITLE, L"OTVDM Setup").c_str(),
@@ -3454,42 +3692,42 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
     }
     case WM_NOTIFY: {
         auto* nm = reinterpret_cast<NMHDR*>(lParam);
-        if (nm->code == PSN_SETACTIVE && ctx) {
+        if (nm->code == PSN_SETACTIVE && ctx && execSt) {
             ctx->existing = DetectExistingInstallation();
-            s_execSt.stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
-            s_execSt.stepTest16 = false;
-            s_execSt.appChecked.assign(ctx->plan.applications.size(), true);
-            PopulateExecSteps(hDlg, &s_execSt);
+            execSt->stepInstallOtvdm = (ctx->plan.otvdm.action != otvdm_const::kActionSkip);
+            execSt->stepTest16 = false;
+            execSt->appChecked.assign(ctx->plan.applications.size(), true);
+            PopulateExecSteps(hDlg, execSt);
             return TRUE;
         }
-        if (nm->code == PSN_WIZBACK && ctx) {
-            if (s_execSt.running.load()) {
+        if (nm->code == PSN_WIZBACK && ctx && execSt) {
+            if (ctx->isNestedOtvdmEditor || execSt->running.load()) {
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, -1);
                 return TRUE;
             }
-            int prev = (ctx->action == WizardAction::AppsOnly)
+            int prev = (ctx->action == WizardAction::AppsOnly || ctx->action == WizardAction::Playback)
                            ? IDD_PAGE_WELCOME
                            : IDD_PAGE_INI_EDITOR;
             SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, prev);
             return TRUE;
         }
-        if (nm->code == PSN_WIZFINISH && ctx) {
-            bool anyChecked = s_execSt.stepInstallOtvdm || s_execSt.stepTest16;
+        if (nm->code == PSN_WIZFINISH && ctx && execSt) {
+            bool anyChecked = execSt->stepInstallOtvdm || execSt->stepTest16;
             if (!anyChecked) {
-                for (bool c : s_execSt.appChecked) {
+                for (bool c : execSt->appChecked) {
                     if (c) { anyChecked = true; break; }
                 }
             }
             if (anyChecked) {
-                StartCheckedInstallSteps(hDlg, ctx, &s_execSt);
+                StartCheckedInstallSteps(hDlg, ctx, execSt);
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, TRUE);
                 return TRUE;
             }
             return FALSE;
         }
-        if (nm->code == PSN_QUERYCANCEL) {
-            if (s_execSt.running.load()) {
-                s_execSt.cancelRequested = true;
+        if (nm->code == PSN_QUERYCANCEL && execSt) {
+            if (execSt->running.load()) {
+                execSt->cancelRequested = true;
                 PostMessageW(hDlg, WM_APP_EXEC_LOG, 0,
                              reinterpret_cast<LPARAM>(new std::wstring(L"Cancel requested; aborting active step...")));
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, TRUE);

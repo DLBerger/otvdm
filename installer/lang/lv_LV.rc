@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Pievienot 16 bitu lietotni..."
 
-    IDS_DLG_EXEC_LOAD           "Ielādēt .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Pievienot .otvdm failu..."
 
-    IDS_DLG_EXEC_SAVE           "Saglabāt .otvdm failu..."
+    IDS_DLG_EXEC_SAVE           "Saglabāt .otvdm failā..."
 
     IDS_STEP_INSTALL_OTVDM      "Instalēt OTVDM"
 
@@ -277,5 +277,8 @@ Vai tiešām vēlaties turpināt?"
     IDS_UNINST_EXEC_WARN2           "PĒDĒJAIS BRĪDINĀJUMS: Šī darbība var neatgriezeniski izdzēst šādu(-as) mapi(-es) un visu tās saturu, un to nevar atsaukt:%1
 
 Tomēr turpināt?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Instalēt vai mainīt esošu .otvdm failu"
+    IDS_DLG_APP_SAVE_OTVDM          "Saglabāt .otvdm failā..."
+    IDS_CHK_USE_REL_PATHS           "Izmantot relatīvos ceļus"
 END
 

@@ -1,8 +1,10 @@
 #include "playback_file.h"
 #include "json_lite.h"
 
+#include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <windows.h>
 
 namespace {
 
@@ -162,6 +164,7 @@ std::string SerializeOtvdmPlan(const OtvdmPlan& plan) {
         JsonValue appObj = JsonValue::MakeObject();
         appObj.Set("name", JsonValue::MakeString(app.name));
         appObj.Set("sourceType", JsonValue::MakeString(app.sourceType));
+        if (!app.otvdmPath.empty()) appObj.Set("otvdmPath", JsonValue::MakeString(app.otvdmPath));
         if (!app.isoPath.empty()) appObj.Set("isoPath", JsonValue::MakeString(app.isoPath));
         if (app.sourceType == "iso") {
             appObj.Set("isoMode", JsonValue::MakeString(app.isoMode));
@@ -169,7 +172,9 @@ std::string SerializeOtvdmPlan(const OtvdmPlan& plan) {
             appObj.Set("cleanupIsoCopy", JsonValue::MakeBool(app.cleanupIsoCopy));
             appObj.Set("useAutorun", JsonValue::MakeBool(app.useAutorun));
         }
-        appObj.Set("exePath", JsonValue::MakeString(app.exePath));
+        if (app.sourceType != "otvdm") {
+            appObj.Set("exePath", JsonValue::MakeString(app.exePath));
+        }
         if (!app.exeArgs.empty()) appObj.Set("exeArgs", JsonValue::MakeString(app.exeArgs));
         if (!app.targetDir.empty()) appObj.Set("targetDir", JsonValue::MakeString(app.targetDir));
         if (app.is32BitWith16BitInstaller) appObj.Set("is32BitWith16BitInstaller", JsonValue::MakeBool(true));
@@ -177,11 +182,13 @@ std::string SerializeOtvdmPlan(const OtvdmPlan& plan) {
             appObj.Set("perAppIniOverrides", SerializeIniOverrides(app.perAppIniOverrides));
         }
 
-        JsonValue stepsArr = JsonValue::MakeArray();
-        for (const auto& step : app.steps) {
-            stepsArr.arrVal.push_back(SerializeStep(step));
+        if (app.sourceType != "otvdm") {
+            JsonValue stepsArr = JsonValue::MakeArray();
+            for (const auto& step : app.steps) {
+                stepsArr.arrVal.push_back(SerializeStep(step));
+            }
+            appObj.Set("steps", std::move(stepsArr));
         }
-        appObj.Set("steps", std::move(stepsArr));
         appsArr.arrVal.push_back(std::move(appObj));
     }
     root.Set("applications", std::move(appsArr));
@@ -234,6 +241,7 @@ bool DeserializeOtvdmPlan(const std::string& jsonText, OtvdmPlan& outPlan, std::
             AppInstallPlan app;
             app.name = item.GetString("name");
             app.sourceType = item.GetString("sourceType", "exe");
+            app.otvdmPath = item.GetString("otvdmPath");
             app.isoPath = item.GetString("isoPath");
             app.isoMode = item.GetString("isoMode", "mount");
             app.isoCopyDir = item.GetString("isoCopyDir");
@@ -302,4 +310,66 @@ std::string IniOverridesToIniText(const std::vector<IniSectionOverrides>& overri
         oss << "\r\n";
     }
     return oss.str();
+}
+
+bool IsRelativeOtvdmPath(const std::wstring& p) {
+    if (p.empty()) return false;
+    if (p[0] == L'\\' || p[0] == L'/') return false;
+    if (p.size() >= 2 && p[1] == L':') return false;
+    return true;
+}
+
+std::wstring MakeRelativeOtvdmPath(const std::wstring& baseDir, const std::wstring& fullPath) {
+    if (fullPath.empty() || IsRelativeOtvdmPath(fullPath)) return fullPath;
+    namespace fs = std::filesystem;
+    if (!baseDir.empty()) {
+        std::error_code ec;
+        fs::path rel = fs::relative(fs::path(fullPath), fs::path(baseDir), ec);
+        if (!ec && !rel.empty()) {
+            std::wstring s = rel.wstring();
+            while (!s.empty() && (s[0] == L'\\' || s[0] == L'/')) s.erase(s.begin());
+            if (!s.empty() && IsRelativeOtvdmPath(s)) return s;
+        }
+    }
+    std::wstring s = fullPath;
+    if (s.size() >= 2 && s[1] == L':') s.erase(0, 2);
+    while (!s.empty() && (s[0] == L'\\' || s[0] == L'/')) s.erase(s.begin());
+    return s;
+}
+
+std::wstring ResolvePathRelativeToOtvdmDir(const std::wstring& otvdmDir, const std::wstring& storedPath) {
+    if (storedPath.empty()) return L"";
+    namespace fs = std::filesystem;
+    std::wstring expanded = storedPath;
+    if (expanded.find(L'%') != std::wstring::npos) {
+        wchar_t buf[MAX_PATH] = {};
+        DWORD n = ExpandEnvironmentStringsW(expanded.c_str(), buf, MAX_PATH);
+        if (n > 0 && n < MAX_PATH) expanded = buf;
+    }
+
+    std::error_code ec;
+    bool isRel = IsRelativeOtvdmPath(expanded);
+    if (!isRel && fs::exists(fs::path(expanded), ec)) {
+        return expanded;
+    }
+
+    if (!otvdmDir.empty()) {
+        fs::path base(otvdmDir);
+        if (isRel) {
+            fs::path cand = (base / expanded).lexically_normal();
+            if (fs::exists(cand, ec)) return cand.wstring();
+        }
+        std::wstring tail = expanded;
+        if (tail.size() >= 2 && tail[1] == L':') tail.erase(0, 2);
+        while (!tail.empty() && (tail[0] == L'\\' || tail[0] == L'/')) tail.erase(tail.begin());
+        while (!tail.empty()) {
+            fs::path cand = (base / tail).lexically_normal();
+            if (fs::exists(cand, ec)) return cand.wstring();
+            size_t sep = tail.find_first_of(L"\\/");
+            if (sep == std::wstring::npos) break;
+            tail.erase(0, sep + 1);
+            while (!tail.empty() && (tail[0] == L'\\' || tail[0] == L'/')) tail.erase(tail.begin());
+        }
+    }
+    return L"";
 }

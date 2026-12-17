@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Tilføj 16-bit program..."
 
-    IDS_DLG_EXEC_LOAD           "Indlæs .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Tilføj .otvdm-fil..."
 
-    IDS_DLG_EXEC_SAVE           "Gem .otvdm-fil..."
+    IDS_DLG_EXEC_SAVE           "Gem til .otvdm-fil..."
 
     IDS_STEP_INSTALL_OTVDM      "Installer OTVDM"
 
@@ -277,5 +277,8 @@ Er du sikker på, at du vil fortsætte?"
     IDS_UNINST_EXEC_WARN2           "SIDSTE ADVARSEL: Denne handling kan permanent slette følgende mappe(r) og alt deres indhold og kan ikke fortrydes:%1
 
 Fortsæt alligevel?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Installer eller rediger en eksisterende .otvdm-fil"
+    IDS_DLG_APP_SAVE_OTVDM          "Gem til .otvdm-fil..."
+    IDS_CHK_USE_REL_PATHS           "Brug relative stier"
 END
 

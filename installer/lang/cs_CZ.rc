@@ -111,9 +111,9 @@ BEGIN
 
     IDS_DLG_EXEC_ADD_APP        "Přidat 16bitovou aplikaci..."
 
-    IDS_DLG_EXEC_LOAD           "Načíst .otvdm..."
+    IDS_DLG_EXEC_LOAD           "Přidat soubor .otvdm..."
 
-    IDS_DLG_EXEC_SAVE           "Uložit soubor .otvdm..."
+    IDS_DLG_EXEC_SAVE           "Uložit do souboru .otvdm..."
 
     IDS_STEP_INSTALL_OTVDM      "Instalovat OTVDM"
 
@@ -277,5 +277,8 @@ Opravdu chcete pokračovat?"
     IDS_UNINST_EXEC_WARN2           "POSLEDNÍ VAROVÁNÍ: Tato akce může trvale smazat následující složky a veškerý jejich obsah a nelze ji vrátit zpět:%1
 
 Přesto pokračovat?"
+    IDS_DLG_WELCOME_RAD_OPEN_OTVDM  "Nainstalovat nebo upravit existující soubor .otvdm"
+    IDS_DLG_APP_SAVE_OTVDM          "Uložit do souboru .otvdm..."
+    IDS_CHK_USE_REL_PATHS           "Použít relativní cesty"
 END
 
