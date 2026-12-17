@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Telepített programfájlok törlése a lemezről"
 
-    IDS_DLG_UNINST_NOW          "OTVDM eltávolítása most"
 
     IDS_DLG_FIELD_CAP           "otvdm.ini beállítás szerkesztése"
 

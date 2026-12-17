@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Διαγραφή εγκατεστημένων αρχείων από το δίσκο"
 
-    IDS_DLG_UNINST_NOW          "Απεγκατάσταση OTVDM τώρα"
 
     IDS_DLG_FIELD_CAP           "Επεξεργασία επιλογής otvdm.ini"
 

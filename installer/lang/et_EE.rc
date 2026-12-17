@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Kustuta installitud programmifailid kettalt"
 
-    IDS_DLG_UNINST_NOW          "Desinstalli OTVDM kohe"
 
     IDS_DLG_FIELD_CAP           "Muuda otvdm.ini valikut"
 

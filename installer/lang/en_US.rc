@@ -64,7 +64,6 @@ BEGIN
     IDS_WIZARD_INSTALL_PAGE_TITLE "Install"
     IDS_DLG_UNINST_GRP          "Installed OTVDM"
     IDS_DLG_UNINST_DEL_FILES    "Delete installed program files from disk"
-    IDS_DLG_UNINST_NOW          "Uninstall OTVDM Now"
     IDS_DLG_FIELD_CAP           "Edit otvdm.ini Option"
     IDS_DLG_FIELD_DEFAULT       "Use Default (commented in otvdm.ini)"
     IDS_DLG_FIELD_DRIVE         "Drive Letter:"

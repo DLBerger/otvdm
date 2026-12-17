@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "מחק קבצי תוכנית מותקנים מהדיסק"
 
-    IDS_DLG_UNINST_NOW          "הסר OTVDM כעת"
 
     IDS_DLG_FIELD_CAP           "ערוך אפשרות otvdm.ini"
 

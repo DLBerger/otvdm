@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Izbriši instalirane datoteke programa s diska"
 
-    IDS_DLG_UNINST_NOW          "Deinstaliraj OTVDM sada"
 
     IDS_DLG_FIELD_CAP           "Uredi opciju otvdm.ini"
 

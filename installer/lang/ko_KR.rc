@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "디스크에서 설치된 프로그램 파일 삭제"
 
-    IDS_DLG_UNINST_NOW          "지금 OTVDM 제거"
 
     IDS_DLG_FIELD_CAP           "otvdm.ini 옵션 편집"
 

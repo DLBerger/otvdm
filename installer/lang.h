@@ -76,7 +76,6 @@
 
 #define IDS_DLG_UNINST_GRP          2140
 #define IDS_DLG_UNINST_DEL_FILES    2141
-#define IDS_DLG_UNINST_NOW          2142
 
 #define IDS_DLG_FIELD_CAP           2150
 #define IDS_DLG_FIELD_DEFAULT       2151

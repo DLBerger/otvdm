@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Hapus file program yang terpasang dari disk"
 
-    IDS_DLG_UNINST_NOW          "Copot OTVDM Sekarang"
 
     IDS_DLG_FIELD_CAP           "Edit Opsi otvdm.ini"
 

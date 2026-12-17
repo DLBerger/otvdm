@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Ištrinti įdiegtus programos failus iš disko"
 
-    IDS_DLG_UNINST_NOW          "Pašalinti OTVDM dabar"
 
     IDS_DLG_FIELD_CAP           "Redaguoti otvdm.ini parinktį"
 

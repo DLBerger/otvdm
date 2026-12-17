@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Slet installerede programfiler fra disken"
 
-    IDS_DLG_UNINST_NOW          "Afinstaller OTVDM nu"
 
     IDS_DLG_FIELD_CAP           "Rediger otvdm.ini-indstilling"
 

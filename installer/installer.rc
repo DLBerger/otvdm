@@ -99,8 +99,7 @@ BEGIN
     LTEXT           "Detecting...", IDC_STATIC_UNINST_INFO, 16, 22, 308, 28
 
     AUTOCHECKBOX    "Delete installed program files from disk", IDC_CHK_DELETE_FILES, 10, 68, 300, 12
-    PUSHBUTTON      "Uninstall OTVDM Now", IDC_BTN_DO_UNINSTALL, 10, 90, 120, 18
-    LTEXT           "", IDC_STATIC_UNINST_PROG, 10, 118, 320, 24
+    LTEXT           "", IDC_STATIC_UNINST_PROG, 10, 90, 320, 24
 END
 
 // Page 7: Uninstall 16-bit Applications

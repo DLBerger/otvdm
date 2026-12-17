@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "حذف ملفات البرنامج المثبتة من القرص"
 
-    IDS_DLG_UNINST_NOW          "إلغاء تثبيت OTVDM الآن"
 
     IDS_DLG_FIELD_CAP           "تحرير خيار otvdm.ini"
 

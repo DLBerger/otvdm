@@ -88,9 +88,15 @@ bool CreateShortcut(const std::wstring& lnkPath,
                     const std::wstring& args,
                     const std::wstring& workDir,
                     const std::wstring& desc) {
+    HRESULT hrInit = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    bool needUninit = SUCCEEDED(hrInit);
+
     IShellLinkW* psl = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&psl));
-    if (FAILED(hr) || !psl) return false;
+    if (FAILED(hr) || !psl) {
+        if (needUninit) CoUninitialize();
+        return false;
+    }
 
     psl->SetPath(targetPath.c_str());
     if (!args.empty()) psl->SetArguments(args.c_str());
@@ -105,6 +111,7 @@ bool CreateShortcut(const std::wstring& lnkPath,
         ppf->Release();
     }
     psl->Release();
+    if (needUninit) CoUninitialize();
     return ok;
 }
 
@@ -453,6 +460,8 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
         std::wstring smDir = GetStartMenuFolder();
         if (!smDir.empty()) {
             fs::create_directories(smDir, ec);
+            CreateShortcut(smDir + L"\\OTVDM Setup.lnk",
+                           installedSetup.wstring(), L"", targetRoot.wstring(), L"OTVDM Setup & Configuration");
             CreateShortcut(smDir + L"\\OTVDM Configuration (otvdm.ini).lnk",
                            targetIni.wstring(), L"", targetRoot.wstring(), L"Edit OTVDM configuration");
             CreateShortcut(smDir + L"\\OTVDM README.lnk",
@@ -477,6 +486,39 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
     return true;
 }
 
+static bool MoveLockedFileToTempForRebootDelete(const fs::path& filePath, std::wstring& movedToOut) {
+    movedToOut.clear();
+    wchar_t tempDir[MAX_PATH] = {};
+    DWORD len = GetTempPathW(MAX_PATH, tempDir);
+    std::wstring fp = filePath.wstring();
+    auto sameDrive = [](const std::wstring& a, const std::wstring& b) -> bool {
+        return a.size() >= 2 && b.size() >= 2 && a[1] == L':' && b[1] == L':' &&
+               towlower(a[0]) == towlower(b[0]);
+    };
+    std::wstring chosenTemp;
+    if (len > 0 && len < MAX_PATH && sameDrive(fp, tempDir)) {
+        chosenTemp = tempDir;
+    } else {
+        wchar_t winDir[MAX_PATH] = {};
+        if (GetWindowsDirectoryW(winDir, MAX_PATH) > 0) {
+            std::wstring winTemp = std::wstring(winDir) + L"\\Temp\\";
+            if (sameDrive(fp, winTemp)) chosenTemp = winTemp;
+        }
+    }
+    if (!chosenTemp.empty()) {
+        static DWORD seq = 0;
+        std::wstring dst = chosenTemp + L"otvdm-del-" + std::to_wstring(GetCurrentProcessId()) +
+                           L"-" + std::to_wstring(++seq) + L"-" + filePath.filename().wstring();
+        if (MoveFileExW(fp.c_str(), dst.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+            MoveFileExW(dst.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+            movedToOut = dst;
+            return true;
+        }
+    }
+    MoveFileExW(fp.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+    return false;
+}
+
 bool PerformOtvdmUninstall(const UninstallOptions& opts,
                            const ExistingInstallInfo& existing,
                            bool& outScheduledSelfDelete,
@@ -497,6 +539,7 @@ bool PerformOtvdmUninstall(const UninstallOptions& opts,
     }
 
     std::wstring targetDir = !opts.installDir.empty() ? opts.installDir : existing.installDir;
+    bool scheduledRebootDelete = false;
     if (opts.deleteFiles && !targetDir.empty() && fs::exists(targetDir, ec)) {
         if (onLog) onLog(L"Removing installed files...");
         fs::path selfPath = GetSelfExePath();
@@ -508,14 +551,52 @@ bool PerformOtvdmUninstall(const UninstallOptions& opts,
                 runningFromTarget = true;
                 continue;
             }
-            fs::remove_all(entry.path(), ec);
+            std::error_code remEc;
+            fs::remove_all(entry.path(), remEc);
+            if (remEc && fs::exists(entry.path(), remEc)) {
+                if (fs::is_directory(entry.path(), remEc)) {
+                    for (fs::recursive_directory_iterator it(entry.path(), remEc), end;
+                         it != end; it.increment(remEc)) {
+                        if (remEc) { remEc.clear(); continue; }
+                        if (it->is_regular_file(remEc)) {
+                            std::error_code fEc;
+                            fs::remove(it->path(), fEc);
+                            if (fEc && fs::exists(it->path(), fEc)) {
+                                std::wstring movedTo;
+                                MoveLockedFileToTempForRebootDelete(it->path(), movedTo);
+                                scheduledRebootDelete = true;
+                            }
+                        }
+                    }
+                    fs::remove_all(entry.path(), remEc);
+                    if (remEc && fs::exists(entry.path(), remEc)) {
+                        if (MoveFileExW(entry.path().wstring().c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                            scheduledRebootDelete = true;
+                        }
+                    }
+                } else {
+                    std::wstring movedTo;
+                    MoveLockedFileToTempForRebootDelete(entry.path(), movedTo);
+                    scheduledRebootDelete = true;
+                    if (onLog) {
+                        onLog(L"Scheduled removal on next reboot: " +
+                              (movedTo.empty() ? entry.path().wstring() : movedTo));
+                    }
+                }
+            }
         }
 
         if (runningFromTarget) {
             ScheduleSelfDelete(selfPath.wstring(), dirPath.wstring());
             outScheduledSelfDelete = true;
         } else {
-            fs::remove(dirPath, ec);
+            std::error_code dirEc;
+            fs::remove(dirPath, dirEc);
+            if (dirEc && fs::exists(dirPath, dirEc)) {
+                if (MoveFileExW(dirPath.wstring().c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                    scheduledRebootDelete = true;
+                }
+            }
         }
     }
 
@@ -523,6 +604,9 @@ bool PerformOtvdmUninstall(const UninstallOptions& opts,
     sum << L"OTVDM Windows integration has been uninstalled.";
     if (opts.deleteFiles && !targetDir.empty()) {
         sum << L"\nFiles in " << targetDir << L" were removed.";
+        if (scheduledRebootDelete) {
+            sum << L"\nLocked file(s) (such as otvdm_overlay.dll) were scheduled for deletion on next reboot.";
+        }
     } else if (!targetDir.empty()) {
         sum << L"\nFiles in " << targetDir << L" were preserved.";
     }

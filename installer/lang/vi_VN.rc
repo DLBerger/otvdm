@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Xóa tệp chương trình đã cài khỏi đĩa"
 
-    IDS_DLG_UNINST_NOW          "Gỡ cài đặt OTVDM ngay"
 
     IDS_DLG_FIELD_CAP           "Sửa tùy chọn otvdm.ini"
 

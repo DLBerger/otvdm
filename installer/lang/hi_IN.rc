@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "डिस्क से इंस्टॉल की गई प्रोग्राम फ़ाइलें हटाएँ"
 
-    IDS_DLG_UNINST_NOW          "OTVDM अभी अनइंस्टॉल करें"
 
     IDS_DLG_FIELD_CAP           "otvdm.ini विकल्प संपादित करें"
 

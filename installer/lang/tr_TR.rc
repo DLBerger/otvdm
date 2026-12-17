@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Yüklü program dosyalarını diskten sil"
 
-    IDS_DLG_UNINST_NOW          "OTVDM'yi Şimdi Kaldır"
 
     IDS_DLG_FIELD_CAP           "otvdm.ini Seçeneğini Düzenle"
 

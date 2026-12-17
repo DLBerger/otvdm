@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Dzēst instalētos programmas failus no diska"
 
-    IDS_DLG_UNINST_NOW          "Atinstalēt OTVDM tūlīt"
 
     IDS_DLG_FIELD_CAP           "Rediģēt otvdm.ini opciju"
 

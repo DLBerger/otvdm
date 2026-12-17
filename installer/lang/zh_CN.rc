@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "从磁盘删除已安装的程序文件"
 
-    IDS_DLG_UNINST_NOW          "立即卸载 OTVDM"
 
     IDS_DLG_FIELD_CAP           "编辑 otvdm.ini 选项"
 

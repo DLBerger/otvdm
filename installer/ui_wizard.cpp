@@ -3511,14 +3511,29 @@ INT_PTR CALLBACK UninstallPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lP
             {IDC_LBL_UNINST_GRP,   IDS_DLG_UNINST_GRP,       L"Installed OTVDM"},
             {IDC_STATIC_UNINST_INFO, IDS_STATUS_DETECTING,   L"Detecting..."},
             {IDC_CHK_DELETE_FILES, IDS_DLG_UNINST_DEL_FILES, L"Delete installed program files from disk"},
-            {IDC_BTN_DO_UNINSTALL, IDS_DLG_UNINST_NOW,       L"Uninstall OTVDM Now"},
         };
         LocalizeDialog(hDlg, 0, nullptr, kUninstLoc);
         CheckDlgButton(hDlg, IDC_CHK_DELETE_FILES, BST_CHECKED);
         return TRUE;
     }
-    case WM_COMMAND:
-        if (LOWORD(wParam) == IDC_BTN_DO_UNINSTALL && ctx) {
+    case WM_NOTIFY: {
+        auto* nm = reinterpret_cast<NMHDR*>(lParam);
+        if (nm->code == PSN_SETACTIVE && ctx) {
+            ctx->existing = DetectExistingInstallation();
+            ApplyUniformWizardButtons(hDlg,
+                                      PSWIZB_BACK | (ctx->existing.isInstalled ? PSWIZB_FINISH : PSWIZB_DISABLEDFINISH),
+                                      LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
+            std::wstring info = ctx->existing.isInstalled
+                                    ? FormatLocString(IDS_STATUS_INSTALLED_AT, L"Installed at: %1", {ctx->existing.installDir})
+                                    : LoadLocString(IDS_STATUS_NONE_DETECTED, L"No active OTVDM installation detected.");
+            SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_INFO, info.c_str());
+            return TRUE;
+        }
+        if (nm->code == PSN_WIZFINISH && ctx) {
+            if (!ctx->existing.isInstalled) {
+                SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, TRUE);
+                return TRUE;
+            }
             UninstallOptions uopts;
             uopts.installDir = ctx->existing.installDir;
             uopts.deleteFiles = (IsDlgButtonChecked(hDlg, IDC_CHK_DELETE_FILES) == BST_CHECKED);
@@ -3531,26 +3546,17 @@ INT_PTR CALLBACK UninstallPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lP
                                         ? FormatLocString(IDS_STATUS_INSTALLED_AT, L"Installed at: %1", {ctx->existing.installDir})
                                         : LoadLocString(IDS_STATUS_NONE_DETECTED, L"No active OTVDM installation detected.");
                 SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_INFO, info.c_str());
-                EnableWindow(GetDlgItem(hDlg, IDC_BTN_DO_UNINSTALL), ctx->existing.isInstalled ? TRUE : FALSE);
+                ApplyUniformWizardButtons(hDlg,
+                                          PSWIZB_BACK | (ctx->existing.isInstalled ? PSWIZB_FINISH : PSWIZB_DISABLEDFINISH),
+                                          LoadLocString(IDS_BTN_UNINSTALL, L"Uninstall"));
                 MessageBoxW(hDlg, summary.c_str(), LoadLocString(IDS_UNINSTALL_TITLE, L"OTVDM Uninstall").c_str(), MB_OK | MB_ICONINFORMATION);
-                if (scheduledSelf) PropSheet_PressButton(GetParent(hDlg), PSBTN_FINISH);
+                if (scheduledSelf) {
+                    return FALSE;
+                }
             } else {
                 MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_UNINSTALL_ERROR, L"Uninstall Error").c_str(), MB_OK | MB_ICONERROR);
             }
-            return TRUE;
-        }
-        break;
-    case WM_NOTIFY: {
-        auto* nm = reinterpret_cast<NMHDR*>(lParam);
-        if (nm->code == PSN_SETACTIVE && ctx) {
-            ctx->existing = DetectExistingInstallation();
-            ApplyUniformWizardButtons(hDlg, PSWIZB_BACK | PSWIZB_FINISH,
-                                      LoadLocString(IDS_BTN_FINISHED, L"Finished"));
-            std::wstring info = ctx->existing.isInstalled
-                                    ? FormatLocString(IDS_STATUS_INSTALLED_AT, L"Installed at: %1", {ctx->existing.installDir})
-                                    : LoadLocString(IDS_STATUS_NONE_DETECTED, L"No active OTVDM installation detected.");
-            SetDlgItemTextW(hDlg, IDC_STATIC_UNINST_INFO, info.c_str());
-            EnableWindow(GetDlgItem(hDlg, IDC_BTN_DO_UNINSTALL), ctx->existing.isInstalled ? TRUE : FALSE);
+            SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, TRUE);
             return TRUE;
         }
         if (nm->code == PSN_WIZBACK) {

@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Supprimer les fichiers du programme installés du disque"
 
-    IDS_DLG_UNINST_NOW          "Désinstaller OTVDM maintenant"
 
     IDS_DLG_FIELD_CAP           "Modifier l'option otvdm.ini"
 

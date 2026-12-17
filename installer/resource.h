@@ -118,7 +118,6 @@
 // Uninstall Page Controls
 #define IDC_STATIC_UNINST_INFO  1120
 #define IDC_CHK_DELETE_FILES    1121
-#define IDC_BTN_DO_UNINSTALL    1122
 #define IDC_STATIC_UNINST_PROG  1123
 
 // Non-standard ISO Modal Controls

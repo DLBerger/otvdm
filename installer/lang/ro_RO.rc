@@ -129,7 +129,6 @@ BEGIN
 
     IDS_DLG_UNINST_DEL_FILES    "Ștergere fișiere program instalate de pe disc"
 
-    IDS_DLG_UNINST_NOW          "Dezinstalare OTVDM acum"
 
     IDS_DLG_FIELD_CAP           "Editare opțiune otvdm.ini"
 
