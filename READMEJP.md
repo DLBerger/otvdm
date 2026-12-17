@@ -37,7 +37,7 @@ Windows 統合をアンインストールするには、Windows の **設定 →
 
 # 設定
 
-[otvdm.ini](otvdm.ini) を参照してください。`WINDIR` と `INIDir` では `%SystemRoot%` などの環境変数展開および必要ディレクトリ（`SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, `SYSTEM.INI`）の自動作成、`Desktop` の実デスクトップへのリダイレクト、`[WinDirPrograms]` による実行ファイルリダイレクトに対応しています。
+[otvdm.ini](otvdm.ini) を参照してください。`WINDIR` と `INIDir` では `%SystemRoot%` などの環境変数展開および必要ディレクトリ（`SYSTEM`, `SYSTEM32`, `dummydll`, `WIN.INI`, `SYSTEM.INI`）の自動作成（アプリ別 `otvdm.ini` の `WINDIR=.\WINDOWS` は自動的に隠しフォルダー化、`.ini` ファイルをアプリフォルダーに残す場合は `INIDir=.`）、`Desktop` の実デスクトップへのリダイレクト、`[WinDirPrograms]` による実行ファイルリダイレクトに対応しています。
 
 # コンパイル方法 (Visual Studio + CMake)
 

@@ -1545,7 +1545,22 @@ static void copy_dir_if_missing_a(const char *srcDir, const char *dstDir)
 static void ensure_windir_structure(const char *winDir)
 {
     char sub[MAX_PATH];
+    BOOL existed = (GetFileAttributesA(winDir) != INVALID_FILE_ATTRIBUTES);
     SHCreateDirectoryExA(NULL, winDir, NULL);
+    if (!existed)
+    {
+        char exeDir[MAX_PATH] = {0};
+        char otvdmWinDir[MAX_PATH] = {0};
+        GetModuleFileNameA(NULL, exeDir, MAX_PATH);
+        PathRemoveFileSpecA(exeDir);
+        PathCombineA(otvdmWinDir, exeDir, "WINDOWS");
+        if (_stricmp(winDir, otvdmWinDir) != 0)
+        {
+            DWORD attrs = GetFileAttributesA(winDir);
+            if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY))
+                SetFileAttributesA(winDir, attrs | FILE_ATTRIBUTE_HIDDEN);
+        }
+    }
 
     PathCombineA(sub, winDir, "SYSTEM");
     SHCreateDirectoryExA(NULL, sub, NULL);

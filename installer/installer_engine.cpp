@@ -701,6 +701,34 @@ bool WritePerAppOtvdmIni(const std::wstring& otvdmDir,
         errorOut = L"Failed to write per-application otvdm.ini: " + appIniPath.wstring();
         return false;
     }
+
+    // If WINDIR in the per-app otvdm.ini resolves to a subfolder inside targetAppDir
+    // (such as the recommended .\WINDOWS), create it and mark it hidden so users
+    // only see the app's own files and INIDir=. .ini files in targetAppDir.
+    std::string effectiveWindir = ".\\WINDOWS";
+    for (const auto& sec : expandedOverrides) {
+        if (_stricmp(sec.section.c_str(), otvdm_const::kIniSectionOtvdm) != 0) continue;
+        for (const auto& kv : sec.entries) {
+            if (_stricmp(kv.first.c_str(), "WINDIR") == 0 && !kv.second.empty()) {
+                effectiveWindir = kv.second;
+            }
+        }
+    }
+    if (effectiveWindir.find('%') == std::string::npos &&
+        effectiveWindir.find(':') == std::string::npos &&
+        effectiveWindir.rfind("\\\\", 0) != 0 &&
+        effectiveWindir.rfind("//", 0) != 0) {
+        fs::path baseNorm = fs::path(targetAppDir).lexically_normal();
+        fs::path winSub = (baseNorm / Utf8ToWide(effectiveWindir)).lexically_normal();
+        if (winSub != baseNorm && winSub.wstring().rfind(baseNorm.wstring() + L"\\", 0) == 0) {
+            fs::create_directories(winSub, ec);
+            DWORD attrs = GetFileAttributesW(winSub.c_str());
+            if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY)) {
+                SetFileAttributesW(winSub.c_str(), attrs | FILE_ATTRIBUTE_HIDDEN);
+            }
+        }
+    }
+
     outIniPath = appIniPath.wstring();
     return true;
 }

@@ -80,7 +80,7 @@ You can queue any number of 16-bit applications to be installed as part of your 
    * Check **32-bit application with 16-bit installer** when a 16-bit installer installs a 32-bit main application.
    * Automatically sets `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%` (both expanded at launch), and `EnableRegistryRedirection=0` for the installer; requires OTVDM to already be installed or included in the installation plan.
 4. *(Optional)* **Per-Application `otvdm.ini`:**
-   * Enabled when **32-bit application with 16-bit installer** is unchecked **and** **App Folder** is specified (since relative paths such as `WINDir=.` and `INIDir=.` resolve relative to the `otvdm.ini` file in that folder).
+   * Enabled when **32-bit application with 16-bit installer** is unchecked **and** **App Folder** is specified (relative paths such as `WINDIR=.\WINDOWS` and `INIDir=.` resolve relative to the `otvdm.ini` file in that folder, and `WINDIR` subfolders inside the app folder are automatically marked hidden).
    * Click **Edit App `otvdm.ini`...** to set app-specific overrides or load/save an `.ini` file (for example, `AdjustDPI=120`, `ForceSingleProcessor=1`, or `EnableRegistryRedirection=1`), or click **Clear App `otvdm.ini`** to remove all per-app overrides.
    * Overrides are written to `<App Folder>\otvdm.ini` **before** launching the 16-bit installer (and activated via `-ini=<file>` and `OTVDM_INI`) so relative paths resolve directly to the application's folder during installation.
 5. **Live Capture ("Launch & Record"):**
