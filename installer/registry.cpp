@@ -633,6 +633,305 @@ bool Is16BitNeExecutable(const std::wstring& path) {
     return (sig & 0xFFFFu) == IMAGE_OS2_SIGNATURE;
 }
 
+bool ExtractNeIconToIco(const std::wstring& exePath, int iconIndex, const std::wstring& icoOutPath) {
+    if (exePath.empty() || icoOutPath.empty()) return false;
+    std::ifstream f(exePath.c_str(), std::ios::binary);
+    if (!f) return false;
+
+    IMAGE_DOS_HEADER dos = {};
+    if (!f.read(reinterpret_cast<char*>(&dos), sizeof(dos))) return false;
+    if (dos.e_magic != IMAGE_DOS_SIGNATURE || dos.e_lfanew < static_cast<LONG>(sizeof(IMAGE_DOS_HEADER))) return false;
+
+    f.seekg(dos.e_lfanew, std::ios::beg);
+    IMAGE_OS2_HEADER ne = {};
+    if (!f.read(reinterpret_cast<char*>(&ne), sizeof(ne))) return false;
+    if (ne.ne_magic != IMAGE_OS2_SIGNATURE || ne.ne_rsrctab == 0) return false;
+
+    const std::streamoff rsrcBase = static_cast<std::streamoff>(dos.e_lfanew) + ne.ne_rsrctab;
+    f.seekg(rsrcBase, std::ios::beg);
+    WORD alignShift = 0;
+    if (!f.read(reinterpret_cast<char*>(&alignShift), sizeof(alignShift))) return false;
+    if (alignShift > 16) return false;
+
+    struct NeResEntry {
+        WORD id = 0;
+        DWORD offset = 0;
+        DWORD length = 0;
+    };
+    std::vector<NeResEntry> groupIcons;
+    std::vector<NeResEntry> iconImages;
+
+    while (f) {
+        WORD typeId = 0;
+        if (!f.read(reinterpret_cast<char*>(&typeId), sizeof(typeId)) || typeId == 0) break;
+        WORD count = 0;
+        DWORD reserved = 0;
+        if (!f.read(reinterpret_cast<char*>(&count), sizeof(count))) break;
+        if (!f.read(reinterpret_cast<char*>(&reserved), sizeof(reserved))) break;
+        for (WORD i = 0; i < count; ++i) {
+            WORD rnOffset = 0, rnLength = 0, rnFlags = 0, rnId = 0, rnHandle = 0, rnUsage = 0;
+            if (!f.read(reinterpret_cast<char*>(&rnOffset), 2) ||
+                !f.read(reinterpret_cast<char*>(&rnLength), 2) ||
+                !f.read(reinterpret_cast<char*>(&rnFlags), 2) ||
+                !f.read(reinterpret_cast<char*>(&rnId), 2) ||
+                !f.read(reinterpret_cast<char*>(&rnHandle), 2) ||
+                !f.read(reinterpret_cast<char*>(&rnUsage), 2)) {
+                return false;
+            }
+            NeResEntry entry;
+            entry.id = rnId;
+            entry.offset = static_cast<DWORD>(rnOffset) << alignShift;
+            entry.length = static_cast<DWORD>(rnLength) << alignShift;
+            if (typeId == (0x8000u | 14u)) {
+                groupIcons.push_back(entry);
+            } else if (typeId == (0x8000u | 3u)) {
+                iconImages.push_back(entry);
+            }
+        }
+    }
+
+    if (groupIcons.empty() || iconImages.empty()) return false;
+
+    const NeResEntry* chosenGroup = nullptr;
+    if (iconIndex < 0) {
+        WORD targetId = static_cast<WORD>(0x8000u | static_cast<WORD>(-iconIndex));
+        for (const auto& g : groupIcons) {
+            if (g.id == targetId || g.id == static_cast<WORD>(-iconIndex)) {
+                chosenGroup = &g;
+                break;
+            }
+        }
+    } else if (static_cast<size_t>(iconIndex) < groupIcons.size()) {
+        chosenGroup = &groupIcons[iconIndex];
+    }
+    if (!chosenGroup) chosenGroup = &groupIcons[0];
+
+    std::vector<BYTE> grpData(chosenGroup->length);
+    f.clear();
+    f.seekg(chosenGroup->offset, std::ios::beg);
+    if (!f.read(reinterpret_cast<char*>(grpData.data()), grpData.size())) return false;
+    if (grpData.size() < 6) return false;
+
+    WORD idReserved = *reinterpret_cast<const WORD*>(&grpData[0]);
+    WORD idType = *reinterpret_cast<const WORD*>(&grpData[2]);
+    WORD idCount = *reinterpret_cast<const WORD*>(&grpData[4]);
+    if (idReserved != 0 || idType != 1 || idCount == 0) return false;
+    if (grpData.size() < 6u + static_cast<size_t>(idCount) * 14u) return false;
+
+#pragma pack(push, 1)
+    struct GrpIconDirEntry {
+        BYTE bWidth;
+        BYTE bHeight;
+        BYTE bColorCount;
+        BYTE bReserved;
+        WORD wPlanes;
+        WORD wBitCount;
+        DWORD dwBytesInRes;
+        WORD nID;
+    };
+    struct IcoDirHeader {
+        WORD idReserved;
+        WORD idType;
+        WORD idCount;
+    };
+    struct IcoDirEntry {
+        BYTE bWidth;
+        BYTE bHeight;
+        BYTE bColorCount;
+        BYTE bReserved;
+        WORD wPlanes;
+        WORD wBitCount;
+        DWORD dwBytesInRes;
+        DWORD dwImageOffset;
+    };
+#pragma pack(pop)
+
+    struct ExtractedImage {
+        IcoDirEntry dirEntry;
+        std::vector<BYTE> bytes;
+    };
+    std::vector<ExtractedImage> images;
+    for (WORD i = 0; i < idCount; ++i) {
+        const auto* ge = reinterpret_cast<const GrpIconDirEntry*>(&grpData[6 + i * 14]);
+        WORD matchId1 = static_cast<WORD>(0x8000u | ge->nID);
+        const NeResEntry* imgRes = nullptr;
+        for (const auto& img : iconImages) {
+            if (img.id == matchId1 || img.id == ge->nID) {
+                imgRes = &img;
+                break;
+            }
+        }
+        if (!imgRes || imgRes->length == 0) continue;
+        DWORD readLen = (ge->dwBytesInRes > 0 && ge->dwBytesInRes <= imgRes->length)
+                            ? ge->dwBytesInRes
+                            : imgRes->length;
+        std::vector<BYTE> imgBytes(readLen);
+        f.clear();
+        f.seekg(imgRes->offset, std::ios::beg);
+        if (!f.read(reinterpret_cast<char*>(imgBytes.data()), readLen)) continue;
+
+        ExtractedImage outImg;
+        outImg.dirEntry.bWidth = ge->bWidth;
+        outImg.dirEntry.bHeight = ge->bHeight;
+        outImg.dirEntry.bColorCount = ge->bColorCount;
+        outImg.dirEntry.bReserved = 0;
+        outImg.dirEntry.wPlanes = ge->wPlanes;
+        outImg.dirEntry.wBitCount = ge->wBitCount;
+        outImg.dirEntry.dwBytesInRes = readLen;
+        outImg.dirEntry.dwImageOffset = 0;
+        outImg.bytes = std::move(imgBytes);
+        images.push_back(std::move(outImg));
+    }
+
+    if (images.empty()) return false;
+
+    std::ofstream out(icoOutPath.c_str(), std::ios::binary | std::ios::trunc);
+    if (!out) return false;
+
+    IcoDirHeader hdr = {0, 1, static_cast<WORD>(images.size())};
+    out.write(reinterpret_cast<const char*>(&hdr), sizeof(hdr));
+    DWORD runningOffset = sizeof(IcoDirHeader) + static_cast<DWORD>(images.size()) * sizeof(IcoDirEntry);
+    for (auto& img : images) {
+        img.dirEntry.dwImageOffset = runningOffset;
+        out.write(reinterpret_cast<const char*>(&img.dirEntry), sizeof(IcoDirEntry));
+        runningOffset += img.dirEntry.dwBytesInRes;
+    }
+    for (const auto& img : images) {
+        out.write(reinterpret_cast<const char*>(img.bytes.data()), img.bytes.size());
+    }
+    return out.good();
+}
+
+int Fix16BitShortcutIcons(const std::wstring& appDir) {
+    std::wstring normAppDir = TrimWide(appDir);
+    while (normAppDir.size() > 3 && (normAppDir.back() == L'\\' || normAppDir.back() == L'/')) {
+        normAppDir.pop_back();
+    }
+    bool matchAll = normAppDir.empty();
+    std::wstring normAppLow = ToLowerWide(normAppDir);
+    for (wchar_t& c : normAppLow) if (c == L'/') c = L'\\';
+    std::wstring normAppPrefix = normAppLow + L"\\";
+
+    HRESULT hrInit = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    bool needUninit = SUCCEEDED(hrInit);
+
+    std::vector<std::wstring> roots;
+    const KNOWNFOLDERID* kfIds[] = {
+        &FOLDERID_Programs, &FOLDERID_CommonPrograms,
+        &FOLDERID_Desktop, &FOLDERID_PublicDesktop,
+        &FOLDERID_StartMenu, &FOLDERID_CommonStartMenu
+    };
+    for (const KNOWNFOLDERID* kf : kfIds) {
+        PWSTR p = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderPath(*kf, 0, nullptr, &p)) && p) {
+            roots.emplace_back(p);
+            CoTaskMemFree(p);
+        }
+    }
+    wchar_t appData[MAX_PATH] = {};
+    if (GetEnvironmentVariableW(L"APPDATA", appData, MAX_PATH) > 0) {
+        roots.push_back(std::wstring(appData) + L"\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar");
+    }
+
+    auto collectLnks = [](auto& self, const std::wstring& dir,
+                        std::set<std::wstring>& seen, std::vector<std::wstring>& out) -> void {
+        WIN32_FIND_DATAW fd = {};
+        std::wstring pattern = dir + L"\\*";
+        HANDLE hFind = FindFirstFileW(pattern.c_str(), &fd);
+        if (hFind == INVALID_HANDLE_VALUE) return;
+        do {
+            if (wcscmp(fd.cFileName, L".") == 0 || wcscmp(fd.cFileName, L"..") == 0) continue;
+            std::wstring full = dir + L"\\" + fd.cFileName;
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                    self(self, full, seen, out);
+                }
+            } else {
+                std::wstring ext = ToLowerWide(std::filesystem::path(fd.cFileName).extension().wstring());
+                if (ext == L".lnk" && seen.insert(ToLowerWide(full)).second) {
+                    out.push_back(std::move(full));
+                }
+            }
+        } while (FindNextFileW(hFind, &fd));
+        FindClose(hFind);
+    };
+
+    int fixedCount = 0;
+    std::set<std::wstring> seenLnks;
+    std::vector<std::wstring> lnkFiles;
+    for (const auto& root : roots) {
+        std::wstring cleanRoot = root;
+        while (cleanRoot.size() > 3 && (cleanRoot.back() == L'\\' || cleanRoot.back() == L'/')) {
+            cleanRoot.pop_back();
+        }
+        collectLnks(collectLnks, cleanRoot, seenLnks, lnkFiles);
+    }
+
+    for (const auto& lnkPath : lnkFiles) {
+        std::error_code ec;
+        IShellLinkW* sl = nullptr;
+        IPersistFile* pf = nullptr;
+        if (FAILED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
+                                    IID_IShellLinkW, reinterpret_cast<void**>(&sl))) || !sl) {
+            continue;
+        }
+        if (FAILED(sl->QueryInterface(IID_IPersistFile, reinterpret_cast<void**>(&pf))) || !pf) {
+            sl->Release();
+            continue;
+        }
+        if (SUCCEEDED(pf->Load(lnkPath.c_str(), STGM_READWRITE))) {
+            wchar_t targetBuf[MAX_PATH] = {};
+            wchar_t iconBuf[MAX_PATH] = {};
+            int iconIdx = 0;
+            sl->GetPath(targetBuf, MAX_PATH, nullptr, SLGP_RAWPATH);
+            if (!targetBuf[0]) sl->GetPath(targetBuf, MAX_PATH, nullptr, 0);
+            sl->GetIconLocation(iconBuf, MAX_PATH, &iconIdx);
+
+            auto expandEnv = [](const wchar_t* s) -> std::wstring {
+                if (!s || !*s) return L"";
+                wchar_t out[MAX_PATH] = {};
+                DWORD n = ExpandEnvironmentStringsW(s, out, MAX_PATH);
+                return (n > 0 && n < MAX_PATH) ? std::wstring(out) : std::wstring(s);
+            };
+            std::wstring target = expandEnv(targetBuf);
+            std::wstring iconSrc = expandEnv(iconBuf);
+            std::wstring exeForIcon = iconSrc.empty() ? target : iconSrc;
+
+            std::wstring targetLow = ToLowerWide(target);
+            std::wstring iconSrcLow = ToLowerWide(exeForIcon);
+            bool underAppDir = matchAll ||
+                               (targetLow == normAppLow || targetLow.rfind(normAppPrefix, 0) == 0 ||
+                                iconSrcLow == normAppLow || iconSrcLow.rfind(normAppPrefix, 0) == 0);
+
+            if (underAppDir && Is16BitNeExecutable(exeForIcon)) {
+                std::filesystem::path ep(exeForIcon);
+                std::wstring icoName = ep.stem().wstring();
+                if (iconIdx != 0) {
+                    icoName += L"_" + std::to_wstring(iconIdx);
+                }
+                icoName += L".ico";
+                std::wstring icoPath = (ep.parent_path() / icoName).wstring();
+                if (std::filesystem::exists(icoPath, ec) || ExtractNeIconToIco(exeForIcon, iconIdx, icoPath)) {
+                    if (SUCCEEDED(sl->SetIconLocation(icoPath.c_str(), 0)) &&
+                        SUCCEEDED(pf->Save(lnkPath.c_str(), TRUE))) {
+                        SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, lnkPath.c_str(), nullptr);
+                        ++fixedCount;
+                    }
+                }
+            }
+        }
+        pf->Release();
+        sl->Release();
+    }
+
+    if (fixedCount > 0) {
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
+
+    if (needUninit) CoUninitialize();
+    return fixedCount;
+}
+
 std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
                                            const std::wstring& cleanupDir) {
     std::wstring trimmed = TrimWide(rawCmd);

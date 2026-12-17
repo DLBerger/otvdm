@@ -735,7 +735,14 @@ bool ExecuteOtvdmStep(const OtvdmPlan& plan,
         iopts.mainIniOverrides = plan.mainIniOverrides;
 
         std::wstring installSummary;
-        return PerformOtvdmInstall(iopts, existing, installSummary, errorOut, onLog);
+        if (!PerformOtvdmInstall(iopts, existing, installSummary, errorOut, onLog)) {
+            return false;
+        }
+        int fixedLnks = Fix16BitShortcutIcons(L"");
+        if (fixedLnks > 0) {
+            log(L"Updated " + std::to_wstring(fixedLnks) + L" existing 16-bit shortcut icon(s).");
+        }
+        return true;
     }
 
     if (!plan.mainIniOverrides.empty()) {
@@ -987,6 +994,17 @@ bool ExecuteSingleAppInstall(const OtvdmPlan& plan,
                 if (!writtenIni.empty()) {
                     log(L"Wrote per-application otvdm.ini to: " + writtenIni);
                 }
+            }
+        }
+
+        if (targetAppDir.empty()) {
+            auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
+            if (!newDirs.empty()) targetAppDir = newDirs.front();
+        }
+        if (!targetAppDir.empty()) {
+            int fixedLnks = Fix16BitShortcutIcons(targetAppDir);
+            if (fixedLnks > 0) {
+                log(L"Updated " + std::to_wstring(fixedLnks) + L" shortcut icon(s) from 16-bit NE resources.");
             }
         }
 

@@ -51,6 +51,8 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
 void SplitUninstallCommand(const std::wstring& cmd, std::wstring& outExe, std::wstring& outArgs);
 bool IsSafeAppInstallDir(const std::wstring& dir, const std::wstring& otvdmDir = L"");
 bool Is16BitNeExecutable(const std::wstring& path);
+bool ExtractNeIconToIco(const std::wstring& exePath, int iconIndex, const std::wstring& icoOutPath);
+int Fix16BitShortcutIcons(const std::wstring& appDir);
 std::wstring BuildElevatedUninstallCommand(const std::wstring& rawCmd,
                                            const std::wstring& cleanupDir = L"");
 
