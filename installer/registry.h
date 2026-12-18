@@ -28,6 +28,7 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
                                 bool hideConsole,
                                 const std::wstring& version,
                                 const std::wstring& uninstallerPath,
+                                bool associateHlp,
                                 std::wstring& errorOut);
 
 // Removes all OTVDM registry entries (NtVdm64\OTVDM, NtVdm64\0OTVDM, and

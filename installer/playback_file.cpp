@@ -155,6 +155,7 @@ std::string SerializeOtvdmPlan(const OtvdmPlan& plan) {
     otvdmObj.Set("mergeIni", JsonValue::MakeBool(plan.otvdm.mergeIni));
     otvdmObj.Set("preserveWindows", JsonValue::MakeBool(plan.otvdm.preserveWindows));
     otvdmObj.Set("createShortcuts", JsonValue::MakeBool(plan.otvdm.createShortcuts));
+    otvdmObj.Set("associateHlp", JsonValue::MakeBool(plan.otvdm.associateHlp));
     root.Set("otvdm", std::move(otvdmObj));
 
     root.Set("mainIniOverrides", SerializeIniOverrides(plan.mainIniOverrides));
@@ -224,6 +225,7 @@ bool DeserializeOtvdmPlan(const std::string& jsonText, OtvdmPlan& outPlan, std::
         outPlan.otvdm.mergeIni = otvdmObj->GetBool("mergeIni", true);
         outPlan.otvdm.preserveWindows = otvdmObj->GetBool("preserveWindows", true);
         outPlan.otvdm.createShortcuts = otvdmObj->GetBool("createShortcuts", true);
+        outPlan.otvdm.associateHlp = otvdmObj->GetBool("associateHlp", true);
     }
 
     DeserializeIniOverrides(root.Find("mainIniOverrides"), outPlan.mainIniOverrides);

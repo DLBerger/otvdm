@@ -30,6 +30,7 @@ struct CliArgs {
     bool mergeIni = true;
     bool preserveWindows = true;
     bool createShortcuts = true;
+    bool associateHlp = true;
     bool deleteFilesOnUninstall = true;
     std::wstring explicitOldIni;
     std::wstring playFile;
@@ -70,6 +71,8 @@ CliArgs ParseCommandLine() {
             args.preserveWindows = false;
         } else if (_wcsicmp(a.c_str(), otvdm_const::kCliNoShortcuts) == 0) {
             args.createShortcuts = false;
+        } else if (_wcsicmp(a.c_str(), otvdm_const::kCliNoHlpAssoc) == 0) {
+            args.associateHlp = false;
         } else if (_wcsicmp(a.c_str(), otvdm_const::kCliKeepFiles) == 0) {
             args.deleteFilesOnUninstall = false;
         } else if (_wcsnicmp(a.c_str(), otvdm_const::kCliDirPrefix, 5) == 0) {
@@ -147,6 +150,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
         iopts.mergeIni = args.mergeIni;
         iopts.preserveWindows = args.preserveWindows;
         iopts.createShortcuts = args.createShortcuts;
+        iopts.associateHlp = args.associateHlp;
         iopts.explicitOldIni = args.explicitOldIni;
 
         std::wstring summary, err;

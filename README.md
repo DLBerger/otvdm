@@ -52,7 +52,7 @@ See [otvdm.ini](otvdm.ini).
 
 + Option resolution precedence (`krnl386/conf.c`): CLI option → `OTVDM_<OPTION>` environment variable → `-ini=<file>` / `OTVDM_INI=<file>` → program directory `otvdm.ini` → global `otvdm.ini`.
 + Directory paths (`WINDIR`, `INIDir`) support `%VAR%` environment variable expansion (e.g. `WINDIR=%SystemRoot%`), and missing `WINDOWS` (`SYSTEM`, `SYSTEM32`, `dummydll`) and `INIDir` (`WIN.INI`, `SYSTEM.INI`) structures are created automatically; per-application `WINDIR` subfolders (such as `.\WINDOWS`) are marked hidden while `INIDir=.` keeps `.ini` files visible in the app folder.
-+ `[WinDirPrograms]` maps missing executables requested from a redirected `WINDIR` (e.g. `NOTEPAD.EXE=%SystemRoot%\notepad.exe`, `WRITE.EXE=%SystemRoot%\notepad.exe`, `PBRUSH.EXE=%SystemRoot%\System32\mspaint.exe`, `WINHELP.EXE=winhlp32.exe`). Standard INI comments (`;`) are allowed; the section ends at the next `[Section]` header or end of file.
++ `[WinDirPrograms]` maps missing executables requested from a redirected `WINDIR` (e.g. `NOTEPAD.EXE=%SystemRoot%\notepad.exe`, `WRITE.EXE=%SystemRoot%\notepad.exe`, `PBRUSH.EXE=%SystemRoot%\System32\mspaint.exe`, `WINHELP.EXE=otvdmhlp.exe`, `WINHLP32.EXE=otvdmhlp.exe`). Standard INI comments (`;`) are allowed; the section ends at the next `[Section]` header or end of file.
 
 # How to compile (Visual Studio + CMake)
 

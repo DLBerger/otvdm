@@ -557,7 +557,8 @@ const std::vector<std::string>& GetDefaultWinDirProgramsList() {
         "NOTEPAD.EXE=%SystemRoot%\\notepad.exe",
         "WRITE.EXE=%SystemRoot%\\notepad.exe",
         "PBRUSH.EXE=%SystemRoot%\\System32\\mspaint.exe",
-        "WINHELP.EXE=winhlp32.exe",
+        "WINHELP.EXE=otvdmhlp.exe",
+        "WINHLP32.EXE=otvdmhlp.exe",
     };
     return kDefaults;
 }
@@ -2259,6 +2260,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                 iopts.mergeIni = st->wiz->plan.otvdm.mergeIni;
                 iopts.preserveWindows = st->wiz->plan.otvdm.preserveWindows;
                 iopts.createShortcuts = st->wiz->plan.otvdm.createShortcuts;
+                iopts.associateHlp = st->wiz->plan.otvdm.associateHlp;
                 iopts.mainIniOverrides = st->wiz->plan.mainIniOverrides;
                 std::wstring sum, err;
                 if (!PerformOtvdmInstall(iopts, st->wiz->existing, sum, err)) {
@@ -2738,6 +2740,8 @@ INT_PTR CALLBACK InstallOptsPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM 
             {IDC_CHK_MERGE_INI,        IDS_DLG_CHK_MERGE_INI,    L"Smart-merge existing otvdm.ini settings (saves otvdm.ini.bak)"},
             {IDC_CHK_PRESERVE_WIN,     IDS_DLG_CHK_PRESERVE_WIN, L"Preserve existing WINDOWS folder files (WIN.INI, SYSTEM.INI)"},
             {IDC_CHK_SHORTCUTS,        IDS_DLG_CHK_SHORTCUTS,    L"Create Start Menu shortcuts"},
+            {IDC_CHK_ASSOC_HLP,        IDS_DLG_CHK_ASSOC_HLP,    L"Register OTVDM Help Viewer (otvdmhlp.exe) for .hlp files"},
+            {IDC_LBL_ASSOC_HLP_NOTE,   IDS_DLG_CHK_ASSOC_HLP_NOTE, L"Note: On Windows 10/11, you may still need to choose OTVDM Help Viewer once via Open with / Default Apps to make it the default for .hlp files."},
         };
         LocalizeDialog(hDlg, 0, nullptr, kInstOptsLoc);
         return TRUE;
@@ -2764,6 +2768,7 @@ INT_PTR CALLBACK InstallOptsPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM 
             CheckDlgButton(hDlg, IDC_CHK_MERGE_INI, ctx->plan.otvdm.mergeIni ? BST_CHECKED : BST_UNCHECKED);
             CheckDlgButton(hDlg, IDC_CHK_PRESERVE_WIN, ctx->plan.otvdm.preserveWindows ? BST_CHECKED : BST_UNCHECKED);
             CheckDlgButton(hDlg, IDC_CHK_SHORTCUTS, ctx->plan.otvdm.createShortcuts ? BST_CHECKED : BST_UNCHECKED);
+            CheckDlgButton(hDlg, IDC_CHK_ASSOC_HLP, ctx->plan.otvdm.associateHlp ? BST_CHECKED : BST_UNCHECKED);
             ApplyUniformWizardButtons(hDlg, PSWIZB_BACK | PSWIZB_NEXT, LoadLocString(IDS_BTN_NEXT, L"Next"));
             return TRUE;
         }
@@ -2775,6 +2780,7 @@ INT_PTR CALLBACK InstallOptsPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM 
             ctx->plan.otvdm.mergeIni = (IsDlgButtonChecked(hDlg, IDC_CHK_MERGE_INI) == BST_CHECKED);
             ctx->plan.otvdm.preserveWindows = (IsDlgButtonChecked(hDlg, IDC_CHK_PRESERVE_WIN) == BST_CHECKED);
             ctx->plan.otvdm.createShortcuts = (IsDlgButtonChecked(hDlg, IDC_CHK_SHORTCUTS) == BST_CHECKED);
+            ctx->plan.otvdm.associateHlp = (IsDlgButtonChecked(hDlg, IDC_CHK_ASSOC_HLP) == BST_CHECKED);
             if (nm->code == PSN_WIZBACK) {
                 SetWindowLongPtrW(hDlg, DWLP_MSGRESULT, IDD_PAGE_WELCOME);
                 return TRUE;

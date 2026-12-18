@@ -201,10 +201,215 @@ ExistingInstallInfo DetectExistingInstallation() {
     return info;
 }
 
+constexpr const wchar_t* kHlpProgId = otvdm_const::kRegHlpProgId;
+
+DWORD ReadRegDwordKey(HKEY root, const wchar_t* subkey, const wchar_t* valueName, REGSAM wowFlag, DWORD defVal) {
+    HKEY hKey = nullptr;
+    if (RegOpenKeyExW(root, subkey, 0, KEY_READ | wowFlag, &hKey) != ERROR_SUCCESS) {
+        return defVal;
+    }
+    DWORD type = 0, val = defVal, size = sizeof(val);
+    if (RegQueryValueExW(hKey, valueName, nullptr, &type, reinterpret_cast<LPBYTE>(&val), &size) != ERROR_SUCCESS ||
+        type != REG_DWORD) {
+        val = defVal;
+    }
+    RegCloseKey(hKey);
+    return val;
+}
+
+void RestoreHlpFileAssociation(bool has64, bool clearUninstallValues) {
+    const REGSAM nativeView = has64 ? KEY_WOW64_64KEY : 0;
+    const REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+    const DWORD managed = ReadRegDwordKey(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpAssocManaged, nativeView, 0);
+
+    if (managed == 1) {
+        const DWORD prevKeyExisted = ReadRegDwordKey(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpPrevExisted, nativeView, 0);
+        const std::wstring prevProgId = ReadRegString(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpPrevProgId, nativeView);
+        const DWORD prevUserExisted = ReadRegDwordKey(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpPrevUserExisted, nativeView, 0);
+        const std::wstring prevUserProgId = ReadRegString(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpPrevUserProgId, nativeView);
+
+        HKEY hOpenWith = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlpOpenWith, 0,
+                          KEY_WRITE | clsView, &hOpenWith) == ERROR_SUCCESS) {
+            RegDeleteValueW(hOpenWith, kHlpProgId);
+            RegCloseKey(hOpenWith);
+        }
+
+        if (prevKeyExisted == 1) {
+            HKEY hExt = nullptr;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlp, 0,
+                              KEY_WRITE | clsView, &hExt) == ERROR_SUCCESS) {
+                if (!prevProgId.empty()) {
+                    WriteRegString(hExt, nullptr, prevProgId);
+                } else {
+                    RegDeleteValueW(hExt, nullptr);
+                }
+                RegCloseKey(hExt);
+            }
+        } else {
+            HKEY hClasses = nullptr;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesRoot, 0,
+                              KEY_WRITE | clsView, &hClasses) == ERROR_SUCCESS) {
+                RegDeleteTreeW(hClasses, otvdm_const::kExtHlp);
+                RegCloseKey(hClasses);
+            }
+        }
+
+        if (prevUserExisted == 1 && !prevUserProgId.empty()) {
+            HKEY hUserExt = nullptr;
+            if (RegOpenKeyExW(HKEY_CURRENT_USER, otvdm_const::kRegUserClassesHlp, 0,
+                              KEY_WRITE, &hUserExt) == ERROR_SUCCESS) {
+                WriteRegString(hUserExt, nullptr, prevUserProgId);
+                RegCloseKey(hUserExt);
+            }
+        }
+    }
+
+    HKEY hClasses = nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesRoot, 0,
+                      KEY_WRITE | clsView, &hClasses) == ERROR_SUCCESS) {
+        RegDeleteTreeW(hClasses, kHlpProgId);
+        RegDeleteTreeW(hClasses, otvdm_const::kRegHlpAppSubkey);
+        RegCloseKey(hClasses);
+    }
+
+    if (clearUninstallValues) {
+        HKEY hUninst = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, kUninstallKey, 0,
+                          KEY_WRITE | nativeView, &hUninst) == ERROR_SUCCESS) {
+            RegDeleteValueW(hUninst, otvdm_const::kRegValHlpAssocManaged);
+            RegDeleteValueW(hUninst, otvdm_const::kRegValHlpPrevExisted);
+            RegDeleteValueW(hUninst, otvdm_const::kRegValHlpPrevProgId);
+            RegDeleteValueW(hUninst, otvdm_const::kRegValHlpPrevUserExisted);
+            RegDeleteValueW(hUninst, otvdm_const::kRegValHlpPrevUserProgId);
+            RegCloseKey(hUninst);
+        }
+    }
+
+    if (managed == 1) {
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    }
+}
+
+void InstallHlpFileAssociation(const std::wstring& installDir, bool has64, bool associateHlp) {
+    if (!associateHlp) {
+        RestoreHlpFileAssociation(has64, true);
+        return;
+    }
+
+    const REGSAM nativeView = has64 ? KEY_WOW64_64KEY : 0;
+    const REGSAM clsView = has64 ? KEY_WOW64_64KEY : 0;
+    const DWORD alreadyManaged = ReadRegDwordKey(HKEY_LOCAL_MACHINE, kUninstallKey, otvdm_const::kRegValHlpAssocManaged, nativeView, 0);
+
+    if (alreadyManaged != 1) {
+        DWORD prevKeyExisted = 0;
+        std::wstring prevProgId;
+        HKEY hCheck = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlp, 0, KEY_READ | clsView, &hCheck) == ERROR_SUCCESS) {
+            prevKeyExisted = 1;
+            RegCloseKey(hCheck);
+            prevProgId = ReadRegString(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlp, nullptr, clsView);
+            if (_wcsicmp(prevProgId.c_str(), kHlpProgId) == 0) {
+                prevProgId.clear();
+            }
+        }
+
+        std::wstring prevUserProgId = ReadRegString(HKEY_CURRENT_USER, otvdm_const::kRegUserClassesHlp, nullptr, 0);
+        DWORD prevUserExisted = 0;
+        if (!prevUserProgId.empty() && _wcsicmp(prevUserProgId.c_str(), kHlpProgId) != 0) {
+            prevUserExisted = 1;
+        } else {
+            prevUserProgId.clear();
+        }
+
+        HKEY hUninst = nullptr;
+        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, kUninstallKey, 0, KEY_WRITE | nativeView, &hUninst) == ERROR_SUCCESS) {
+            WriteRegDword(hUninst, otvdm_const::kRegValHlpAssocManaged, 1);
+            WriteRegDword(hUninst, otvdm_const::kRegValHlpPrevExisted, prevKeyExisted);
+            WriteRegString(hUninst, otvdm_const::kRegValHlpPrevProgId, prevProgId);
+            WriteRegDword(hUninst, otvdm_const::kRegValHlpPrevUserExisted, prevUserExisted);
+            WriteRegString(hUninst, otvdm_const::kRegValHlpPrevUserProgId, prevUserProgId);
+            RegCloseKey(hUninst);
+        }
+    }
+
+    const std::wstring winhlpExe = (std::filesystem::path(installDir) / otvdm_const::kExeWinHlp).wstring();
+
+    HKEY hProg = nullptr;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlpProgId, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hProg, nullptr) == ERROR_SUCCESS) {
+        WriteRegString(hProg, nullptr, otvdm_const::kRegHlpTypeName);
+        WriteRegString(hProg, L"FriendlyTypeName", otvdm_const::kRegHlpTypeName);
+        HKEY hDefIcon = nullptr;
+        if (RegCreateKeyExW(hProg, L"DefaultIcon", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hDefIcon, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hDefIcon, nullptr, L"\"" + winhlpExe + L"\",0");
+            RegCloseKey(hDefIcon);
+        }
+        HKEY hOpen = nullptr;
+        if (RegCreateKeyExW(hProg, L"shell\\open", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hOpen, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hOpen, L"FriendlyAppName", otvdm_const::kRegHlpAppFriendly);
+            RegCloseKey(hOpen);
+        }
+        HKEY hCmd = nullptr;
+        if (RegCreateKeyExW(hProg, L"shell\\open\\command", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hCmd, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hCmd, nullptr, L"\"" + winhlpExe + L"\" \"%1\"");
+            RegCloseKey(hCmd);
+        }
+        RegCloseKey(hProg);
+    }
+
+    HKEY hApp = nullptr;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlpApp, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hApp, nullptr) == ERROR_SUCCESS) {
+        WriteRegString(hApp, L"FriendlyAppName", otvdm_const::kRegHlpAppFriendly);
+        HKEY hSupp = nullptr;
+        if (RegCreateKeyExW(hApp, L"SupportedTypes", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hSupp, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hSupp, otvdm_const::kExtHlp, L"");
+            RegCloseKey(hSupp);
+        }
+        HKEY hAppCmd = nullptr;
+        if (RegCreateKeyExW(hApp, L"shell\\open\\command", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hAppCmd, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hAppCmd, nullptr, L"\"" + winhlpExe + L"\" \"%1\"");
+            RegCloseKey(hAppCmd);
+        }
+        RegCloseKey(hApp);
+    }
+
+    HKEY hExt = nullptr;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, otvdm_const::kRegClassesHlp, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hExt, nullptr) == ERROR_SUCCESS) {
+        WriteRegString(hExt, nullptr, kHlpProgId);
+        HKEY hOpenWith = nullptr;
+        if (RegCreateKeyExW(hExt, L"OpenWithProgids", 0, nullptr,
+                            REG_OPTION_NON_VOLATILE, KEY_WRITE | clsView, nullptr, &hOpenWith, nullptr) == ERROR_SUCCESS) {
+            WriteRegString(hOpenWith, kHlpProgId, L"");
+            RegCloseKey(hOpenWith);
+        }
+        RegCloseKey(hExt);
+    }
+
+    std::wstring curUserProgId = ReadRegString(HKEY_CURRENT_USER, otvdm_const::kRegUserClassesHlp, nullptr, 0);
+    if (!curUserProgId.empty() && _wcsicmp(curUserProgId.c_str(), kHlpProgId) != 0) {
+        HKEY hUserExt = nullptr;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, otvdm_const::kRegUserClassesHlp, 0, KEY_WRITE, &hUserExt) == ERROR_SUCCESS) {
+            WriteRegString(hUserExt, nullptr, kHlpProgId);
+            RegCloseKey(hUserExt);
+        }
+    }
+
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+}
+
 bool InstallRegistryIntegration(const std::wstring& installDir,
                                 bool hideConsole,
                                 const std::wstring& version,
                                 const std::wstring& uninstallerPath,
+                                bool associateHlp,
                                 std::wstring& errorOut) {
     const std::wstring exeName = hideConsole ? otvdm_const::kExeNoConsole : otvdm_const::kExeConsole;
     const std::wstring mappedExe = installDir + L"\\" + exeName;
@@ -355,11 +560,14 @@ bool InstallRegistryIntegration(const std::wstring& installDir,
         }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     }
+
+    InstallHlpFileAssociation(installDir, has64, associateHlp);
     return true;
 }
 
 bool UninstallRegistryIntegration(std::wstring& errorOut) {
     const bool has64 = IsWow64Or64BitOS();
+    RestoreHlpFileAssociation(has64, false);
     const REGSAM views[] = {KEY_WOW64_32KEY, KEY_WOW64_64KEY};
     const int viewCount = has64 ? 2 : 1;
 

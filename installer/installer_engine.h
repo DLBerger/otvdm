@@ -14,6 +14,7 @@ struct InstallOptions {
     bool mergeIni = true;
     bool preserveWindows = true;
     bool createShortcuts = true;
+    bool associateHlp = true;
     std::wstring explicitOldIni;
     std::vector<IniSectionOverrides> mainIniOverrides;
 };

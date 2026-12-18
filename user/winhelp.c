@@ -228,10 +228,10 @@ BOOL WINAPI wine_WinHelp32A(HWND hWnd, LPCSTR lpHelpFile, UINT wCommand, ULONG_P
             return TRUE;
         }
         ReleaseThunkLock(&mutex_count);
-        if (WinExec16("winhlp32.exe -x", SW_SHOWNORMAL) < 32)
+        if (WinExec16("otvdmhlp.exe -x", SW_SHOWNORMAL) < 32)
         {
             RestoreThunkLock(mutex_count);
-            ERR("can't start winhlp32.exe -x ?\n");
+            ERR("can't start otvdmhlp.exe -x ?\n");
             return FALSE;
         }
         RestoreThunkLock(mutex_count);

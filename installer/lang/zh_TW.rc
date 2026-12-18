@@ -96,6 +96,8 @@ BEGIN
     IDS_DLG_CHK_PRESERVE_WIN    "保留現有 WINDOWS 資料夾檔案（WIN.INI, SYSTEM.INI）"
 
     IDS_DLG_CHK_SHORTCUTS       "建立開始功能表捷徑"
+    IDS_DLG_CHK_ASSOC_HLP       "Register OTVDM Help Viewer (otvdmhlp.exe) for .hlp files"
+    IDS_DLG_CHK_ASSOC_HLP_NOTE  "Note: On Windows 10/11, you may still need to choose OTVDM Help Viewer once via Open with / Default Apps to make it the default for .hlp files."
 
     IDS_DLG_INI_CAT             "類別："
 

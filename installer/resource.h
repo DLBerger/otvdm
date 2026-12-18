@@ -46,6 +46,8 @@
 #define IDC_CHK_MERGE_INI       1023
 #define IDC_CHK_PRESERVE_WIN    1024
 #define IDC_CHK_SHORTCUTS       1025
+#define IDC_CHK_ASSOC_HLP       1026
+#define IDC_LBL_ASSOC_HLP_NOTE  1027
 
 // INI Editor Controls (shared by Page 3 & Modal)
 #define IDC_COMBO_INI_CAT       1040

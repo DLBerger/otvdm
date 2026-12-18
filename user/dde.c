@@ -476,7 +476,7 @@ static DWORD PROGMAN_OnExecute(WCHAR *command, int argc, WCHAR **argv)
     static const WCHAR replace_itemW[] = {'R','e','p','l','a','c','e','I','t','e','m',0};
     static const WCHAR exit_progmanW[] = {'E','x','i','t','P','r','o','g','m','a','n',0};
     static const WCHAR winhelpW[] = {'w','i','n','h','e','l','p','.','e','x','e',0};
-    static const WCHAR winhlp32W[] = {'w','i','n','h','l','p','3','2','.','e','x','e',0};
+    static const WCHAR winhlp32W[] = {'o','t','v','d','m','h','l','p','.','e','x','e',0};
 
     static const WCHAR dotexeW[] = {'.','e','x','e',0};
     static const WCHAR dotlnkW[] = {'.','l','n','k',0};

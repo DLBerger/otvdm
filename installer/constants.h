@@ -13,9 +13,12 @@ inline constexpr wchar_t kAutorunInf[]        = L"AUTORUN.INF";
 inline constexpr wchar_t kSetupFallbackExe[]  = L"SETUP.EXE";
 inline constexpr wchar_t kInstallFallbackExe[]= L"INSTALL.EXE";
 inline constexpr wchar_t kSubSetupExe[]       = L"setup\\SETUP.EXE";
+inline constexpr wchar_t kExeWinHlp[]         = L"otvdmhlp.exe";
+inline constexpr wchar_t kExeLegacyWinHlp32[] = L"winhlp32.exe";
 
 // File Extensions & Dialog Filters
 inline constexpr wchar_t kExtOtvdm[]          = L".otvdm";
+inline constexpr wchar_t kExtHlp[]            = L".hlp";
 inline constexpr wchar_t kExtZip[]            = L".zip";
 inline constexpr wchar_t kExtExe[]            = L".exe";
 inline constexpr wchar_t kDefaultPlanName[]   = L"otvdm-setup.otvdm";
@@ -51,6 +54,21 @@ inline constexpr wchar_t kRegUninstallKey[]   = L"SOFTWARE\\Microsoft\\Windows\\
 inline constexpr wchar_t kRegDisplayName[]    = L"OTVDM (16-bit Windows Emulator)";
 inline constexpr wchar_t kRegPublisher[]      = L"otvdm";
 inline constexpr wchar_t kRegNtVdmCmdLine[]   = L" --ntvdm64: \"%m\" --ntvdm64-args: %c";
+inline constexpr wchar_t kRegClassesRoot[]    = L"SOFTWARE\\Classes";
+inline constexpr wchar_t kRegClassesHlp[]     = L"SOFTWARE\\Classes\\.hlp";
+inline constexpr wchar_t kRegClassesHlpOpenWith[] = L"SOFTWARE\\Classes\\.hlp\\OpenWithProgids";
+inline constexpr wchar_t kRegUserClassesHlp[] = L"Software\\Classes\\.hlp";
+inline constexpr wchar_t kRegHlpProgId[]      = L"otvdm.hlpfile";
+inline constexpr wchar_t kRegClassesHlpProgId[] = L"SOFTWARE\\Classes\\otvdm.hlpfile";
+inline constexpr wchar_t kRegHlpAppSubkey[]   = L"Applications\\otvdmhlp.exe";
+inline constexpr wchar_t kRegClassesHlpApp[]  = L"SOFTWARE\\Classes\\Applications\\otvdmhlp.exe";
+inline constexpr wchar_t kRegHlpTypeName[]    = L"OTVDM Windows Help File";
+inline constexpr wchar_t kRegHlpAppFriendly[] = L"OTVDM Help Viewer";
+inline constexpr wchar_t kRegValHlpAssocManaged[] = L"HlpAssocManaged";
+inline constexpr wchar_t kRegValHlpPrevExisted[]  = L"HlpPrevKeyExisted";
+inline constexpr wchar_t kRegValHlpPrevProgId[]   = L"HlpPrevProgId";
+inline constexpr wchar_t kRegValHlpPrevUserExisted[] = L"HlpPrevUserExisted";
+inline constexpr wchar_t kRegValHlpPrevUserProgId[]  = L"HlpPrevUserProgId";
 
 // INI Sections
 inline constexpr char kIniSectionOtvdm[]      = "otvdm";
@@ -81,6 +99,7 @@ inline constexpr wchar_t kCliNoConsole[]      = L"/noconsole";
 inline constexpr wchar_t kCliNoMerge[]        = L"/nomerge";
 inline constexpr wchar_t kCliNoPreserveWin[]  = L"/nopreservewin";
 inline constexpr wchar_t kCliNoShortcuts[]    = L"/noshortcuts";
+inline constexpr wchar_t kCliNoHlpAssoc[]     = L"/no-hlp-assoc";
 inline constexpr wchar_t kCliKeepFiles[]      = L"/keepfiles";
 inline constexpr wchar_t kCliDirPrefix[]      = L"/dir=";
 inline constexpr wchar_t kCliIniPrefix[]      = L"/ini=";

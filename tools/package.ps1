@@ -19,7 +19,7 @@ copy (Join-Path $src "otvdmw.exe") $dst
 if (Test-Path (Join-Path $src "otvdm_overlay.dll")) {
   copy (Join-Path $src "otvdm_overlay.dll") $dst
 }
-copy (Join-Path $src "winhlp32.exe") $dst
+copy (Join-Path $src "otvdmhlp.exe") $dst
 copy (Join-Path $root "otvdm.ini") $dst
 copy (Join-Path $root "LICENSE") $dst
 copy (Join-Path $root "README.md") (Join-Path $dst "README.txt")

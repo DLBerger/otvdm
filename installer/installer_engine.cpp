@@ -450,9 +450,11 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
         fs::copy_file(selfPath, installedSetup, fs::copy_options::overwrite_existing, ec);
     }
 
+    fs::remove(targetRoot / otvdm_const::kExeLegacyWinHlp32, ec);
+
     log(L"Registering Windows 16-bit integration...");
     if (!InstallRegistryIntegration(targetRoot.wstring(), opts.hideConsole, OTVDM_VERSION_WSTR,
-                                    installedSetup.wstring(), errorOut)) {
+                                    installedSetup.wstring(), opts.associateHlp, errorOut)) {
         return false;
     }
 
@@ -844,6 +846,7 @@ bool ExecuteOtvdmStep(const OtvdmPlan& plan,
         iopts.mergeIni = plan.otvdm.mergeIni;
         iopts.preserveWindows = plan.otvdm.preserveWindows;
         iopts.createShortcuts = plan.otvdm.createShortcuts;
+        iopts.associateHlp = plan.otvdm.associateHlp;
         iopts.mainIniOverrides = plan.mainIniOverrides;
 
         std::wstring installSummary;

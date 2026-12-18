@@ -96,6 +96,8 @@ BEGIN
     IDS_DLG_CHK_PRESERVE_WIN    "Zachovat stávající soubory složky WINDOWS (WIN.INI, SYSTEM.INI)"
 
     IDS_DLG_CHK_SHORTCUTS       "Vytvořit zástupce v nabídce Start"
+    IDS_DLG_CHK_ASSOC_HLP       "Register OTVDM Help Viewer (otvdmhlp.exe) for .hlp files"
+    IDS_DLG_CHK_ASSOC_HLP_NOTE  "Note: On Windows 10/11, you may still need to choose OTVDM Help Viewer once via Open with / Default Apps to make it the default for .hlp files."
 
     IDS_DLG_INI_CAT             "Kategorie:"
 

@@ -57,6 +57,8 @@
 #define IDS_DLG_CHK_MERGE_INI       2113
 #define IDS_DLG_CHK_PRESERVE_WIN    2114
 #define IDS_DLG_CHK_SHORTCUTS       2115
+#define IDS_DLG_CHK_ASSOC_HLP       2116
+#define IDS_DLG_CHK_ASSOC_HLP_NOTE  2117
 
 #define IDS_DLG_INI_CAT             2120
 #define IDS_DLG_INI_RESET_CUR       2121

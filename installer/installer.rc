@@ -34,11 +34,13 @@ BEGIN
     EDITTEXT        IDC_EDIT_DIR, 8, 22, 264, 14, ES_AUTOHSCROLL
     PUSHBUTTON      "Browse...", IDC_BTN_BROWSE, 278, 21, 54, 16
 
-    GROUPBOX        "Integration && Upgrade Options", IDC_LBL_INSTALL_OPTS_GRP, 8, 46, 324, 90
+    GROUPBOX        "Integration && Upgrade Options", IDC_LBL_INSTALL_OPTS_GRP, 8, 46, 324, 136
     AUTOCHECKBOX    "Hide console window (use otvdmw.exe, recommended)", IDC_CHK_HIDE_CONSOLE, 16, 62, 304, 12
     AUTOCHECKBOX    "Smart-merge existing otvdm.ini settings (saves otvdm.ini.bak)", IDC_CHK_MERGE_INI, 16, 80, 304, 12
     AUTOCHECKBOX    "Preserve existing WINDOWS folder files (WIN.INI, SYSTEM.INI)", IDC_CHK_PRESERVE_WIN, 16, 98, 304, 12
     AUTOCHECKBOX    "Create Start Menu shortcuts", IDC_CHK_SHORTCUTS, 16, 116, 304, 12
+    AUTOCHECKBOX    "Register OTVDM Help Viewer (otvdmhlp.exe) for .hlp files", IDC_CHK_ASSOC_HLP, 16, 134, 304, 12
+    LTEXT           "Note: On Windows 10/11, you may still need to choose OTVDM Help Viewer once via Open with / Default Apps to make it the default for .hlp files.", IDC_LBL_ASSOC_HLP_NOTE, 28, 148, 292, 26
 END
 
 // Page 3: Main otvdm.ini Customizer

@@ -63,6 +63,7 @@ struct OtvdmInstallPlan {
     bool mergeIni = true;
     bool preserveWindows = true;
     bool createShortcuts = true;
+    bool associateHlp = true;
 };
 
 struct OtvdmPlan {
