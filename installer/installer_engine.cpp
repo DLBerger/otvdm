@@ -446,8 +446,43 @@ bool PerformOtvdmInstall(const InstallOptions& opts,
 
     fs::path selfPath = GetSelfExePath();
     fs::path installedSetup = targetRoot / otvdm_const::kSetupExeName;
-    if (!fs::equivalent(selfPath, installedSetup, ec)) {
-        fs::copy_file(selfPath, installedSetup, fs::copy_options::overwrite_existing, ec);
+    ec.clear();
+    bool sameFile = fs::exists(installedSetup, ec) && !ec && fs::equivalent(selfPath, installedSetup, ec);
+    ec.clear();
+    if (!sameFile) {
+        log(L"Copying " + std::wstring(otvdm_const::kSetupExeName) + L" to " + targetRoot.wstring() + L"...");
+        bool copied = false;
+        DWORD lastErr = 0;
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            if (CopyFileW(selfPath.c_str(), installedSetup.c_str(), FALSE)) {
+                copied = true;
+                break;
+            }
+            lastErr = GetLastError();
+            Sleep(250);
+        }
+        if (!copied) {
+            ec.clear();
+            if (fs::exists(installedSetup, ec) && !ec) {
+                std::wstring oldPath = installedSetup.wstring() + L"." + std::to_wstring(GetTickCount64()) + L".old";
+                if (MoveFileExW(installedSetup.c_str(), oldPath.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+                    if (CopyFileW(selfPath.c_str(), installedSetup.c_str(), FALSE)) {
+                        copied = true;
+                    } else {
+                        lastErr = GetLastError();
+                    }
+                } else {
+                    lastErr = GetLastError();
+                }
+            }
+        }
+        ec.clear();
+        if (!copied || !fs::exists(installedSetup, ec)) {
+            if (lastErr == 0) lastErr = GetLastError();
+            errorOut = L"Failed to copy " + installedSetup.wstring() +
+                       L" (Win32 error " + std::to_wstring(lastErr) + L").";
+            return false;
+        }
     }
 
     fs::remove(targetRoot / otvdm_const::kExeLegacyWinHlp32, ec);

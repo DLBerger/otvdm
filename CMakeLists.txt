@@ -92,7 +92,7 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
 endif()
 
 #-Dinline=__inline
-project(otvdm VERSION 2.2.1)
+project(otvdm VERSION 2.2.2)
 
 set(OTVDM_BUILD_NUMBER "" CACHE STRING "Optional override for 4th version component")
 set(OTVDM_VERSION_SUFFIX "" CACHE STRING "Optional override for branch/pre-release suffix")
