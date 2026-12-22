@@ -2012,20 +2012,241 @@ bool PromptNonStandardIso(HWND hDlg,
     return false;
 }
 
+struct AppScriptsDlgState {
+    AppInstallPlan* app = nullptr;
+    std::wstring targetDir;
+    std::wstring sourceDir;
+    std::wstring planDir;
+};
+
+static bool HasNonSpaceText(HWND hDlg, int ctrlId) {
+    wchar_t buf[MAX_PATH] = {};
+    GetDlgItemTextW(hDlg, ctrlId, buf, MAX_PATH);
+    for (const wchar_t* p = buf; *p; ++p) {
+        if (!iswspace(*p)) return true;
+    }
+    return false;
+}
+
+static std::wstring TrimWideCopy(std::wstring s) {
+    while (!s.empty() && iswspace(s.back())) s.pop_back();
+    size_t lead = 0;
+    while (lead < s.size() && iswspace(s[lead])) ++lead;
+    if (lead > 0) s.erase(0, lead);
+    return s;
+}
+
+static bool IsPathInsideDir(const std::wstring& dir, const std::wstring& filePath) {
+    if (dir.empty() || filePath.empty()) return false;
+    std::wstring normDir = fs::path(dir).lexically_normal().wstring();
+    while (!normDir.empty() && (normDir.back() == L'\\' || normDir.back() == L'/')) {
+        normDir.pop_back();
+    }
+    std::wstring normFile = fs::path(filePath).lexically_normal().wstring();
+    return (!normDir.empty() && normFile.size() > normDir.size() &&
+            _wcsnicmp(normFile.c_str(), normDir.c_str(), normDir.size()) == 0 &&
+            (normFile[normDir.size()] == L'\\' || normFile[normDir.size()] == L'/'));
+}
+
+static void RelativizeScriptForSave(const std::wstring& baseDir, const std::wstring& saveDir, std::string& scriptField) {
+    if (scriptField.empty() || saveDir.empty()) return;
+    std::wstring raw = TrimWideCopy(Utf8ToWide(scriptField));
+    if (raw.empty()) return;
+    std::wstring full = raw;
+    if (!baseDir.empty()) {
+        std::wstring resolved = ResolvePathRelativeToOtvdmDir(baseDir, raw);
+        if (!resolved.empty()) full = resolved;
+    }
+    if (IsPathInsideDir(saveDir, full)) {
+        scriptField = WideToUtf8(MakeRelativeOtvdmPath(saveDir, full));
+    }
+}
+
+static void UpdateAppScriptsEnableStates(HWND hDlg) {
+    bool hasPostScript = HasNonSpaceText(hDlg, IDC_EDIT_POST_SCRIPT);
+    bool hasPostExe = HasNonSpaceText(hDlg, IDC_EDIT_POST_EXE);
+    bool hasPreUninst = HasNonSpaceText(hDlg, IDC_EDIT_PRE_UNINST_SCRIPT);
+
+    EnableWindow(GetDlgItem(hDlg, IDC_CHK_POST_SCRIPT_CONSOLE), hasPostScript);
+    EnableWindow(GetDlgItem(hDlg, IDC_EDIT_POST_ARGS), hasPostExe);
+    EnableWindow(GetDlgItem(hDlg, IDC_CHK_POST_AUTOCLOSE), hasPostExe);
+    EnableWindow(GetDlgItem(hDlg, IDC_CHK_PRE_UNINST_CONSOLE), hasPreUninst);
+}
+
+static INT_PTR CALLBACK AppScriptsDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* st = reinterpret_cast<AppScriptsDlgState*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
+    switch (msg) {
+    case WM_INITDIALOG: {
+        st = reinterpret_cast<AppScriptsDlgState*>(lParam);
+        SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(st));
+        static const CtrlLocEntry kScriptsLoc[] = {
+            {IDC_LBL_POST_SCRIPT_GRP,     IDS_DLG_SCRIPTS_POST_GRP,       L"Post-Install Script (.bat, .cmd, .ps1)"},
+            {IDC_LBL_POST_SCRIPT,         IDS_DLG_SCRIPTS_SCRIPT_LBL,     L"Script:"},
+            {IDC_BTN_BROWSE_POST_SCRIPT,  IDS_BTN_BROWSE,                 L"Browse..."},
+            {IDC_CHK_POST_SCRIPT_CONSOLE, IDS_DLG_SCRIPTS_SHOW_CON,       L"Show console window (output is also captured to Setup log)"},
+            {IDC_LBL_POST_GRP,            IDS_DLG_APP_POST_GRP,           L"Post-Install Elevated Program (Optional)"},
+            {IDC_LBL_POST_EXE,            IDS_DLG_APP_POST_EXE,           L"Program:"},
+            {IDC_BTN_BROWSE_POST,         IDS_BTN_BROWSE,                 L"Browse..."},
+            {IDC_LBL_POST_ARGS,           IDS_DLG_APP_POST_ARGS,          L"Args:"},
+            {IDC_CHK_POST_AUTOCLOSE,      IDS_DLG_APP_POST_AUTOCLOSE,     L"Auto-close after startup"},
+            {IDC_LBL_PRE_UNINST_GRP,      IDS_DLG_SCRIPTS_PRE_GRP,        L"Pre-Uninstall Script (.bat, .cmd, .ps1)"},
+            {IDC_LBL_PRE_UNINST_SCRIPT,   IDS_DLG_SCRIPTS_SCRIPT_LBL,     L"Script:"},
+            {IDC_BTN_BROWSE_PRE_UNINST,   IDS_BTN_BROWSE,                 L"Browse..."},
+            {IDC_CHK_PRE_UNINST_CONSOLE,  IDS_DLG_SCRIPTS_SHOW_CON_UNINST,L"Show console window during uninstall"},
+            {IDC_LBL_SCRIPTS_HELP_GRP,    IDS_DLG_SCRIPTS_HELP_GRP,       L"How Scripts Run"},
+            {IDOK,                        IDS_BTN_OK,                     L"OK"},
+            {IDCANCEL,                    IDS_BTN_CANCEL,                 L"Cancel"},
+        };
+        LocalizeDialog(hDlg, IDS_DLG_SCRIPTS_CAP, L"Scripts & Post-Install Actions", kScriptsLoc);
+
+        std::wstring helpText;
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_1,
+            L"Scripts run elevated (Administrator):\r\n"
+            L"  .bat / .cmd : cmd.exe /c <script>\r\n"
+            L"  .ps1        : powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script>\r\n"
+            L"Non-zero exit codes log a warning and continue.\r\n\r\n");
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_2,
+            L"Execution order (install):\r\n"
+            L"  1) 16-bit installer\r\n"
+            L"  2) Copy pre-uninstall script to App Folder as otvdm-pre-uninstall.<ext>\r\n"
+            L"  3) Post-install script\r\n"
+            L"  4) Post-install elevated program\r\n"
+            L"On uninstall, otvdm-pre-uninstall.<ext> runs elevated before the uninstaller.\r\n\r\n");
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_3,
+            L"Working directory:\r\n"
+            L"  App Folder (%CD% in cmd, Get-Location in PowerShell).\r\n"
+            L"  Inside the script, %~dp0 (.bat/.cmd) or $PSScriptRoot (.ps1)\r\n"
+            L"  points to the folder containing the script itself.\r\n\r\n");
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_4,
+            L"Environment variables:\r\n"
+            L"  OTVDM_DIR        - OTVDM installation folder (e.g. C:\\otvdm)\r\n"
+            L"  OTVDM_APP_NAME   - Application display name\r\n"
+            L"  OTVDM_APP_DIR    - Installed application folder (App Folder)\r\n");
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_5,
+            L"  OTVDM_SOURCE_DIR - Installer source folder (post-install only)\r\n"
+            L"  OTVDM_PLAN_DIR   - Folder containing the .otvdm file (post-install only)\r\n\r\n"
+            L"If Show console window is checked, a live console opens and output is also captured to the Setup log.\r\n\r\n");
+        helpText += LoadLocString(
+            IDS_DLG_SCRIPTS_HELP_6,
+            L"Example (PowerShell post-install .ps1):\r\n"
+            L"  Copy-Item $PSScriptRoot\\app.sdb $env:OTVDM_APP_DIR\r\n"
+            L"  sdbinst.exe -q $env:OTVDM_APP_DIR\\app.sdb\r\n"
+            L"Example (Batch pre-uninstall .bat):\r\n"
+            L"  sdbinst.exe -u -q %OTVDM_APP_DIR%\\app.sdb");
+        SetDlgItemTextW(hDlg, IDC_EDIT_SCRIPTS_HELP, helpText.c_str());
+        SendDlgItemMessageW(hDlg, IDC_EDIT_SCRIPTS_HELP, EM_SETSEL, 0, 0);
+        SendDlgItemMessageW(hDlg, IDC_EDIT_SCRIPTS_HELP, EM_SCROLLCARET, 0, 0);
+
+        SetDlgItemTextW(hDlg, IDC_EDIT_POST_SCRIPT, Utf8ToWide(st->app->postInstallScript).c_str());
+        CheckDlgButton(hDlg, IDC_CHK_POST_SCRIPT_CONSOLE,
+                       st->app->postInstallScriptShowConsole ? BST_CHECKED : BST_UNCHECKED);
+        SetDlgItemTextW(hDlg, IDC_EDIT_POST_EXE, Utf8ToWide(st->app->postInstallExe).c_str());
+        SetDlgItemTextW(hDlg, IDC_EDIT_POST_ARGS, Utf8ToWide(st->app->postInstallArgs).c_str());
+        CheckDlgButton(hDlg, IDC_CHK_POST_AUTOCLOSE,
+                       st->app->postInstallAutoClose ? BST_CHECKED : BST_UNCHECKED);
+        SetDlgItemTextW(hDlg, IDC_EDIT_PRE_UNINST_SCRIPT, Utf8ToWide(st->app->preUninstallScript).c_str());
+        CheckDlgButton(hDlg, IDC_CHK_PRE_UNINST_CONSOLE,
+                       st->app->preUninstallScriptShowConsole ? BST_CHECKED : BST_UNCHECKED);
+        UpdateAppScriptsEnableStates(hDlg);
+        return TRUE;
+    }
+    case WM_COMMAND: {
+        if (!st) break;
+        WORD id = LOWORD(wParam);
+        if ((id == IDC_EDIT_POST_SCRIPT || id == IDC_EDIT_POST_EXE || id == IDC_EDIT_PRE_UNINST_SCRIPT) &&
+            HIWORD(wParam) == EN_CHANGE) {
+            UpdateAppScriptsEnableStates(hDlg);
+            return TRUE;
+        }
+        if (id == IDC_BTN_BROWSE_POST_SCRIPT || id == IDC_BTN_BROWSE_PRE_UNINST) {
+            bool isPost = (id == IDC_BTN_BROWSE_POST_SCRIPT);
+            std::error_code ec;
+            const wchar_t* initialDir = nullptr;
+            if (!st->planDir.empty() && fs::exists(st->planDir, ec)) {
+                initialDir = st->planDir.c_str();
+            } else if (!st->sourceDir.empty() && fs::exists(st->sourceDir, ec)) {
+                initialDir = st->sourceDir.c_str();
+            }
+            std::wstring title = isPost
+                ? LoadLocString(IDS_BROWSE_POST_SCRIPT, L"Select Post-Install Script")
+                : LoadLocString(IDS_BROWSE_PRE_UNINST_SCRIPT, L"Select Pre-Uninstall Script");
+            std::wstring chosen = OpenFileDialog(hDlg, otvdm_const::kScriptFilter, title.c_str(), initialDir);
+            if (!chosen.empty()) {
+                std::wstring valueToStore = chosen;
+                if (!st->planDir.empty() && IsPathInsideDir(st->planDir, chosen)) {
+                    valueToStore = MakeRelativeOtvdmPath(st->planDir, chosen);
+                }
+                SetDlgItemTextW(hDlg, isPost ? IDC_EDIT_POST_SCRIPT : IDC_EDIT_PRE_UNINST_SCRIPT,
+                                valueToStore.c_str());
+                UpdateAppScriptsEnableStates(hDlg);
+            }
+            return TRUE;
+        }
+        if (id == IDC_BTN_BROWSE_POST) {
+            std::error_code ec;
+            const wchar_t* initialDir = (!st->targetDir.empty() && fs::exists(st->targetDir, ec))
+                                            ? st->targetDir.c_str()
+                                            : nullptr;
+            std::wstring chosen = OpenFileDialog(
+                hDlg,
+                otvdm_const::kExeFilter,
+                LoadLocString(IDS_BROWSE_POST_EXE, L"Select Post-Install Program").c_str(),
+                initialDir);
+            if (!chosen.empty()) {
+                std::wstring valueToStore = chosen;
+                if (!st->targetDir.empty() && IsPathInsideDir(st->targetDir, chosen)) {
+                    std::wstring normTarget = fs::path(st->targetDir).lexically_normal().wstring();
+                    while (!normTarget.empty() && (normTarget.back() == L'\\' || normTarget.back() == L'/')) {
+                        normTarget.pop_back();
+                    }
+                    std::wstring normChosen = fs::path(chosen).lexically_normal().wstring();
+                    valueToStore = normChosen.substr(normTarget.size() + 1);
+                }
+                SetDlgItemTextW(hDlg, IDC_EDIT_POST_EXE, valueToStore.c_str());
+                UpdateAppScriptsEnableStates(hDlg);
+            }
+            return TRUE;
+        }
+        if (id == IDOK) {
+            wchar_t buf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_POST_SCRIPT, buf, MAX_PATH);
+            st->app->postInstallScript = WideToUtf8(TrimWideCopy(buf));
+            st->app->postInstallScriptShowConsole = (IsDlgButtonChecked(hDlg, IDC_CHK_POST_SCRIPT_CONSOLE) == BST_CHECKED);
+
+            GetDlgItemTextW(hDlg, IDC_EDIT_POST_EXE, buf, MAX_PATH);
+            st->app->postInstallExe = WideToUtf8(TrimWideCopy(buf));
+            GetDlgItemTextW(hDlg, IDC_EDIT_POST_ARGS, buf, MAX_PATH);
+            st->app->postInstallArgs = WideToUtf8(buf);
+            st->app->postInstallAutoClose = (IsDlgButtonChecked(hDlg, IDC_CHK_POST_AUTOCLOSE) == BST_CHECKED);
+
+            GetDlgItemTextW(hDlg, IDC_EDIT_PRE_UNINST_SCRIPT, buf, MAX_PATH);
+            st->app->preUninstallScript = WideToUtf8(TrimWideCopy(buf));
+            st->app->preUninstallScriptShowConsole = (IsDlgButtonChecked(hDlg, IDC_CHK_PRE_UNINST_CONSOLE) == BST_CHECKED);
+
+            EndDialog(hDlg, IDOK);
+            return TRUE;
+        }
+        if (id == IDCANCEL) {
+            EndDialog(hDlg, IDCANCEL);
+            return TRUE;
+        }
+        break;
+    }
+    }
+    return FALSE;
+}
+
 void UpdateAppEditEnableStates(HWND hDlg) {
     bool isIso = (IsDlgButtonChecked(hDlg, IDC_RAD_SRC_ISO) == BST_CHECKED);
     bool isCopy = (IsDlgButtonChecked(hDlg, IDC_RAD_ISO_COPY) == BST_CHECKED);
     bool is32Bit = (IsDlgButtonChecked(hDlg, IDC_CHK_32BIT_APP) == BST_CHECKED);
 
-    wchar_t targetBuf[MAX_PATH] = {};
-    GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
-    bool hasTargetDir = false;
-    for (const wchar_t* p = targetBuf; *p; ++p) {
-        if (!iswspace(*p)) {
-            hasTargetDir = true;
-            break;
-        }
-    }
+    bool hasTargetDir = HasNonSpaceText(hDlg, IDC_EDIT_APP_TARGET);
     bool canEditAppIni = (!is32Bit && hasTargetDir);
 
     EnableWindow(GetDlgItem(hDlg, IDC_RAD_ISO_MOUNT), isIso);
@@ -2109,6 +2330,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             {IDC_LBL_APP_TARGET,  IDS_DLG_APP_TARGET,      L"App Folder:"},
             {IDC_BTN_BROWSE_TARGET, IDS_BTN_BROWSE,        L"Browse..."},
             {IDC_CHK_32BIT_APP,   IDS_DLG_APP_32BIT,       L"32-bit application with 16-bit installer"},
+            {IDC_BTN_APP_SCRIPTS, IDS_DLG_APP_SCRIPTS_BTN, L"Post-install script, Post-install elevated run, and Pre-uninstall script..."},
             {IDC_BTN_APP_INI,     IDS_DLG_APP_EDIT_INI,    L"Edit App otvdm.ini..."},
             {IDC_BTN_CLEAR_APP_INI, IDS_DLG_APP_CLEAR_INI, L"Clear App otvdm.ini"},
             {IDC_BTN_APP_RECORD,  IDS_DLG_APP_RECORD,      L"Launch && Record..."},
@@ -2214,6 +2436,36 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             }
             UpdateAppEditEnableStates(hDlg);
             UpdateStepsLabel(hDlg, st->app);
+            return TRUE;
+        }
+        if (id == IDC_BTN_APP_SCRIPTS) {
+            AppScriptsDlgState sctx;
+            AppInstallPlan tempCopy = st->app;
+            sctx.app = &tempCopy;
+            wchar_t tbuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, tbuf, MAX_PATH);
+            sctx.targetDir = TrimWideCopy(tbuf);
+            wchar_t sbuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_SRC_PATH, sbuf, MAX_PATH);
+            std::wstring srcPath = TrimWideCopy(sbuf);
+            if (!srcPath.empty()) {
+                sctx.sourceDir = fs::path(srcPath).parent_path().wstring();
+            }
+            if (!st->editingOtvdmPath.empty()) {
+                sctx.planDir = fs::path(st->editingOtvdmPath).parent_path().wstring();
+            } else if (st->wiz && !st->wiz->loadedPlanDir.empty()) {
+                sctx.planDir = st->wiz->loadedPlanDir;
+            }
+            if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_SCRIPTS), hDlg,
+                                AppScriptsDlgProc, reinterpret_cast<LPARAM>(&sctx)) == IDOK) {
+                st->app.postInstallScript = tempCopy.postInstallScript;
+                st->app.postInstallScriptShowConsole = tempCopy.postInstallScriptShowConsole;
+                st->app.postInstallExe = tempCopy.postInstallExe;
+                st->app.postInstallArgs = tempCopy.postInstallArgs;
+                st->app.postInstallAutoClose = tempCopy.postInstallAutoClose;
+                st->app.preUninstallScript = tempCopy.preUninstallScript;
+                st->app.preUninstallScriptShowConsole = tempCopy.preUninstallScriptShowConsole;
+            }
             return TRUE;
         }
         if (id == IDC_BTN_APP_INI) {
@@ -2485,6 +2737,12 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                                                otvdm_const::kPlanDefExt,
                                                LoadLocString(IDS_DLG_APP_SAVE_OTVDM, L"Save to .otvdm file...").c_str());
             if (!path.empty()) {
+                std::wstring saveDir = fs::path(path).parent_path().wstring();
+                std::wstring origDir = !st->editingOtvdmPath.empty()
+                                           ? fs::path(st->editingOtvdmPath).parent_path().wstring()
+                                           : (st->wiz ? st->wiz->loadedPlanDir : L"");
+                RelativizeScriptForSave(origDir, saveDir, tempApp.postInstallScript);
+                RelativizeScriptForSave(origDir, saveDir, tempApp.preUninstallScript);
                 OtvdmPlan singlePlan;
                 singlePlan.otvdm.action = otvdm_const::kActionSkip;
                 singlePlan.applications.push_back(tempApp);
@@ -3409,6 +3667,36 @@ void RunTest16ProofOfLife(HWND hDlg, WizardContext* ctx) {
     }
 }
 
+static void SaveEditLogToFile(HWND hDlg, int editCtrlId, const wchar_t* defaultFileName) {
+    HWND hLog = GetDlgItem(hDlg, editCtrlId);
+    if (!hLog) return;
+    int len = GetWindowTextLengthW(hLog);
+    if (len <= 0) return;
+    std::wstring logText(static_cast<size_t>(len), L'\0');
+    GetWindowTextW(hLog, &logText[0], len + 1);
+    std::wstring path = SaveFileDialog(hDlg,
+                                       defaultFileName,
+                                       otvdm_const::kLogFilter,
+                                       otvdm_const::kLogDefExt,
+                                       LoadLocString(IDS_DLG_EXEC_SAVE_LOG, L"Save Log...").c_str());
+    if (!path.empty()) {
+        std::string utf8 = WideToUtf8(logText);
+        std::ofstream out(path.c_str(), std::ios::binary | std::ios::trunc);
+        if (out && out.write(utf8.data(), static_cast<std::streamsize>(utf8.size()))) {
+            out.close();
+            ShowSavedFilePathDialog(hDlg,
+                                    LoadLocString(IDS_APP_TITLE, L"OTVDM Setup"),
+                                    LoadLocString(IDS_DLG_SAVED_LOG_MSG, L"Saved log file:"),
+                                    path);
+        } else {
+            ShowSavedFilePathDialog(hDlg,
+                                    LoadLocString(IDS_ERR_SAVE_TITLE, L"Save Error"),
+                                    LoadLocString(IDS_ERR_SAVE_LOG_MSG, L"Failed to save log file:"),
+                                    path, true);
+        }
+    }
+}
+
 void StartCheckedInstallSteps(HWND hDlg, WizardContext* ctx, ExecStepsState* st) {
     if (!ctx || !st || st->running.exchange(true)) return;
     st->cancelRequested = false;
@@ -3419,6 +3707,7 @@ void StartCheckedInstallSteps(HWND hDlg, WizardContext* ctx, ExecStepsState* st)
     EnableWindow(GetDlgItem(hDlg, IDC_BTN_SAVE_PLAN), FALSE);
     PopulateExecSteps(hDlg, st);
     SetDlgItemTextW(hDlg, IDC_EDIT_LOG, L"");
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_SAVE_LOG), FALSE);
     SendDlgItemMessageW(hDlg, IDC_PROGRESS_BAR, PBM_SETPOS, 0, 0);
 
     bool doOtvdm = st->stepInstallOtvdm;
@@ -3495,9 +3784,11 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
         static const CtrlLocEntry kExecLoc[] = {
             {IDC_BTN_EXEC_ADD_APP, IDS_DLG_EXEC_ADD_APP, L"Add 16-bit Application..."},
             {IDC_BTN_EXEC_LOAD,    IDS_DLG_EXEC_LOAD,    L"Add .otvdm file..."},
-            {IDC_BTN_SAVE_PLAN,    IDS_DLG_EXEC_SAVE,    L"Save to .otvdm file..."},
+            {IDC_BTN_SAVE_PLAN,    IDS_DLG_EXEC_SAVE,     L"Save to .otvdm file..."},
+            {IDC_BTN_SAVE_LOG,     IDS_DLG_EXEC_SAVE_LOG, L"Save Log..."},
         };
         LocalizeDialog(hDlg, 0, nullptr, kExecLoc);
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_SAVE_LOG), FALSE);
         execSt->wiz = ctx;
         execSt->hPage = hDlg;
         execSt->hFont = reinterpret_cast<HFONT>(SendMessageW(hDlg, WM_GETFONT, 0, 0));
@@ -3621,6 +3912,9 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
                         std::wstring full = ResolvePathRelativeToOtvdmDir(ctx->loadedPlanDir, raw);
                         if (full.empty()) full = raw;
                         app.otvdmPath = WideToUtf8(MakeRelativeOtvdmPath(saveDir, full));
+                    } else if (app.sourceType != otvdm_const::kSourceOtvdm) {
+                        RelativizeScriptForSave(ctx->loadedPlanDir, saveDir, app.postInstallScript);
+                        RelativizeScriptForSave(ctx->loadedPlanDir, saveDir, app.preUninstallScript);
                     }
                 }
                 std::string err;
@@ -3639,6 +3933,10 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
                     ShowSavedFilePathDialog(hDlg, LoadLocString(IDS_ERR_SAVE_TITLE, L"Save Error"), errMsg, path, true);
                 }
             }
+            return TRUE;
+        }
+        if (id == IDC_BTN_SAVE_LOG) {
+            SaveEditLogToFile(hDlg, IDC_EDIT_LOG, otvdm_const::kDefaultLogName);
             return TRUE;
         }
         break;
@@ -3669,6 +3967,7 @@ INT_PTR CALLBACK ExecutePageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
             SendMessageW(hLog, EM_SETSEL, len, len);
             std::wstring msgLine = *line + L"\r\n";
             SendMessageW(hLog, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>(msgLine.c_str()));
+            EnableWindow(GetDlgItem(hDlg, IDC_BTN_SAVE_LOG), TRUE);
             delete line;
         }
         return TRUE;
@@ -4074,17 +4373,31 @@ static bool RunSelectedAppUninstalls(HWND hDlg, UninstallAppPageState* st) {
 
     bool deleteDirs = (IsDlgButtonChecked(hDlg, IDC_CHK_UNINST_APP_FILES) == BST_CHECKED);
     HWND hSheet = GetParent(hDlg);
+    HWND hLog = GetDlgItem(hDlg, IDC_EDIT_UNINST_LOG);
+    SetDlgItemTextW(hDlg, IDC_EDIT_UNINST_LOG, L"");
+    EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_SAVE_LOG), FALSE);
+    auto appendLog = [&](const std::wstring& line) {
+        if (!hLog) return;
+        int len = GetWindowTextLengthW(hLog);
+        SendMessageW(hLog, EM_SETSEL, len, len);
+        std::wstring msgLine = line + L"\r\n";
+        SendMessageW(hLog, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>(msgLine.c_str()));
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_SAVE_LOG), TRUE);
+        UpdateWindow(hLog);
+    };
     std::wstring allSummaries, allErrors;
     int okCount = 0;
     for (int sel : selectedIndices) {
         std::wstring summary, err;
-        if (PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err)) {
+        if (PerformAppUninstall(st->entries[sel], st->wiz->existing.installDir, deleteDirs, summary, err, appendLog)) {
             ++okCount;
             if (!summary.empty()) {
+                appendLog(summary);
                 if (!allSummaries.empty()) allSummaries += L"\r\n\r\n";
                 allSummaries += summary;
             }
         } else if (!err.empty()) {
+            appendLog(L"Error: " + err);
             if (!allErrors.empty()) allErrors += L"\r\n\r\n";
             allErrors += err;
         }
@@ -4118,9 +4431,11 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
             {IDC_LBL_UNINST_APP_LIST,    IDS_DLG_UNINST_APP_LIST,    L"Detected 16-bit / OTVDM-installed applications:"},
             {IDC_BTN_UNINST_APP_BROWSE,  IDS_DLG_UNINST_APP_BROWSE,  L"Browse .exe/.otvdm..."},
             {IDC_CHK_UNINST_APP_FILES,   IDS_DLG_UNINST_APP_FILES,   L"Remove leftover application folder and copied ISO, if present"},
+            {IDC_BTN_UNINST_SAVE_LOG,    IDS_DLG_EXEC_SAVE_LOG,      L"Save Log..."},
         };
         LocalizeDialog(hDlg, 0, nullptr, kUninstAppLoc);
         CheckDlgButton(hDlg, IDC_CHK_UNINST_APP_FILES, BST_CHECKED);
+        EnableWindow(GetDlgItem(hDlg, IDC_BTN_UNINST_SAVE_LOG), FALSE);
 
         HWND hList = GetDlgItem(hDlg, IDC_LIST_UNINST_APPS);
         if (hList) {
@@ -4177,6 +4492,10 @@ INT_PTR CALLBACK UninstallAppPageProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
     }
     case WM_COMMAND:
         if (!st) break;
+        if (LOWORD(wParam) == IDC_BTN_UNINST_SAVE_LOG) {
+            SaveEditLogToFile(hDlg, IDC_EDIT_UNINST_LOG, otvdm_const::kDefaultUninstallLogName);
+            return TRUE;
+        }
         if (LOWORD(wParam) == IDC_BTN_UNINST_APP_BROWSE) {
             std::wstring title = LoadLocString(IDS_UNINST_APP_BROWSE_TITLE,
                                                L"Select Uninstaller, App Exe, or .otvdm File");

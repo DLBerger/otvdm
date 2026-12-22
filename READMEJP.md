@@ -8,7 +8,7 @@
 
 # 実行方法
 
-+ `VCRUNTIME140.dll` が見つからないというエラーが出る場合は、[Microsoft Visual C++ 再頒布可能パッケージ (32-bit)](https://aka.ms/vs/17/release/vc_redist.x86.exe) をインストールしてください。
++ `otvdm-setup.exe` は MSVC ランタイムを静的リンク（`/MT`）しているため、Visual C++ 再頒布可能パッケージなしで動作します。ポータブル ZIP 版のバイナリを実行して `VCRUNTIME140.dll` が見つからないというエラーが出る場合のみ、[Microsoft Visual C++ 再頒布可能パッケージ (32-bit)](https://aka.ms/vs/17/release/vc_redist.x86.exe) をインストールしてください。
 + Win16 実行ファイルを `otvdm.exe`（コンソールあり）または `otvdmw.exe`（コンソールなし）にドラッグ＆ドロップしてください。
 
 # インストール方法
@@ -16,11 +16,13 @@
 ## 方法 1: スタンドアロンインストーラー (`otvdm-setup`, 推奨)
 
 + 最新リリースから `otvdm-setup-v<version>.exe`（またはビルド出力の `otvdm-setup.exe`）をダウンロードして実行します。
-+ ウィザードでは以下の操作を行えます：
-  + **OTVDM のインストール／アップグレード**（デフォルトは `%ProgramFiles(x86)%\otvdm` または既存のインストール先）。
++ ウィザードでは以下の 6 つの操作を行えます（画面の表示順）：
+  + **OTVDM のインストール／アップグレード**（デフォルトは `%SystemDrive%\otvdm`（例: `C:\otvdm`）または既存のインストール先）。静的リンク（`/MT`）のためクリーンな Windows 10/11 でも `VCRUNTIME140.dll` 不要で動作します。オプションの `.hlp` ファイルへの **OTVDM Help Viewer (`otvdmhlp.exe`)** 登録（Windows 10/11 では既定アプリ設定／「プログラムから開く」での選択が必要な旨の注記付き、アンインストール時に元の関連付けを復元）、スタートメニューショートカット（`OTVDM Setup`, `OTVDM Configuration (otvdm.ini)`, `OTVDM README`, `Uninstall OTVDM`）、および 16-bit NE 実行ファイルのアイコンを `.ico` へ自動抽出してスタートメニュー／デスクトップ／タスクバーの `.lnk` ショートカットへ適用する機能を備えています。
   + **既存の `otvdm.ini` 設定の変更**: 現在の `otvdm.ini` を読み込み、カテゴリ別の詳細エディタで編集してインストール先へ保存します（`otvdm.ini.bak` を自動バックアップ）。
-  + **16-bit アプリケーションのインストールと操作記録（`.otvdm` 再生ファイル）**: `.exe` および `.iso`（マウント、コピー展開、非 2048 バイトセクタ ISO の一時／恒久 2048 バイト変換）に対応し、`controlId`・キャプション・`childIndex`・UI Automation を用いた解像度非依存の操作記録・再生、アプリフォルダー指定時の事前アプリ別 `otvdm.ini` 作成（`-ini=` / `OTVDM_INI`）、**16-bit インストーラー付き 32-bit アプリ**（`WINDIR=%SystemRoot%`・`INIDir=%SystemRoot%`・`EnableRegistryRedirection=0`）をサポートします。
-  + **16-bit アプリケーションのアンインストール**、**`.otvdm` 再生ファイルの読み込み・実行**（`.otvdm` ファイル関連付け対応）、および **OTVDM のアンインストール**。
+  + **OTVDM のアンインストール**: 単一の **Uninstall** ボタンで `NtVdm64`・`otvdm_overlay.dll`・`.otvdm` 関連付け・管理対象の `.hlp` 関連付け・ショートカットを削除します。`otvdm_overlay.dll` などロック中のファイルは一時フォルダーへ移動し、`MoveFileExW(..., MOVEFILE_DELAY_UNTIL_REBOOT)` で次回再起動時に削除を予約するため、エクスプローラーを再起動せずにインストールフォルダーを空にできます。
+  + **既存の `.otvdm` ファイルのインストール／変更**（**OTVDM のアンインストール**の直後に配置；`.otvdm` のダブルクリックでもこの画面を開きます）。ネストされた `.otvdm` ファイル（`sourceType: "otvdm"`、最大深さ 16）と相対パス（**Use relative paths** チェックボックスおよび再帰的サフィックス探索）に対応しています。
+  + **16-bit アプリケーションのインストールと操作記録**: `.exe` および `.iso`（マウント、コピー展開、非 2048 バイトセクタ ISO の一時／恒久 2048 バイト変換）に対応し、`controlId`・キャプション・`childIndex`・UI Automation を用いた解像度非依存の操作記録・再生、アプリフォルダー指定時の事前アプリ別 `otvdm.ini` 作成（`-ini=` / `OTVDM_INI`、`WINDIR=.\WINDOWS` は自動で隠しフォルダー化）、**16-bit インストーラー付き 32-bit アプリ**（`WINDIR=%SystemRoot%`・`INIDir=%SystemRoot%`・`EnableRegistryRedirection=0`）をサポートします。さらに **Post-install script, Post-install elevated run, and Pre-uninstall script** ダイアログで `.bat`/`.cmd`/`.ps1` の昇格スクリプト実行（`OTVDM_*` 環境変数、ライブコンソール表示＋ログへの同時キャプチャ、非 0 終了時は警告して継続）、インストール後の昇格プログラム実行、`<App Folder>\otvdm-pre-uninstall.<ext>` への事前アンインストールスクリプト配置、**Add `.otvdm` file...** / **Save to `.otvdm` file...** / **Save Log...**（`otvdm-setup.log`）を備えています。
+  + **16-bit アプリケーションのアンインストール**: 進行状況ダイアログ付きの非同期スキャン、中央配置の **Browse `.exe`/`.otvdm`...**、保護ディレクトリ判定と非 16-bit 実行ファイルに対する二重確認（既定 **No**）、事前アンインストールスクリプトの昇格実行、ライブ **Uninstall Log** 表示、および **Save Log...**（`otvdm-uninstall.log`）に対応しています。
 + `TEST16.EXE`（動作確認）および `otvdm.ini` の `[WinDirPrograms]` セクション（リダイレクトされた `WINDIR` 上の未存在実行ファイルを `otvdmhlp.exe` やネイティブの `%SystemRoot%\notepad.exe` 等へフォールバック）を備えています。
 
 ## 方法 2: ポータブル ZIP / 手動 INF

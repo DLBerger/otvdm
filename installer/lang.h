@@ -70,6 +70,7 @@
 #define IDS_DLG_EXEC_ADD_APP        2130
 #define IDS_DLG_EXEC_LOAD           2131
 #define IDS_DLG_EXEC_SAVE           2132
+#define IDS_DLG_EXEC_SAVE_LOG       2291
 #define IDS_STEP_INSTALL_OTVDM      2133
 #define IDS_STEP_UPGRADE_OTVDM      2134
 #define IDS_STEP_TEST_16            2135
@@ -184,6 +185,29 @@
 #define IDS_DLG_WELCOME_RAD_OPEN_OTVDM 2265
 #define IDS_DLG_APP_SAVE_OTVDM      2266
 #define IDS_CHK_USE_REL_PATHS       2267
+#define IDS_DLG_APP_POST_GRP        2268
+#define IDS_DLG_APP_POST_EXE        2269
+#define IDS_DLG_APP_POST_ARGS       2270
+#define IDS_DLG_APP_POST_AUTOCLOSE  2271
+#define IDS_BROWSE_POST_EXE         2272
+#define IDS_DLG_APP_SCRIPTS_BTN     2273
+#define IDS_DLG_SCRIPTS_CAP         2274
+#define IDS_DLG_SCRIPTS_POST_GRP    2275
+#define IDS_DLG_SCRIPTS_SCRIPT_LBL  2276
+#define IDS_DLG_SCRIPTS_SHOW_CON    2277
+#define IDS_DLG_SCRIPTS_PRE_GRP     2278
+#define IDS_DLG_SCRIPTS_SHOW_CON_UNINST 2279
+#define IDS_DLG_SCRIPTS_HELP_GRP    2280
+#define IDS_DLG_SCRIPTS_HELP_1      2281
+#define IDS_BROWSE_POST_SCRIPT      2282
+#define IDS_BROWSE_PRE_UNINST_SCRIPT 2283
+#define IDS_DLG_SCRIPTS_HELP_2      2284
+#define IDS_DLG_SCRIPTS_HELP_3      2285
+#define IDS_DLG_SCRIPTS_HELP_4      2286
+#define IDS_DLG_SCRIPTS_HELP_5      2287
+#define IDS_DLG_SCRIPTS_HELP_6      2288
+#define IDS_DLG_SAVED_LOG_MSG       2289
+#define IDS_ERR_SAVE_LOG_MSG        2290
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

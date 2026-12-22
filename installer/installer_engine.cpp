@@ -917,6 +917,155 @@ bool ExecuteOtvdmStep(const OtvdmPlan& plan,
     return true;
 }
 
+static bool RunPostInstallElevated(const AppInstallPlan& app,
+                                   const std::wstring& targetAppDir,
+                                   const std::wstring& hostExe,
+                                   const std::atomic<bool>* cancelFlag,
+                                   std::wstring& errorOut,
+                                   const EngineLogCallback& onLog) {
+    auto log = [&](const std::wstring& m) { if (onLog) onLog(m); };
+    auto isCancelled = [&]() { return cancelFlag && cancelFlag->load(); };
+
+    std::wstring postExeRaw = Utf8ToWide(app.postInstallExe);
+    while (!postExeRaw.empty() && iswspace(postExeRaw.back())) postExeRaw.pop_back();
+    size_t lead = 0;
+    while (lead < postExeRaw.size() && iswspace(postExeRaw[lead])) ++lead;
+    postExeRaw.erase(0, lead);
+    if (postExeRaw.empty()) return true;
+
+    std::wstring resolvedPostExe;
+    if (fs::path(postExeRaw).is_absolute()) {
+        resolvedPostExe = postExeRaw;
+    } else if (!targetAppDir.empty()) {
+        resolvedPostExe = (fs::path(targetAppDir) / postExeRaw).wstring();
+    } else {
+        resolvedPostExe = postExeRaw;
+    }
+
+    std::error_code ec;
+    if (!fs::exists(resolvedPostExe, ec)) {
+        errorOut = L"Post-install program not found: " + resolvedPostExe;
+        return false;
+    }
+
+    std::wstring postArgs = Utf8ToWide(app.postInstallArgs);
+    std::wstring postWorkDir = fs::path(resolvedPostExe).parent_path().wstring();
+    log(L"Running post-install program elevated: " + resolvedPostExe);
+
+    std::wstring cmdLine;
+    if (Is16BitNeExecutable(resolvedPostExe)) {
+        cmdLine = L"\"" + hostExe + L"\" \"" + resolvedPostExe + L"\"";
+        if (!postArgs.empty()) cmdLine += L" " + postArgs;
+    } else {
+        cmdLine = L"\"" + resolvedPostExe + L"\"";
+        if (!postArgs.empty()) cmdLine += L" " + postArgs;
+    }
+    std::vector<wchar_t> cmdBuf(cmdLine.begin(), cmdLine.end());
+    cmdBuf.push_back(L'\0');
+
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    AllowSetForegroundWindow(ASFW_ANY);
+    if (!CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                        postWorkDir.empty() ? nullptr : postWorkDir.c_str(), &si, &pi)) {
+        errorOut = L"Failed to launch post-install program: " + resolvedPostExe +
+                   L" (Win32 error " + std::to_wstring(GetLastError()) + L").";
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    struct ProcGuard {
+        HANDLE h;
+        ~ProcGuard() { if (h) CloseHandle(h); }
+    } procGuard{pi.hProcess};
+    const DWORD targetPid = pi.dwProcessId;
+
+    auto waitExited = [&](DWORD ms) -> bool {
+        return WaitForSingleObject(pi.hProcess, ms) == WAIT_OBJECT_0;
+    };
+
+    auto collectVisibleWindows = [&](std::vector<HWND>& outWins) {
+        outWins.clear();
+        struct EnumCtx {
+            DWORD pid;
+            std::vector<HWND>* wins;
+        } ctx{targetPid, &outWins};
+        EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
+            auto* c = reinterpret_cast<EnumCtx*>(lp);
+            DWORD pid = 0;
+            GetWindowThreadProcessId(hwnd, &pid);
+            if (pid == c->pid && IsWindowVisible(hwnd)) {
+                c->wins->push_back(hwnd);
+            }
+            return TRUE;
+        }, reinterpret_cast<LPARAM>(&ctx));
+    };
+
+    if (!app.postInstallAutoClose) {
+        log(L"Waiting for post-install program to exit...");
+        while (!waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+            if (isCancelled()) {
+                TerminateProcess(pi.hProcess, 1);
+                errorOut = L"Cancelled by user.";
+                return false;
+            }
+        }
+        log(L"Post-install program exited.");
+        return true;
+    }
+
+    log(L"Waiting for post-install program to initialize...");
+    ULONGLONG startTick = GetTickCount64();
+    bool sawWindow = false;
+    while (GetTickCount64() - startTick < static_cast<ULONGLONG>(otvdm_const::kPostInstallWindowTimeoutMs)) {
+        if (waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+            log(L"Post-install program exited.");
+            return true;
+        }
+        if (isCancelled()) {
+            TerminateProcess(pi.hProcess, 1);
+            errorOut = L"Cancelled by user.";
+            return false;
+        }
+        std::vector<HWND> wins;
+        collectVisibleWindows(wins);
+        if (!wins.empty()) {
+            sawWindow = true;
+            break;
+        }
+    }
+
+    if (sawWindow) {
+        int waited = 0;
+        while (waited < otvdm_const::kPostInstallSettleMs) {
+            if (waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+                log(L"Post-install program exited.");
+                return true;
+            }
+            if (isCancelled()) {
+                TerminateProcess(pi.hProcess, 1);
+                errorOut = L"Cancelled by user.";
+                return false;
+            }
+            waited += otvdm_const::kPostInstallPollMs;
+        }
+        std::vector<HWND> wins;
+        collectVisibleWindows(wins);
+        for (HWND hwnd : wins) {
+            PostMessageW(hwnd, WM_CLOSE, 0, 0);
+        }
+        if (!waitExited(static_cast<DWORD>(otvdm_const::kPostInstallCloseTimeoutMs))) {
+            TerminateProcess(pi.hProcess, 1);
+        }
+        log(L"Post-install program exited.");
+        return true;
+    }
+
+    log(L"Timed out waiting for post-install program window; terminating process.");
+    TerminateProcess(pi.hProcess, 1);
+    return true;
+}
+
 static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
                                          size_t appIndex,
                                          const std::wstring& planBaseDir,
@@ -1171,19 +1320,58 @@ static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
             }
         }
 
+        if (targetAppDir.empty()) {
+            auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
+            if (!newDirs.empty()) targetAppDir = newDirs.front();
+        }
+
+        std::wstring preUninstallDest;
+        if (!app.preUninstallScript.empty()) {
+            std::wstring rawPre = Utf8ToWide(app.preUninstallScript);
+            std::wstring resolvedPre = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPre);
+            if (resolvedPre.empty()) resolvedPre = rawPre;
+            std::error_code ec;
+            if (!fs::exists(resolvedPre, ec) || !fs::is_regular_file(resolvedPre, ec)) {
+                errorOut = L"Pre-uninstall script not found: " + rawPre;
+                return false;
+            }
+            std::wstring ext = fs::path(resolvedPre).extension().wstring();
+            for (wchar_t& ch : ext) ch = static_cast<wchar_t>(towlower(ch));
+            if (ext != otvdm_const::kExtBat && ext != otvdm_const::kExtCmd && ext != otvdm_const::kExtPs1) {
+                errorOut = L"Unsupported pre-uninstall script type (" + ext + L"). Expected .bat, .cmd, or .ps1.";
+                return false;
+            }
+            if (!targetAppDir.empty()) {
+                const wchar_t* oldExts[] = {otvdm_const::kExtBat, otvdm_const::kExtCmd, otvdm_const::kExtPs1};
+                for (const wchar_t* oe : oldExts) {
+                    ec.clear();
+                    fs::remove(fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + oe), ec);
+                }
+                fs::path dst = fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + ext);
+                if (CopyFileW(resolvedPre.c_str(), dst.c_str(), FALSE)) {
+                    preUninstallDest = dst.wstring();
+                    log(L"Copied pre-uninstall script to: " + preUninstallDest);
+                } else {
+                    errorOut = L"Failed to copy pre-uninstall script to " + dst.wstring() +
+                               L" (Win32 error " + std::to_wstring(GetLastError()) + L").";
+                    return false;
+                }
+            } else {
+                log(L"Warning: Could not determine application folder; pre-uninstall script was not copied.");
+            }
+        }
+
         std::vector<std::wstring> wrappedNames;
         if (WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, &wrappedNames,
-                                            isIsoCopy ? isoCopyDir : L"") > 0) {
+                                            isIsoCopy ? isoCopyDir : L"",
+                                            preUninstallDest,
+                                            app.preUninstallScriptShowConsole) > 0) {
             for (const auto& wn : wrappedNames) {
                 log(L"Enabled UAC elevation for Windows Uninstall entry: " + wn);
             }
         }
 
         if (!effectiveOverrides.empty() && !app.is32BitWith16BitInstaller && !wroteIniBeforeLaunch) {
-            if (targetAppDir.empty()) {
-                auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
-                if (!newDirs.empty()) targetAppDir = newDirs.front();
-            }
             if (!targetAppDir.empty()) {
                 std::wstring writtenIni;
                 if (!WritePerAppOtvdmIni(otvdmDir, targetAppDir, effectiveOverrides, writtenIni, errorOut)) {
@@ -1195,15 +1383,42 @@ static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
             }
         }
 
-        if (targetAppDir.empty()) {
-            auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
-            if (!newDirs.empty()) targetAppDir = newDirs.front();
-        }
         if (!targetAppDir.empty()) {
             int fixedLnks = Fix16BitShortcutIcons(targetAppDir);
             if (fixedLnks > 0) {
                 log(L"Updated " + std::to_wstring(fixedLnks) + L" shortcut icon(s) from 16-bit NE resources.");
             }
+        }
+
+        if (!app.postInstallScript.empty()) {
+            std::wstring rawPost = Utf8ToWide(app.postInstallScript);
+            std::wstring resolvedPost = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPost);
+            if (resolvedPost.empty()) resolvedPost = rawPost;
+            std::error_code ec;
+            if (!fs::exists(resolvedPost, ec) || !fs::is_regular_file(resolvedPost, ec)) {
+                errorOut = L"Post-install script not found: " + rawPost;
+                return false;
+            }
+            ScriptEnvContext envCtx;
+            envCtx.otvdmDir = otvdmDir;
+            envCtx.appName = appName;
+            envCtx.appDir = targetAppDir;
+            envCtx.sourceDir = workDir;
+            envCtx.planDir = planBaseDir;
+            std::wstring scriptWorkDir = !targetAppDir.empty() ? targetAppDir : workDir;
+            log(L"Running post-install script elevated: " + resolvedPost);
+            DWORD scriptExit = 0;
+            if (!RunElevatedScript(resolvedPost, scriptWorkDir, app.postInstallScriptShowConsole,
+                                   envCtx, cancelFlag, scriptExit, errorOut, onLog)) {
+                return false;
+            }
+            if (scriptExit != 0) {
+                log(L"Warning: Post-install script exited with code " + std::to_wstring(scriptExit) + L" (continuing).");
+            }
+        }
+
+        if (!RunPostInstallElevated(app, targetAppDir, hostExe, cancelFlag, errorOut, onLog)) {
+            return false;
         }
 
         prog(100);

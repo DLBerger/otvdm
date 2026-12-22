@@ -23,7 +23,7 @@ The upgraded `otvdm-setup.exe` will support:
 
 * **Why:**
   * Zero external runtimes (no Windows App SDK, .NET, or WebView2 runtime required)—works on fresh Windows 10/11 VMs and future Windows releases.
-  * Single-file ~2 MB executable with static CRT (`/MT`) and UAC `requireAdministrator` manifest.
+  * Single-file self-contained executable with static CRT (`/MT`, enabled via `cmake_policy(SET CMP0091 NEW)` in root `CMakeLists.txt` so `otvdm-setup.exe` has zero `VCRUNTIME140.dll` / `MSVCP140.dll` dependency on clean Windows 10/11 systems) and UAC `requireAdministrator` manifest.
   * Native C++ Win32 integration with `SetWinEventHook`, Win32 Job Objects, `virtdisk.dll`, and `HWND` inspection.
   * Modern Windows 10/11 look via `PSH_AEROWIZARD`, `Segoe UI`, Per-Monitor v2 DPI awareness (`DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`), and `DwmSetWindowAttribute` (rounded corners / dark titlebar support where applicable).
 
@@ -34,7 +34,7 @@ The upgraded `otvdm-setup.exe` will support:
 Currently implemented in `d:\GitHub\otvdm\installer\`:
 * `CMakeLists.txt` — builds `otvdm-setup.exe` (statically linked CRT, UAC `requireAdministrator`, embedded `otvdm-v<ver>.zip` `RCDATA` payload) and `otvdm-ini-merge-test.exe`.
 * `ini_merge.h` / `ini_merge.cpp` — comment-preserving smart merger for `otvdm.ini`.
-* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views, manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, `Uninstall\OTVDM`, the 64-bit `otvdm_overlay.dll` `16`-badge `IShellIconOverlayIdentifier`, `.otvdm` (`otvdm.playback`) file association, `DisplayIcon` repair (using `otvdm-setup.exe,0` fallback), and 16-bit app uninstall discovery/execution.
+* `registry.h` / `registry.cpp` — detects existing `otvdm` installs across 32-bit/64-bit views, manages `NtVdm64\0OTVDM`, legacy `NtVdm64\OTVDM`, `Uninstall\OTVDM`, the 64-bit `otvdm_overlay.dll` `16`-badge `IShellIconOverlayIdentifier`, `.otvdm` (`otvdm.playback`) file association, `.hlp` (`otvdm.hlpfile` / `Applications\otvdmhlp.exe`) registration with backup/restore, `Fix16BitShortcutIcons` (NE icon extraction to `.ico` + `.lnk` updates), `RunElevatedScript` (`AllocConsole()` + pipe tee with `\r` collapsing), `DisplayIcon` repair (`otvdm-setup.exe,0` fallback), and 16-bit app uninstall discovery/execution with live `onLog` callback and pre-uninstall script support.
 * `main.cpp` / `installer.rc` / `resource.h` / `installer.manifest` — current single-dialog GUI + CLI (`/install`, `/uninstall`, `/silent`, `/dir=`, etc.).
 
 ---
@@ -51,8 +51,8 @@ installer/
 ├── otvdm_setup.ico             # Transparent multi-resolution installer icon
 ├── constants.h                 # Shared string/path/UI constants
 ├── main.cpp                    # Entry point, CLI / playback dispatch, wizard launch
-├── installer_engine.h / .cpp   # Install, uninstall, ScopedAppIniLaunch, WritePerAppOtvdmIni, ExecuteOtvdmPlan
-├── ui_wizard.h / .cpp          # PSH_AEROWIZARD host, 6 wizard pages, INI/ISO/Record modals
+├── installer_engine.h / .cpp   # Install, uninstall (TEMP reboot move for locked files), ScopedAppIniLaunch, WritePerAppOtvdmIni, RunPostInstallElevated, ExecuteOtvdmPlan
+├── ui_wizard.h / .cpp          # PSH_AEROWIZARD host, 6 wizard pages, INI/ISO/Record/Scripts modals, shared SaveEditLogToFile
 ├── lang.h / .cpp & lang/       # Per-language UTF-8 STRINGTABLE .rc files
 ├── ini_merge.h / .cpp          # Comment-preserving smart INI merger
 ├── ini_model.h / .cpp          # Typed schema for otvdm.ini options + visual editor binding
@@ -76,20 +76,21 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
 
 1. **Page 1 — Welcome & Action Picker (`IDD_PAGE_WELCOME`)**
    * Displays detected `otvdm` installation status (version, path, console mode, `otvdm.ini` presence).
-   * Radio / Command-link choices:
-     * **Install or Upgrade OTVDM** (and optionally configure `otvdm.ini` & install apps)
-     * **Modify Existing `otvdm.ini`** (jumps straight to Page 3, or Page 4 if also adding apps)
-     * **Install / Record Applications Only** (uses existing `otvdm` installation, jumps to Page 4)
-     * **Uninstall OTVDM** (jumps to Page 6)
-     * **Uninstall 16-bit Application** (jumps to `IDD_PAGE_UNINSTALL_APP`, discovers OTVDM-managed and 16-bit NE Uninstall entries or browses `.exe`/`.otvdm`)
-     * **Load & Run Playback File (`.otvdm`)** (file picker -> jumps to Page 5 in playback mode)
+   * Radio choices in order:
+     * **Install or upgrade OTVDM (with optional apps)**
+     * **Modify existing `otvdm.ini` configuration**
+     * **Uninstall OTVDM** (`IDD_PAGE_UNINSTALL`)
+     * **Install or modify an existing `.otvdm` file** (file picker -> jumps to `IDD_PAGE_EXECUTE`; matches double-clicking a `.otvdm` file)
+     * **Install and record 16-bit applications** (jumps to `IDD_PAGE_EXECUTE`)
+     * **Uninstall 16-bit applications** (`IDD_PAGE_UNINSTALL_APP`)
 
 2. **Page 2 — OTVDM Install / Upgrade Options (`IDD_PAGE_INSTALL_OPTS`)**
-   * Target directory + Browse button.
+   * Target directory + Browse button (defaults to `%SystemDrive%\otvdm` or existing install dir).
    * Hide console window (`otvdmw.exe`) vs. Show console (`otvdm.exe`).
    * Smart-merge existing `otvdm.ini` (with `.bak` backup).
    * Preserve `WINDOWS\WIN.INI`, `WINDOWS\SYSTEM.INI`, `WINDOWS\SYSTEM\MIDIMAP.CFG`.
-   * Create Start Menu shortcuts.
+   * Create Start Menu shortcuts (`OTVDM Setup`, `OTVDM Configuration (otvdm.ini)`, `OTVDM README`, `Uninstall OTVDM`).
+   * Register **OTVDM Help Viewer (`otvdmhlp.exe`)** for `.hlp` files (with Windows 10/11 Open With / Default Apps note; removes stale `winhlp32.exe` on upgrade and restores previous association on uninstall).
 
 3. **Page 3 — Main `otvdm.ini` Customizer (`IDD_PAGE_INI_EDITOR`)**
    * Reusable `IniEditorDialog` / embedded panel grouped by category:
@@ -101,31 +102,21 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
    * Supports "Use Default (commented)" vs. explicit override per key, with each row showing `Setting`, a clickable circled `(i)` info icon, `Current Value`, and an inline dropdown chevron (`TrackPopupMenu`) for bool/enum options or an edit-box indicator opening `IDD_INI_FIELD_EDIT` for complex values.
    * Applies edits through `MergeOtvdmIniContent` so all documentation comments in `otvdm.ini` are preserved.
 
-4. **Page 4 — Application Queue & Live Recorder (`IDD_PAGE_APPS`)**
-   * ListView of `0..N` queued applications (`Name`, `Source (ISO/EXE)`, `Recorded Steps`, `Custom otvdm.ini`).
-   * **Add / Edit App Dialog:**
-     * App display name (optional).
-     * Source type: **ISO Image** or **Executable (`SETUP.EXE` / `.exe`)**.
-     * For ISO:
-       * **ISO Handling Mode:**
-         * **Mount ISO directly** (via `virtdisk.dll` / `Mount-DiskImage`).
-         * **Copy / Extract ISO contents to folder** (for legacy ISOs that fail to mount on current Windows, or when installing from a local copy): copies/extracts the ISO contents to a folder **suggested by the installer** (e.g., `<otvdm>\sources\<AppName>` or `%LOCALAPPDATA%\otvdm\sources\<AppName>`) and **modifiable by the user**, with a **"Temporary"** checkbox (checked by default) to delete the copied folder after installation finishes.
-       * Auto-parse `AUTORUN.INF` (`[autorun] open=...` / `shellexecute=...`), falling back to `SETUP.EXE` / `INSTALL.EXE` or letting the user browse inside the mounted/extracted ISO.
-     * Optional **Per-App `otvdm.ini`** checkbox + **"Edit App `otvdm.ini`..."** button (reuses the Page 3 editor).
-       * Note: Per `krnl386/conf.c`, `otvdm` checks `<program_dir>\otvdm.ini` before the global `otvdm.ini`, so placing `otvdm.ini` in the app's installed directory automatically scopes those settings to that app.
-     * **"Launch & Record Install..."** button:
-       * Ensures `otvdm` is ready (if `otvdm` isn't installed yet, offers to install `otvdm` to a staging/target folder first, or uses existing install).
-       * Mounts ISO (if applicable), starts `process_watch` + `ui_recorder`, launches the installer via `otvdmw.exe` / `otvdm.exe`, shows a compact floating/docked **Recording Status Bar** (event count, Pause/Resume, Stop), and records user steps + detects newly created app folder(s) upon exit.
-     * Allows inspecting/editing/deleting recorded steps (e.g., masking or editing entered text/paths) before saving.
+4. **Page 4 — Install (`IDD_PAGE_EXECUTE`) & App Configuration (`IDD_APP_EDIT`, `IDD_APP_SCRIPTS`)**
+   * Unified scrolling step checklist (`Install/Upgrade OTVDM`, `Test 16-bit App`, and `0..N` application or nested `.otvdm` steps with **Edit...**, delete, and reorder buttons).
+   * Toolbar: **Add 16-bit Application...**, **Add `.otvdm` file...** (appends nested `.otvdm` with **Use relative paths** checkbox), and **Save to `.otvdm` file...** (smart default filename).
+   * **Configure 16-bit Application (`IDD_APP_EDIT`):** ISO/EXE source, ISO handling mode (mount / copy / non-2048-byte conversion), **32-bit application with 16-bit installer**, per-app `otvdm.ini` (`WINDIR=.\WINDOWS` hidden, `INIDir=.`), **Launch & Record**, **Save to `.otvdm` file...**, and centered **"Post-install script, Post-install elevated run, and Pre-uninstall script..."** button.
+   * **Scripts & Post-Install Modal (`IDD_APP_SCRIPTS`):** Configures post-install `.bat`/`.cmd`/`.ps1` script (elevated, `OTVDM_*` env vars, live console window + simultaneous log capture), post-install elevated `.exe` (args + auto-close), pre-uninstall `.bat`/`.cmd`/`.ps1` script (copied to `<App Folder>\otvdm-pre-uninstall.<ext>`), and includes a scrollable **How Scripts Run** reference.
+   * Live progress bar, scrollable log box, and **Save Log...** (`IDC_BTN_SAVE_LOG`, defaulting to `otvdm-setup.log`).
 
-5. **Page 5 — Review, Save Playback File & Execute (`IDD_PAGE_EXECUTE`)**
-   * Summary of planned actions (`otvdm` install/upgrade, main `otvdm.ini` overrides, `N` apps).
-   * **"Save Playback File (.otvdm)..."** button.
-   * **"Run Now"** / Finish button executing the full pipeline with a live progress bar and scrollable log.
+5. **Page 5 — Uninstall OTVDM (`IDD_PAGE_UNINSTALL`)**
+   * Shows detected installation details and single **Uninstall** wizard button.
+   * Restores OTVDM-managed `.hlp` association, removes shortcuts and registry keys, and optionally deletes installed files (staging locked files like `otvdm_overlay.dll` to a temp folder with `MoveFileExW(..., MOVEFILE_DELAY_UNTIL_REBOOT)` and scheduling self-delete if run from inside the install folder).
 
-6. **Page 6 — Uninstall (`IDD_PAGE_UNINSTALL`)**
-   * Shows detected installation details.
-   * Option to delete installed program files from disk (with self-delete scheduling if running from the install directory).
+6. **Page 6 — Uninstall 16-bit Applications (`IDD_PAGE_UNINSTALL_APP`)**
+   * Shows `IDD_SCAN_PROGRESS` marquee dialog while asynchronously discovering OTVDM-managed and 16-bit NE Uninstall entries.
+   * Centered **Browse `.exe`/`.otvdm`...** button (with duplicate focusing, protected-directory checks, and double confirmation prompts defaulting to **No** for non-16-bit/uninstallerless executables).
+   * Runs elevated pre-uninstall scripts before the uninstaller, streams live progress to `IDC_EDIT_UNINST_LOG`, and provides **Save Log...** (`IDC_BTN_UNINST_SAVE_LOG`, defaulting to `otvdm-uninstall.log`).
 
 ---
 
@@ -191,7 +182,7 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
      * `SetCheck`: sends `BM_SETCHECK` / `BM_CLICK` if current state differs.
      * `ClickButton`: brings window to foreground and sends `BM_CLICK` (with `SendInput` click at control center for non-`Button` controls, or `IUIAutomation` fallback).
      * `ClickRelative` / `SendKeys`: translates percentage coordinates against current window rect and dispatches via `SendInput` (only used when neither child `HWND` nor UIA element exists).
-* Uses `ScopedAppIniLaunch` (`-ini=` + `OTVDM_INI`) before launching each installer when `perAppIniOverrides` (or `is32BitWith16BitInstaller` → `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%`, `EnableRegistryRedirection=0`) is configured, polls `WaitForAllExit` for cancellation (terminating and unwinding partial folders/ISOs on Cancel), unmounts/cleans up any mounted or temporary 2048-byte ISO, repairs missing/16-bit `DisplayIcon` and wraps any new `HKLM\...\Uninstall` entries via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (with PowerShell fallback) for Windows 11 Installed Apps & Control Panel elevation + install/ISO-folder cleanup, and writes the per-app `otvdm.ini` via `WritePerAppOtvdmIni()` (requiring OTVDM to already be installed or installed as part of the plan).
+* Uses `ScopedAppIniLaunch` (`-ini=` + `OTVDM_INI`) before launching each installer when `perAppIniOverrides` (or `is32BitWith16BitInstaller` → `WINDIR=%SystemRoot%`, `INIDir=%SystemRoot%`, `EnableRegistryRedirection=0`) is configured, polls `WaitForAllExit` for cancellation (terminating and unwinding partial folders/ISOs on Cancel), unmounts/cleans up any mounted or temporary 2048-byte ISO, copies any `preUninstallScript` to `<App Folder>\otvdm-pre-uninstall.<ext>`, repairs missing/16-bit `DisplayIcon` and wraps any new `HKLM\...\Uninstall` entries via `otvdm-setup.exe /uninstall-app=<view>:<subkey>` (recording `OtvdmPreUninstallScript`/`OtvdmPreUninstallShowConsole`, with PowerShell fallback) for Windows 11 Installed Apps & Control Panel elevation + install/ISO-folder cleanup, writes per-app `otvdm.ini` via `WritePerAppOtvdmIni()`, calls `Fix16BitShortcutIcons()`, runs any `postInstallScript` via `RunElevatedScript()` (using `CREATE_NO_WINDOW` + pipe capture, optionally allocating a console with `SC_CLOSE` disabled to tee raw output live while collapsing `\r` progress lines in the Setup log), and then runs any `postInstallExe` via `RunPostInstallElevated()` (direct `CreateProcessW` + `WaitForSingleObject(pi.hProcess, ...)` so WOW64 background helpers cannot hang exit detection).
 
 ---
 
@@ -199,10 +190,10 @@ Use `PropertySheetW` with `PSH_AEROWIZARD | PSH_RESIZABLE` (or fixed clean layou
 
 * Human-readable UTF-8 JSON file (versioned with `"schemaVersion": 1`).
 * Contains:
-  * `otvdm`: `{ action ("install"|"upgrade"|"skip"|"temporary"), installDir, hideConsole, mergeIni, preserveWindows, createShortcuts }`
-  * `mainIniOverrides`: `{ "otvdm": { ... }, "EnumFontLimitation": { ... } }`
-  * `applications`: array of `{ name, sourceType ("iso"|"exe"), isoPath, isoMode ("mount"|"copy"), isoCopyDir, cleanupIsoCopy, exePath, exeArgs, useAutorun, targetDir, is32BitWith16BitInstaller, perAppIniOverrides, steps: [...] }`
-* Supports relative paths (resolved relative to the `.otvdm` file's directory) for portable deployment across machines.
+  * `otvdm`: `{ action ("install"|"upgrade"|"skip"), installDir, hideConsole, mergeIni, preserveWindows, createShortcuts, associateHlp }`
+  * `mainIniOverrides`: `{ "otvdm": { ... }, "EnumFontLimitation": { ... }, "WinDirPrograms": { ... } }`
+  * `applications`: array of `{ name, sourceType ("iso"|"exe"|"otvdm"), otvdmPath, isoPath, isoMode ("mount"|"copy"), isoCopyDir, cleanupIsoCopy, exePath, exeArgs, useAutorun, targetDir, is32BitWith16BitInstaller, postInstallExe, postInstallArgs, postInstallAutoClose, postInstallScript, postInstallScriptShowConsole, preUninstallScript, preUninstallScriptShowConsole, perAppIniOverrides, steps: [...] }` (entries with `sourceType: "otvdm"` omit `exePath`, `postInstall*`, `preUninstall*`, and `steps`)
+* Supports recursive nested `.otvdm` files (up to depth 16) and relative paths (stored without `<drive>:` or `\\`, resolved by stripping leading path segments relative to the containing `.otvdm` file's directory) for portable deployment across machines.
 
 ### 5.7 Multi-Lingual Resources (`lang/*.rc`)
 

@@ -139,9 +139,9 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - When `1`, hides the Windows NT flag (`WF_WINNT`) from 16-bit applications so programs that refuse to run on Windows NT behave as if running on Windows 9x/3.x.
 
 ### `INIDir`
-- **Type:** String (directory path) | **Default:** `WINDOWS`
+- **Type:** String (directory path) | **Default:** `.\WINDOWS`
 - **CLI:** `-INIDir=<path>` | **Env:** `OTVDM_INIDIR`
-- Directory where Win16 `.ini` file accesses (`win.ini`, `system.ini`, and relative application `.ini` files) are redirected, separated from `WINDIR`. Supports `%VAR%` environment variable expansion (via `ExpandEnvironmentStringsA`). When `INIDir` is a relative path set inside an `.ini` file (including a per-program `otvdm.ini` or `-ini=<file>`), it is resolved relative to **that `.ini` file's directory**; when set via `-INIDir` or `OTVDM_INIDIR`, relative paths are resolved against the current working directory. Missing `INIDir` directories and `WIN.INI` / `SYSTEM.INI` files are created automatically.
+- Directory where Win16 `.ini` file accesses (`win.ini`, `system.ini`, and relative application `.ini` files) are redirected, separated from `WINDIR`. Supports `%VAR%` environment variable expansion (via `ExpandEnvironmentStringsA`). For per-application `otvdm.ini` files, `INIDir=.` is recommended so `.ini` files stay directly in the application folder for easy access while `WINDIR=.\WINDOWS` stays hidden. When `INIDir` is a relative path set inside an `.ini` file (including a per-program `otvdm.ini` or `-ini=<file>`), it is resolved relative to **that `.ini` file's directory**; when set via `-INIDir` or `OTVDM_INIDIR`, relative paths are resolved against the current working directory. Missing `INIDir` directories and `WIN.INI` / `SYSTEM.INI` files are created automatically.
 
 ### `ini` *(CLI / Environment only)*
 - **Type:** File path | **Default:** *(none)*
@@ -201,9 +201,9 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
   - `whpxvm.dll`: Windows Hypervisor Platform (WHPX) backend
 
 ### `WINDIR`
-- **Type:** String | **Default:** `WINDOWS`
+- **Type:** String | **Default:** `.\WINDOWS`
 - **CLI:** `-WINDIR=<path>` | **Env:** `OTVDM_WINDIR`
-- Path to the redirected 16-bit `WINDOWS` directory (relative to OTVDM's directory or an absolute path), used for `GetWindowsDirectory`, `SYSTEM` files, and system DLLs. Supports `%VAR%` environment variable expansion (e.g. `WINDIR=%windir%` via `ExpandEnvironmentStringsA`), automatically creates missing `WINDOWS`, `SYSTEM`, `SYSTEM32`, and `dummydll` directories, and redirects `C:\WINDOWS\Desktop` / `<WINDIR>\Desktop` to the real user Desktop (`CSIDL_DESKTOPDIRECTORY`). Redirected `.ini` files are configured separately via `INIDir`.
+- Path to the redirected 16-bit `WINDOWS` directory (relative to the `.ini` / OTVDM directory or an absolute path), used for `GetWindowsDirectory`, `SYSTEM` files, and system DLLs. Supports `%VAR%` environment variable expansion (e.g. `WINDIR=%SystemRoot%` via `ExpandEnvironmentStringsA`), automatically creates missing `WINDOWS`, `SYSTEM`, `SYSTEM32`, and `dummydll` directories, and redirects `C:\WINDOWS\Desktop` / `<WINDIR>\Desktop` to the real user Desktop (`CSIDL_DESKTOPDIRECTORY`). In per-application `otvdm.ini` files created by `otvdm-setup.exe`, a relative subfolder inside the app folder (such as the recommended `.\WINDOWS`) is automatically marked hidden. Redirected `.ini` files are configured separately via `INIDir` (use `INIDir=.` in per-app configs to keep `.ini` files visible).
 
 ### `WindowMode`
 - **Type:** String enum | **Default:** `default`
@@ -231,3 +231,25 @@ OTVDM validates all options before launching the 16-bit VM and exits with an err
 - **Type:** Version (`major.minor`) | **Default:** *(empty, reports `3.95`)*
 - **CLI:** `-WINVER=<major.minor>` | **Env:** `OTVDM_WINVER` (fallback: `WINVER`)
 - Overrides the Windows version reported to 16-bit programs (for example, `3.1` or `3.11`).
+
+---
+
+## Additional INI Sections
+
+### `[WinDirPrograms]`
+Maps missing executables requested from a redirected `WINDIR` to native Windows or OTVDM programs. Relative paths resolve relative to the OTVDM installation directory; standard INI comments (`;`) are allowed, and the section ends at the next `[Section]` header or end of file.
+
+Default entries in `otvdm.ini`:
+```ini
+[WinDirPrograms]
+NOTEPAD.EXE=%SystemRoot%\notepad.exe
+WRITE.EXE=%SystemRoot%\notepad.exe
+PBRUSH.EXE=%SystemRoot%\System32\mspaint.exe
+WINHELP.EXE=otvdmhlp.exe
+WINHLP32.EXE=otvdmhlp.exe
+```
+
+If an executable requested from the redirected `WINDIR` is not mapped here, `krnl386` also checks `<otvdmDir>\WINDOWS\`, `<otvdmDir>\`, and native `%SystemRoot%` / `%SystemRoot%\System32` (with `Sysnative` and `ShellExecuteExA` fallback for Windows 11 Store aliases).
+
+### `[EnumFontLimitation]`
+When `EnumFontLimitation=1`, lists individual font names to include (`=1`) or exclude (`=0`) when enumerating fonts to 16-bit applications (for example, `MS Serif=1`, `Webdings=0`).

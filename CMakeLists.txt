@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.10.2)
+if (POLICY CMP0091)
+  cmake_policy(SET CMP0091 NEW)
+endif()
 
 # ===========================================================================
 # MSVC / cl.exe COMPILER SELECTION
@@ -92,7 +95,7 @@ if (WIN32 AND NOT CMAKE_C_COMPILER AND NOT WINEVDM_CL_EXECUTABLE)
 endif()
 
 #-Dinline=__inline
-project(otvdm VERSION 2.2.2)
+project(otvdm VERSION 2.3.0)
 
 set(OTVDM_BUILD_NUMBER "" CACHE STRING "Optional override for 4th version component")
 set(OTVDM_VERSION_SUFFIX "" CACHE STRING "Optional override for branch/pre-release suffix")

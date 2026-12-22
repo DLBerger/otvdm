@@ -179,6 +179,15 @@ std::string SerializeOtvdmPlan(const OtvdmPlan& plan) {
         if (!app.exeArgs.empty()) appObj.Set("exeArgs", JsonValue::MakeString(app.exeArgs));
         if (!app.targetDir.empty()) appObj.Set("targetDir", JsonValue::MakeString(app.targetDir));
         if (app.is32BitWith16BitInstaller) appObj.Set("is32BitWith16BitInstaller", JsonValue::MakeBool(true));
+        if (app.sourceType != "otvdm") {
+            if (!app.postInstallExe.empty()) appObj.Set("postInstallExe", JsonValue::MakeString(app.postInstallExe));
+            if (!app.postInstallArgs.empty()) appObj.Set("postInstallArgs", JsonValue::MakeString(app.postInstallArgs));
+            if (app.postInstallAutoClose) appObj.Set("postInstallAutoClose", JsonValue::MakeBool(true));
+            if (!app.postInstallScript.empty()) appObj.Set("postInstallScript", JsonValue::MakeString(app.postInstallScript));
+            if (app.postInstallScriptShowConsole) appObj.Set("postInstallScriptShowConsole", JsonValue::MakeBool(true));
+            if (!app.preUninstallScript.empty()) appObj.Set("preUninstallScript", JsonValue::MakeString(app.preUninstallScript));
+            if (app.preUninstallScriptShowConsole) appObj.Set("preUninstallScriptShowConsole", JsonValue::MakeBool(true));
+        }
         if (!app.perAppIniOverrides.empty()) {
             appObj.Set("perAppIniOverrides", SerializeIniOverrides(app.perAppIniOverrides));
         }
@@ -253,6 +262,13 @@ bool DeserializeOtvdmPlan(const std::string& jsonText, OtvdmPlan& outPlan, std::
             app.exeArgs = item.GetString("exeArgs");
             app.targetDir = item.GetString("targetDir");
             app.is32BitWith16BitInstaller = item.GetBool("is32BitWith16BitInstaller", false);
+            app.postInstallExe = item.GetString("postInstallExe");
+            app.postInstallArgs = item.GetString("postInstallArgs");
+            app.postInstallAutoClose = item.GetBool("postInstallAutoClose", false);
+            app.postInstallScript = item.GetString("postInstallScript");
+            app.postInstallScriptShowConsole = item.GetBool("postInstallScriptShowConsole", false);
+            app.preUninstallScript = item.GetString("preUninstallScript");
+            app.preUninstallScriptShowConsole = item.GetBool("preUninstallScriptShowConsole", false);
             DeserializeIniOverrides(item.Find("perAppIniOverrides"), app.perAppIniOverrides);
 
             if (const JsonValue* stepsArr = item.Find("steps")) {
