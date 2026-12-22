@@ -89,8 +89,9 @@ BEGIN
     PUSHBUTTON      "Add .otvdm file...", IDC_BTN_EXEC_LOAD, 117, 113, 106, 16
     PUSHBUTTON      "Save to .otvdm file...", IDC_BTN_SAVE_PLAN, 227, 113, 106, 16
 
-    CONTROL         "", IDC_PROGRESS_BAR, "msctls_progress32", WS_BORDER, 8, 134, 324, 10
-    EDITTEXT        IDC_EDIT_LOG, 8, 148, 324, 58, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    CONTROL         "", IDC_PROGRESS_BAR, "msctls_progress32", WS_BORDER, 8, 136, 234, 10
+    PUSHBUTTON      "Save Log...", IDC_BTN_SAVE_LOG, 248, 133, 84, 15
+    EDITTEXT        IDC_EDIT_LOG, 8, 151, 324, 55, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
 END
 
 // Page 6: Uninstall
@@ -111,10 +112,12 @@ STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LTEXT           "Detected 16-bit / OTVDM-installed applications:", IDC_LBL_UNINST_APP_LIST, 8, 6, 324, 10
-    CONTROL         "", IDC_LIST_UNINST_APPS, "SysListView32", LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 18, 324, 112
-    PUSHBUTTON      "Browse .exe/.otvdm...", IDC_BTN_UNINST_APP_BROWSE, 95, 136, 150, 16
-    AUTOCHECKBOX    "Remove leftover application folder and copied ISO, if present", IDC_CHK_UNINST_APP_FILES, 8, 158, 324, 12
-    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 8, 174, 324, 24
+    CONTROL         "", IDC_LIST_UNINST_APPS, "SysListView32", LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 18, 324, 76
+    PUSHBUTTON      "Browse .exe/.otvdm...", IDC_BTN_UNINST_APP_BROWSE, 95, 98, 150, 15
+    AUTOCHECKBOX    "Remove leftover application folder and copied ISO, if present", IDC_CHK_UNINST_APP_FILES, 8, 117, 324, 12
+    LTEXT           "", IDC_STATIC_UNINST_APP_INFO, 8, 135, 234, 12
+    PUSHBUTTON      "Save Log...", IDC_BTN_UNINST_SAVE_LOG, 248, 132, 84, 15
+    EDITTEXT        IDC_EDIT_UNINST_LOG, 8, 151, 324, 55, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
 END
 
 // INI Option Detail Sub-Panel
@@ -217,7 +220,7 @@ BEGIN
     LTEXT           "Script:", IDC_LBL_POST_SCRIPT, 18, 25, 44, 10
     EDITTEXT        IDC_EDIT_POST_SCRIPT, 66, 23, 266, 14, ES_AUTOHSCROLL
     PUSHBUTTON      "Browse...", IDC_BTN_BROWSE_POST_SCRIPT, 336, 22, 56, 15
-    AUTOCHECKBOX    "Show console window (uncheck to capture output to Setup log)", IDC_CHK_POST_SCRIPT_CONSOLE, 66, 42, 320, 12
+    AUTOCHECKBOX    "Show console window (output is also captured to Setup log)", IDC_CHK_POST_SCRIPT_CONSOLE, 66, 42, 320, 12
 
     GROUPBOX        "Post-Install Elevated Program (Optional)", IDC_LBL_POST_GRP, 10, 66, 390, 56
     LTEXT           "Program:", IDC_LBL_POST_EXE, 18, 83, 44, 10

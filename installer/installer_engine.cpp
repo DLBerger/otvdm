@@ -952,30 +952,49 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
     std::wstring postWorkDir = fs::path(resolvedPostExe).parent_path().wstring();
     log(L"Running post-install program elevated: " + resolvedPostExe);
 
-    WatchedJob postJob;
-    bool launched = false;
+    std::wstring cmdLine;
     if (Is16BitNeExecutable(resolvedPostExe)) {
-        std::wstring args = L"\"" + resolvedPostExe + L"\"";
-        if (!postArgs.empty()) args += L" " + postArgs;
-        launched = postJob.Launch(hostExe, args, postWorkDir, errorOut);
+        cmdLine = L"\"" + hostExe + L"\" \"" + resolvedPostExe + L"\"";
+        if (!postArgs.empty()) cmdLine += L" " + postArgs;
     } else {
-        launched = postJob.Launch(resolvedPostExe, postArgs, postWorkDir, errorOut);
+        cmdLine = L"\"" + resolvedPostExe + L"\"";
+        if (!postArgs.empty()) cmdLine += L" " + postArgs;
     }
-    if (!launched) {
+    std::vector<wchar_t> cmdBuf(cmdLine.begin(), cmdLine.end());
+    cmdBuf.push_back(L'\0');
+
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    AllowSetForegroundWindow(ASFW_ANY);
+    if (!CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                        postWorkDir.empty() ? nullptr : postWorkDir.c_str(), &si, &pi)) {
+        errorOut = L"Failed to launch post-install program: " + resolvedPostExe +
+                   L" (Win32 error " + std::to_wstring(GetLastError()) + L").";
         return false;
     }
+    CloseHandle(pi.hThread);
+    struct ProcGuard {
+        HANDLE h;
+        ~ProcGuard() { if (h) CloseHandle(h); }
+    } procGuard{pi.hProcess};
+    const DWORD targetPid = pi.dwProcessId;
+
+    auto waitExited = [&](DWORD ms) -> bool {
+        return WaitForSingleObject(pi.hProcess, ms) == WAIT_OBJECT_0;
+    };
 
     auto collectVisibleWindows = [&](std::vector<HWND>& outWins) {
         outWins.clear();
         struct EnumCtx {
-            const WatchedJob* job;
+            DWORD pid;
             std::vector<HWND>* wins;
-        } ctx{&postJob, &outWins};
+        } ctx{targetPid, &outWins};
         EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
             auto* c = reinterpret_cast<EnumCtx*>(lp);
             DWORD pid = 0;
             GetWindowThreadProcessId(hwnd, &pid);
-            if (pid != 0 && c->job->ContainsPid(pid) && IsWindowVisible(hwnd)) {
+            if (pid == c->pid && IsWindowVisible(hwnd)) {
                 c->wins->push_back(hwnd);
             }
             return TRUE;
@@ -984,13 +1003,14 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
 
     if (!app.postInstallAutoClose) {
         log(L"Waiting for post-install program to exit...");
-        while (!postJob.WaitForAllExit(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+        while (!waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
             if (isCancelled()) {
-                postJob.TerminateAll();
+                TerminateProcess(pi.hProcess, 1);
                 errorOut = L"Cancelled by user.";
                 return false;
             }
         }
+        log(L"Post-install program exited.");
         return true;
     }
 
@@ -998,11 +1018,12 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
     ULONGLONG startTick = GetTickCount64();
     bool sawWindow = false;
     while (GetTickCount64() - startTick < static_cast<ULONGLONG>(otvdm_const::kPostInstallWindowTimeoutMs)) {
-        if (postJob.WaitForAllExit(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+        if (waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+            log(L"Post-install program exited.");
             return true;
         }
         if (isCancelled()) {
-            postJob.TerminateAll();
+            TerminateProcess(pi.hProcess, 1);
             errorOut = L"Cancelled by user.";
             return false;
         }
@@ -1017,11 +1038,12 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
     if (sawWindow) {
         int waited = 0;
         while (waited < otvdm_const::kPostInstallSettleMs) {
-            if (postJob.WaitForAllExit(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+            if (waitExited(static_cast<DWORD>(otvdm_const::kPostInstallPollMs))) {
+                log(L"Post-install program exited.");
                 return true;
             }
             if (isCancelled()) {
-                postJob.TerminateAll();
+                TerminateProcess(pi.hProcess, 1);
                 errorOut = L"Cancelled by user.";
                 return false;
             }
@@ -1032,14 +1054,15 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
         for (HWND hwnd : wins) {
             PostMessageW(hwnd, WM_CLOSE, 0, 0);
         }
-        if (!postJob.WaitForAllExit(static_cast<DWORD>(otvdm_const::kPostInstallCloseTimeoutMs))) {
-            postJob.TerminateAll();
+        if (!waitExited(static_cast<DWORD>(otvdm_const::kPostInstallCloseTimeoutMs))) {
+            TerminateProcess(pi.hProcess, 1);
         }
+        log(L"Post-install program exited.");
         return true;
     }
 
     log(L"Timed out waiting for post-install program window; terminating process.");
-    postJob.TerminateAll();
+    TerminateProcess(pi.hProcess, 1);
     return true;
 }
 

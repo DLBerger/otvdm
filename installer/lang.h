@@ -70,6 +70,7 @@
 #define IDS_DLG_EXEC_ADD_APP        2130
 #define IDS_DLG_EXEC_LOAD           2131
 #define IDS_DLG_EXEC_SAVE           2132
+#define IDS_DLG_EXEC_SAVE_LOG       2291
 #define IDS_STEP_INSTALL_OTVDM      2133
 #define IDS_STEP_UPGRADE_OTVDM      2134
 #define IDS_STEP_TEST_16            2135
@@ -205,6 +206,8 @@
 #define IDS_DLG_SCRIPTS_HELP_4      2286
 #define IDS_DLG_SCRIPTS_HELP_5      2287
 #define IDS_DLG_SCRIPTS_HELP_6      2288
+#define IDS_DLG_SAVED_LOG_MSG       2289
+#define IDS_ERR_SAVE_LOG_MSG        2290
 
 // Applies /lang=<tag> override if provided (or detects user default UI language).
 // Enables RTL layout automatically for Hebrew (he-IL) and Arabic (ar-SA).

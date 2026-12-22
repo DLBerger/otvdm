@@ -118,4 +118,5 @@ bool PerformAppUninstall(const InstalledAppEntry& entry,
                          const std::wstring& otvdmDir,
                          bool deleteLeftoverDirs,
                          std::wstring& summaryOut,
-                         std::wstring& errorOut);
+                         std::wstring& errorOut,
+                         std::function<void(const std::wstring&)> onLog = nullptr);

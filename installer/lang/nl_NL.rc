@@ -116,6 +116,7 @@ BEGIN
     IDS_DLG_EXEC_LOAD           ".otvdm-bestand toevoegen..."
 
     IDS_DLG_EXEC_SAVE           "Opslaan naar .otvdm-bestand..."
+    IDS_DLG_EXEC_SAVE_LOG       "Save Log..."
 
     IDS_STEP_INSTALL_OTVDM      "OTVDM installeren"
 
@@ -291,7 +292,7 @@ Toch doorgaan?"
     IDS_DLG_SCRIPTS_CAP         "Scripts & Post-Install Actions"
     IDS_DLG_SCRIPTS_POST_GRP    "Post-Install Script (.bat, .cmd, .ps1)"
     IDS_DLG_SCRIPTS_SCRIPT_LBL  "Script:"
-    IDS_DLG_SCRIPTS_SHOW_CON    "Show console window (uncheck to capture output to Setup log)"
+    IDS_DLG_SCRIPTS_SHOW_CON    "Show console window (output is also captured to Setup log)"
     IDS_DLG_SCRIPTS_PRE_GRP     "Pre-Uninstall Script (.bat, .cmd, .ps1)"
     IDS_DLG_SCRIPTS_SHOW_CON_UNINST "Show console window during uninstall"
     IDS_DLG_SCRIPTS_HELP_GRP    "How Scripts Run"
@@ -299,8 +300,10 @@ Toch doorgaan?"
     IDS_DLG_SCRIPTS_HELP_2      "Execution order (install):\r\n  1) 16-bit installer\r\n  2) Copy pre-uninstall as otvdm-pre-uninstall.<ext>\r\n  3) Post-install script\r\n  4) Post-install elevated run\r\nOn uninstall, otvdm-pre-uninstall.<ext> runs first.\r\n\r\n"
     IDS_DLG_SCRIPTS_HELP_3      "Working directory:\r\n  App Folder (%CD% in cmd, Get-Location in PowerShell).\r\n  Inside the script, %~dp0 (.bat/.cmd) or $PSScriptRoot (.ps1)\r\n  points to the folder containing the script itself.\r\n\r\n"
     IDS_DLG_SCRIPTS_HELP_4      "Environment variables:\r\n  OTVDM_DIR        - OTVDM installation folder (e.g. C:\\otvdm)\r\n  OTVDM_APP_NAME   - Application display name\r\n  OTVDM_APP_DIR    - Installed application folder (App Folder)\r\n"
-    IDS_DLG_SCRIPTS_HELP_5      "  OTVDM_SOURCE_DIR - Installer source folder (post-install only)\r\n  OTVDM_PLAN_DIR   - Folder containing the .otvdm file (post-install only)\r\n\r\nIf Show console window is unchecked, output goes to the Setup log.\r\n\r\n"
+    IDS_DLG_SCRIPTS_HELP_5      "  OTVDM_SOURCE_DIR - Installer source folder (post-install only)\r\n  OTVDM_PLAN_DIR   - Folder containing .otvdm file (post-install only)\r\n\r\nOutput is captured to Setup log; Show console also opens a live window.\r\n\r\n"
     IDS_DLG_SCRIPTS_HELP_6      "Example (PowerShell post-install .ps1):\r\n  Copy-Item $PSScriptRoot\\app.sdb $env:OTVDM_APP_DIR\r\n  sdbinst.exe -q $env:OTVDM_APP_DIR\\app.sdb\r\nExample (Batch pre-uninstall .bat):\r\n  sdbinst.exe -u -q %OTVDM_APP_DIR%\\app.sdb"
+    IDS_DLG_SAVED_LOG_MSG       "Saved log file:"
+    IDS_ERR_SAVE_LOG_MSG        "Failed to save log file:"
     IDS_BROWSE_POST_SCRIPT      "Select Post-Install Script"
     IDS_BROWSE_PRE_UNINST_SCRIPT "Select Pre-Uninstall Script"
 END
