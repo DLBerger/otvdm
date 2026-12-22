@@ -3,6 +3,7 @@
 #include "playback_file.h"
 #include "process_watch.h"
 
+#include <atomic>
 #include <functional>
 #include <string>
 #include <vector>
@@ -15,5 +16,6 @@ public:
     bool Replay(const WatchedJob& job,
                 const std::vector<RecordedStep>& steps,
                 std::wstring& errorOut,
-                LogCallback onLog = nullptr);
+                LogCallback onLog = nullptr,
+                const std::atomic<bool>* cancelFlag = nullptr);
 };

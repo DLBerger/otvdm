@@ -103,7 +103,7 @@ int RunMockInstaller(const std::wstring& outFile) {
     WNDCLASSW wc = {};
     wc.lpfnWndProc = MockWndProc;
     wc.hInstance = hInst;
-    wc.lpszClassName = L"OtvdmMockSetupClass";
+    wc.lpszClassName = L"WIN161234OtvdmMockSetupClass";
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
 
@@ -160,19 +160,40 @@ int main(int argc, char** argv) {
     recorder.Resume();
     TEST_CHECK(!recorder.IsPaused());
 
-    std::vector<RecordedStep> steps;
+    std::vector<RecordedStep> preSteps;
     RecordedStep s1;
     s1.type = RecordedStep::Type::WaitWindow;
     s1.title = "Mock Win16 Setup";
+    s1.className = "WIN16ABCDOtvdmMockSetupClass"; // Different 4-hex hModule prefix
     s1.timeoutMs = 10000;
-    steps.push_back(s1);
+    preSteps.push_back(s1);
 
     RecordedStep s2;
     s2.type = RecordedStep::Type::SetText;
     s2.controlId = IDC_MOCK_EDIT;
     s2.className = "Edit";
     s2.text = "C:\\MYAPP16";
-    steps.push_back(s2);
+    preSteps.push_back(s2);
+
+    UiReplayer replayer;
+    TEST_CHECK(replayer.Replay(job, preSteps, err));
+
+    // Verify cross-process Edit text can be read via WM_GETTEXT / SendMessageTimeoutW
+    HWND mockTop = FindWindowW(L"WIN161234OtvdmMockSetupClass", L"Mock Win16 Setup");
+    TEST_CHECK(mockTop != nullptr);
+    HWND mockEdit = GetDlgItem(mockTop, IDC_MOCK_EDIT);
+    TEST_CHECK(mockEdit != nullptr);
+    DWORD_PTR editLen = 0;
+    TEST_CHECK(SendMessageTimeoutW(mockEdit, WM_GETTEXTLENGTH, 0, 0, SMTO_ABORTIFHUNG, 200, &editLen));
+    TEST_CHECK(editLen == 10);
+    std::wstring editBuf(static_cast<size_t>(editLen) + 1, L'\0');
+    DWORD_PTR editCopied = 0;
+    TEST_CHECK(SendMessageTimeoutW(mockEdit, WM_GETTEXT, static_cast<WPARAM>(editLen + 1),
+                                   reinterpret_cast<LPARAM>(&editBuf[0]), SMTO_ABORTIFHUNG, 200, &editCopied));
+    TEST_CHECK(std::wstring(editBuf.c_str()) == L"C:\\MYAPP16");
+
+    std::vector<RecordedStep> finishSteps;
+    finishSteps.push_back(s1);
 
     RecordedStep s3;
     s3.type = RecordedStep::Type::SetCheck;
@@ -180,14 +201,14 @@ int main(int argc, char** argv) {
     s3.className = "Button";
     s3.caption = "Create Shortcut";
     s3.checked = true;
-    steps.push_back(s3);
+    finishSteps.push_back(s3);
 
     RecordedStep s4;
     s4.type = RecordedStep::Type::SelectItem;
     s4.controlId = IDC_MOCK_COMBO;
     s4.className = "ComboBox";
     s4.itemText = "Custom";
-    steps.push_back(s4);
+    finishSteps.push_back(s4);
 
     RecordedStep s5;
     s5.type = RecordedStep::Type::ClickButton;
@@ -195,10 +216,9 @@ int main(int argc, char** argv) {
     s5.childIndex = 3;
     s5.className = "Button";
     s5.caption = "";
-    steps.push_back(s5);
+    finishSteps.push_back(s5);
 
-    UiReplayer replayer;
-    TEST_CHECK(replayer.Replay(job, steps, err));
+    TEST_CHECK(replayer.Replay(job, finishSteps, err));
     TEST_CHECK(job.WaitForAllExit(10000));
     recorder.Stop();
 

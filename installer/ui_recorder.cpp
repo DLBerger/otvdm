@@ -20,6 +20,22 @@ std::string WideToUtf8(const std::wstring& w) {
 }
 
 std::wstring GetWindowTextSafe(HWND hwnd) {
+    if (!hwnd || !IsWindow(hwnd)) return L"";
+    LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    if ((style & WS_CHILD) != 0) {
+        DWORD_PTR lenRes = 0;
+        if (SendMessageTimeoutW(hwnd, WM_GETTEXTLENGTH, 0, 0, SMTO_ABORTIFHUNG, 200, &lenRes)) {
+            if (lenRes == 0) return L"";
+            if (lenRes > 4096) lenRes = 4096;
+            std::wstring s(static_cast<size_t>(lenRes) + 1, L'\0');
+            DWORD_PTR copied = 0;
+            if (SendMessageTimeoutW(hwnd, WM_GETTEXT, static_cast<WPARAM>(lenRes + 1),
+                                    reinterpret_cast<LPARAM>(&s[0]), SMTO_ABORTIFHUNG, 200, &copied)) {
+                s.resize(wcsnlen(s.c_str(), static_cast<size_t>(lenRes)));
+                return s;
+            }
+        }
+    }
     int len = GetWindowTextLengthW(hwnd);
     if (len <= 0 || len > 4096) return L"";
     std::wstring s(static_cast<size_t>(len) + 1, L'\0');
@@ -32,6 +48,14 @@ std::wstring GetClassNameSafe(HWND hwnd) {
     wchar_t buf[256] = {};
     int len = GetClassNameW(hwnd, buf, 256);
     return (len > 0) ? std::wstring(buf, static_cast<size_t>(len)) : L"";
+}
+
+std::wstring NormalizeRecordedClassName(const std::wstring& cls) {
+    if (cls.size() > 9 && _wcsnicmp(cls.c_str(), L"WIN16", 5) == 0 &&
+        iswxdigit(cls[5]) && iswxdigit(cls[6]) && iswxdigit(cls[7]) && iswxdigit(cls[8])) {
+        return L"WIN16*" + cls.substr(9);
+    }
+    return cls;
 }
 
 int GetChildIndexInWindow(HWND top, HWND target) {
@@ -230,7 +254,7 @@ void UiRecorder::FlushPendingEdit() {
     step.type = RecordedStep::Type::SetText;
     step.controlId = GetDlgCtrlID(pendingEditHwnd_);
     step.childIndex = GetChildIndexInWindow(pendingEditTopHwnd_, pendingEditHwnd_);
-    step.className = WideToUtf8(GetClassNameSafe(pendingEditHwnd_));
+    step.className = WideToUtf8(NormalizeRecordedClassName(GetClassNameSafe(pendingEditHwnd_)));
     step.text = WideToUtf8(GetWindowTextSafe(pendingEditHwnd_));
     LONG_PTR style = GetWindowLongPtrW(pendingEditHwnd_, GWL_STYLE);
     step.isMasked = ((style & ES_PASSWORD) != 0);
@@ -259,7 +283,7 @@ void UiRecorder::HandleWindowShown(HWND hwnd) {
     RecordedStep step;
     step.type = RecordedStep::Type::WaitWindow;
     step.title = WideToUtf8(title);
-    step.className = WideToUtf8(GetClassNameSafe(top));
+    step.className = WideToUtf8(NormalizeRecordedClassName(GetClassNameSafe(top)));
     step.timeoutMs = 30000;
     RecordStep(std::move(step));
 }
@@ -371,7 +395,7 @@ void UiRecorder::HandleMouseClick(POINT pt, const char* buttonName) {
         step.type = RecordedStep::Type::ClickButton;
         step.controlId = ctrlId;
         step.childIndex = childIdx;
-        step.className = WideToUtf8(cls);
+        step.className = WideToUtf8(NormalizeRecordedClassName(cls));
         step.caption = WideToUtf8(cap);
         step.itemText = WideToUtf8(uiaAutoId);
         step.button = buttonName;
@@ -405,7 +429,7 @@ void UiRecorder::HandleMouseClick(POINT pt, const char* buttonName) {
     }
 }
 
-void UiRecorder::HandleKeyDown(DWORD vkCode, DWORD /*scanCode*/, DWORD /*flags*/) {
+void UiRecorder::HandleKeyDown(DWORD vkCode, DWORD /*scanCode*/, DWORD flags) {
     if (paused_ || !job_) return;
 
     HWND fg = GetForegroundWindow();
@@ -423,12 +447,14 @@ void UiRecorder::HandleKeyDown(DWORD vkCode, DWORD /*scanCode*/, DWORD /*flags*/
         focused = gti.hwndFocus;
     }
 
+    bool altDown = (flags & LLKHF_ALTDOWN) != 0;
     if (focused && EqualsInsensitive(GetClassNameSafe(focused), L"Edit")) {
-        if (vkCode == VK_RETURN || vkCode == VK_TAB) {
+        if (vkCode == VK_RETURN || vkCode == VK_TAB || altDown) {
             pendingEditHwnd_ = focused;
             pendingEditTopHwnd_ = fg;
             pendingEditDirty_ = true;
             FlushPendingEdit();
+            if (altDown) return;
         } else {
             pendingEditHwnd_ = focused;
             pendingEditTopHwnd_ = fg;

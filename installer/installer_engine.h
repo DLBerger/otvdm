@@ -96,6 +96,37 @@ bool ExecuteOtvdmStep(const OtvdmPlan& plan,
                       std::wstring& errorOut,
                       EngineLogCallback onLog = nullptr);
 
+// Copies app.preUninstallScript (if configured) into targetAppDir as
+// otvdm-pre-uninstall.<ext>. Returns true if no script is configured or copy
+// succeeded; sets preUninstallDestOut on success.
+bool CopyPreUninstallScriptToAppDir(const AppInstallPlan& app,
+                                    const std::wstring& targetAppDir,
+                                    const std::wstring& planBaseDir,
+                                    std::wstring& preUninstallDestOut,
+                                    std::wstring& errorOut,
+                                    EngineLogCallback onLog = nullptr);
+
+// Completes post-installer steps for an installed application: copies any
+// pre-uninstall script, wraps newly created Windows Uninstall entries, writes
+// per-app otvdm.ini (if not already written before launch), fixes 16-bit
+// shortcut icons, runs any post-install script elevated, and runs any
+// post-install elevated executable.
+bool FinalizeAppInstallation(const AppInstallPlan& app,
+                             const std::wstring& appName,
+                             const std::wstring& otvdmDir,
+                             const std::wstring& hostExe,
+                             const std::wstring& targetAppDir,
+                             const std::wstring& workDir,
+                             const std::wstring& planBaseDir,
+                             const std::wstring& isoCopyDirForWrap,
+                             const std::vector<IniSectionOverrides>& effectiveOverrides,
+                             bool wroteIniBeforeLaunch,
+                             const UninstallSnapshot& beforeUninstall,
+                             const std::atomic<bool>* cancelFlag,
+                             std::wstring& errorOut,
+                             EngineLogCallback onLog = nullptr,
+                             const std::wstring& existingPreUninstallDest = L"");
+
 // Executes a single queued application install (plan.applications[appIndex]),
 // polling |cancelFlag| to abort and unwind partial files/mounts if requested.
 bool ExecuteSingleAppInstall(const OtvdmPlan& plan,

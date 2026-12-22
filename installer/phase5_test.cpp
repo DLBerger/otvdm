@@ -178,6 +178,26 @@ int main() {
         L"C:\\PROGRA~2\\ENYCLO~1");
     TEST_CHECK(wrappedWithCleanup.find(L"powershell.exe\" -NoProfile -WindowStyle Hidden -EncodedCommand ") != std::wstring::npos);
 
+    // Early pre-uninstall script copy test (replaces stale extension)
+    fs::path preSrc = work / L"my_pre_uninstall.ps1";
+    {
+        std::ofstream pf(preSrc.c_str(), std::ios::binary);
+        pf << "Write-Host 'pre-uninstall'\n";
+    }
+    fs::path staleBat = appTargetDir / L"otvdm-pre-uninstall.bat";
+    {
+        std::ofstream sf(staleBat.c_str(), std::ios::binary);
+        sf << "@echo old\n";
+    }
+    AppInstallPlan preApp;
+    preApp.preUninstallScript = "my_pre_uninstall.ps1";
+    std::wstring preDest, preErr;
+    TEST_CHECK(CopyPreUninstallScriptToAppDir(preApp, appTargetDir.wstring(), work.wstring(), preDest, preErr));
+    TEST_CHECK(!fs::exists(staleBat));
+    TEST_CHECK(preDest == (appTargetDir / L"otvdm-pre-uninstall.ps1").wstring());
+    TEST_CHECK(fs::exists(preDest));
+    TEST_CHECK(ReadAll(fs::path(preDest)).find("pre-uninstall") != std::string::npos);
+
     fs::remove_all(work, ec);
     std::cout << "All Phase 5 playback plan tests passed!\n";
     return 0;

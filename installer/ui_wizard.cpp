@@ -35,6 +35,8 @@ constexpr UINT WM_APP_EXEC_DONE     = WM_APP + 105;
 constexpr UINT WM_APP_STEP_DONE     = WM_APP + 106;
 constexpr UINT WM_APP_UNINST_SCAN_START = WM_APP + 107;
 constexpr UINT WM_APP_UNINST_SCAN_DONE  = WM_APP + 108;
+constexpr UINT WM_APP_FINALIZE_STATUS   = WM_APP + 109;
+constexpr UINT WM_APP_FINALIZE_DONE     = WM_APP + 110;
 constexpr int  ID_WIZBACK           = 0x3023;
 constexpr int  ID_WIZNEXT           = 0x3024;
 constexpr int  ID_WIZFINISH         = 0x3025;
@@ -1929,6 +1931,84 @@ bool RunIsoTaskWithProgress(HWND hDlg,
     return st.ok;
 }
 
+struct FinalizeTaskState {
+    std::wstring caption;
+    std::wstring initialMsg;
+    std::function<bool(EngineLogCallback, std::wstring&)> task;
+    std::wstring errorOut;
+    bool ok = false;
+    std::thread worker;
+};
+
+INT_PTR CALLBACK FinalizeProgressDlgProc(HWND hDlg, UINT msg, WPARAM, LPARAM lParam) {
+    auto* st = reinterpret_cast<FinalizeTaskState*>(GetWindowLongPtrW(hDlg, GWLP_USERDATA));
+    switch (msg) {
+    case WM_INITDIALOG: {
+        st = reinterpret_cast<FinalizeTaskState*>(lParam);
+        SetWindowLongPtrW(hDlg, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(st));
+        if (st) {
+            SetWindowTextW(hDlg, st->caption.c_str());
+            SetDlgItemTextW(hDlg, IDC_STATIC_SCAN_MSG, st->initialMsg.c_str());
+            SendDlgItemMessageW(hDlg, IDC_PROGRESS_SCAN, PBM_SETMARQUEE, TRUE, 30);
+            HWND hOwner = GetWindow(hDlg, GW_OWNER);
+            if (hOwner) {
+                RECT rcOwner = {}, rcDlg = {};
+                GetWindowRect(hOwner, &rcOwner);
+                GetWindowRect(hDlg, &rcDlg);
+                int x = rcOwner.left + ((rcOwner.right - rcOwner.left) - (rcDlg.right - rcDlg.left)) / 2;
+                int y = rcOwner.top + ((rcOwner.bottom - rcOwner.top) - (rcDlg.bottom - rcDlg.top)) / 2;
+                SetWindowPos(hDlg, nullptr, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            st->worker = std::thread([hDlg, st]() {
+                auto logCb = [hDlg](const std::wstring& line) {
+                    if (line.rfind(L"  [script] ", 0) == 0) return;
+                    auto* copy = new std::wstring(line);
+                    if (!PostMessageW(hDlg, WM_APP_FINALIZE_STATUS, 0, reinterpret_cast<LPARAM>(copy))) {
+                        delete copy;
+                    }
+                };
+                st->ok = st->task(logCb, st->errorOut);
+                PostMessageW(hDlg, WM_APP_FINALIZE_DONE, 0, 0);
+            });
+        }
+        return TRUE;
+    }
+    case WM_APP_FINALIZE_STATUS: {
+        auto* line = reinterpret_cast<std::wstring*>(lParam);
+        if (line) {
+            SetDlgItemTextW(hDlg, IDC_STATIC_SCAN_MSG, line->c_str());
+            delete line;
+        }
+        return TRUE;
+    }
+    case WM_APP_FINALIZE_DONE:
+        if (st && st->worker.joinable()) st->worker.join();
+        EndDialog(hDlg, (st && st->ok) ? IDOK : IDCANCEL);
+        return TRUE;
+    case WM_CLOSE:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+bool RunFinalizeTaskWithProgress(HWND hDlg,
+                                 const std::wstring& caption,
+                                 const std::wstring& initialMsg,
+                                 std::function<bool(EngineLogCallback, std::wstring&)> task,
+                                 std::wstring& errorOut) {
+    FinalizeTaskState st;
+    st.caption = caption;
+    st.initialMsg = initialMsg;
+    st.task = std::move(task);
+    DialogBoxParamW(GetModuleHandleW(nullptr),
+                    MAKEINTRESOURCEW(IDD_SCAN_PROGRESS),
+                    hDlg, FinalizeProgressDlgProc,
+                    reinterpret_cast<LPARAM>(&st));
+    if (st.worker.joinable()) st.worker.join();
+    errorOut = st.errorOut;
+    return st.ok;
+}
+
 INT_PTR CALLBACK IsoNonStandardDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_INITDIALOG) {
         auto* st = reinterpret_cast<IsoNonStandardState*>(lParam);
@@ -2421,6 +2501,19 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             UpdateAppEditEnableStates(hDlg);
             return TRUE;
         }
+        if ((id == IDC_EDIT_SRC_PATH || id == IDC_EDIT_APP_EXE) && HIWORD(wParam) == EN_CHANGE) {
+            if (IsDlgButtonChecked(hDlg, IDC_RAD_SRC_ISO) != BST_CHECKED) {
+                int otherId = (id == IDC_EDIT_SRC_PATH) ? IDC_EDIT_APP_EXE : IDC_EDIT_SRC_PATH;
+                wchar_t curBuf[MAX_PATH] = {};
+                wchar_t otherBuf[MAX_PATH] = {};
+                GetDlgItemTextW(hDlg, id, curBuf, MAX_PATH);
+                GetDlgItemTextW(hDlg, otherId, otherBuf, MAX_PATH);
+                if (wcscmp(curBuf, otherBuf) != 0) {
+                    SetDlgItemTextW(hDlg, otherId, curBuf);
+                }
+            }
+            return TRUE;
+        }
         if (id == IDC_BTN_BROWSE_TARGET) {
             std::wstring f = BrowseFolderDialog(hDlg, LoadLocString(IDS_BROWSE_APP_TARGET_DIR, L"Select application installation folder:").c_str());
             if (!f.empty()) {
@@ -2445,16 +2538,18 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
             wchar_t tbuf[MAX_PATH] = {};
             GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, tbuf, MAX_PATH);
             sctx.targetDir = TrimWideCopy(tbuf);
-            wchar_t sbuf[MAX_PATH] = {};
-            GetDlgItemTextW(hDlg, IDC_EDIT_SRC_PATH, sbuf, MAX_PATH);
-            std::wstring srcPath = TrimWideCopy(sbuf);
-            if (!srcPath.empty()) {
-                sctx.sourceDir = fs::path(srcPath).parent_path().wstring();
-            }
             if (!st->editingOtvdmPath.empty()) {
                 sctx.planDir = fs::path(st->editingOtvdmPath).parent_path().wstring();
             } else if (st->wiz && !st->wiz->loadedPlanDir.empty()) {
                 sctx.planDir = st->wiz->loadedPlanDir;
+            }
+            wchar_t sbuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_SRC_PATH, sbuf, MAX_PATH);
+            std::wstring srcPath = TrimWideCopy(sbuf);
+            if (!srcPath.empty()) {
+                std::wstring resolvedSrc = ResolvePathRelativeToOtvdmDir(sctx.planDir, srcPath);
+                if (resolvedSrc.empty()) resolvedSrc = srcPath;
+                sctx.sourceDir = fs::path(resolvedSrc).parent_path().wstring();
             }
             if (DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDD_APP_SCRIPTS), hDlg,
                                 AppScriptsDlgProc, reinterpret_cast<LPARAM>(&sctx)) == IDOK) {
@@ -2546,8 +2641,17 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                 }
             } guard{mountedIso, isIsoCopy, isoCopyDir, tempIso2048Path};
 
+            std::wstring planBaseDir;
+            if (!st->editingOtvdmPath.empty()) {
+                planBaseDir = fs::path(st->editingOtvdmPath).parent_path().wstring();
+            } else if (st->wiz && !st->wiz->loadedPlanDir.empty()) {
+                planBaseDir = st->wiz->loadedPlanDir;
+            }
+
             if (st->app.sourceType == otvdm_const::kSourceIso) {
-                std::wstring isoPath = Utf8ToWide(st->app.isoPath);
+                std::wstring rawIso = Utf8ToWide(st->app.isoPath);
+                std::wstring isoPath = ResolvePathRelativeToOtvdmDir(planBaseDir, rawIso);
+                if (isoPath.empty()) isoPath = rawIso;
                 std::wstring mode = Utf8ToWide(st->app.isoMode);
                 if (mode != otvdm_const::kIsoModeCopyW) {
                     IsoAnalysis isoInfo;
@@ -2562,8 +2666,11 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                             }
                             if (!convertedPath.empty()) {
                                 isoPath = convertedPath;
-                                st->app.isoPath = WideToUtf8(convertedPath);
-                                SetDlgItemTextW(hDlg, IDC_EDIT_SRC_PATH, convertedPath.c_str());
+                                std::wstring storedConv = (IsRelativeOtvdmPath(rawIso) && !planBaseDir.empty())
+                                                              ? MakeRelativeOtvdmPath(planBaseDir, convertedPath)
+                                                              : convertedPath;
+                                st->app.isoPath = WideToUtf8(storedConv);
+                                SetDlgItemTextW(hDlg, IDC_EDIT_SRC_PATH, storedConv.c_str());
                             } else if (switchCopy) {
                                 mode = otvdm_const::kIsoModeCopyW;
                                 st->app.isoMode = WideToUtf8(mode);
@@ -2629,11 +2736,19 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                     exeToRun = (fs::path(sourceRoot) / Utf8ToWide(st->app.exePath)).wstring();
                 }
             } else {
-                exeToRun = Utf8ToWide(st->app.exePath);
+                std::wstring rawExe = Utf8ToWide(st->app.exePath);
+                exeToRun = ResolvePathRelativeToOtvdmDir(planBaseDir, rawExe);
+                if (exeToRun.empty()) exeToRun = rawExe;
+                std::error_code ecExe;
+                if (!exeToRun.empty() && fs::exists(exeToRun, ecExe)) {
+                    fs::path absExe = fs::absolute(exeToRun, ecExe);
+                    if (!ecExe) exeToRun = absExe.wstring();
+                }
                 workDir = fs::path(exeToRun).parent_path().wstring();
             }
 
-            if (exeToRun.empty() || !fs::exists(exeToRun)) {
+            std::error_code ecExists;
+            if (exeToRun.empty() || !fs::exists(exeToRun, ecExists)) {
                 UpdateStepsLabel(hDlg, st->app);
                 MessageBoxW(hDlg,
                             LoadLocString(IDS_ERR_REC_NO_EXE, L"Installer executable not found.").c_str(),
@@ -2644,6 +2759,7 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
 
             auto watchRoots = GetDefaultInstallWatchRoots(otvdmDir);
             DirectorySnapshot beforeSnap = CaptureDirectorySnapshot(watchRoots);
+            UninstallSnapshot beforeUninstall = CaptureUninstallSnapshot();
 
             ScopedAppIniLaunch scopedIni;
             bool wroteRecIniBefore = false;
@@ -2664,6 +2780,23 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                     UpdateStepsLabel(hDlg, st->app);
                     MessageBoxW(hDlg, err.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONERROR);
                     return TRUE;
+                }
+            }
+
+            std::wstring earlyPreUninstallDest;
+            {
+                std::wstring earlyTargetDir = Utf8ToWide(st->app.targetDir);
+                std::error_code ecDir;
+                if (!st->app.preUninstallScript.empty() && !earlyTargetDir.empty() &&
+                    fs::exists(earlyTargetDir, ecDir) && fs::is_directory(earlyTargetDir, ecDir)) {
+                    std::wstring preErr;
+                    if (!CopyPreUninstallScriptToAppDir(st->app, earlyTargetDir, planBaseDir, earlyPreUninstallDest, preErr)) {
+                        UpdateStepsLabel(hDlg, st->app);
+                        MessageBoxW(hDlg, preErr.c_str(),
+                                    LoadLocString(IDS_APP_TITLE, L"OTVDM Setup").c_str(),
+                                    MB_OK | MB_ICONWARNING);
+                        return TRUE;
+                    }
                 }
             }
 
@@ -2709,15 +2842,35 @@ INT_PTR CALLBACK AppEditDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPara
                 SetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, newDirs.front().c_str());
                 UpdateAppEditEnableStates(hDlg);
             }
-            if (!st->app.perAppIniOverrides.empty() && !st->app.is32BitWith16BitInstaller && !wroteRecIniBefore) {
-                wchar_t targetBuf[MAX_PATH] = {};
-                GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
-                std::wstring targetDir = targetBuf[0] ? std::wstring(targetBuf) : Utf8ToWide(st->app.targetDir);
-                if (!targetDir.empty()) {
-                    std::wstring writtenIni, iniErr;
-                    if (!WritePerAppOtvdmIni(otvdmDir, targetDir, st->app.perAppIniOverrides, writtenIni, iniErr)) {
-                        MessageBoxW(hDlg, iniErr.c_str(), LoadLocString(IDS_ERR_APP_INI_TITLE, L"Per-App otvdm.ini Error").c_str(), MB_OK | MB_ICONWARNING);
-                    }
+            wchar_t targetBuf[MAX_PATH] = {};
+            GetDlgItemTextW(hDlg, IDC_EDIT_APP_TARGET, targetBuf, MAX_PATH);
+            std::wstring targetDir = targetBuf[0] ? std::wstring(targetBuf) : Utf8ToWide(st->app.targetDir);
+            std::wstring appName = Utf8ToWide(st->app.name);
+            if (appName.empty()) appName = fs::path(exeToRun).stem().wstring();
+            std::vector<IniSectionOverrides> effectiveOverrides = st->app.perAppIniOverrides;
+            if (st->app.is32BitWith16BitInstaller) {
+                EnsureWinDirEnvFor32BitApp(effectiveOverrides);
+            }
+            std::wstring finCaption = appName.empty()
+                                          ? L"Completing Application Setup"
+                                          : (appName + L" - Completing Setup");
+            std::wstring finErr;
+            if (!RunFinalizeTaskWithProgress(
+                    hDlg,
+                    finCaption,
+                    L"Running post-install tasks...",
+                    [&](EngineLogCallback logCb, std::wstring& e) {
+                        return FinalizeAppInstallation(
+                            st->app, appName, otvdmDir, hostExe, targetDir, workDir,
+                            planBaseDir, isIsoCopy ? isoCopyDir : L"",
+                            effectiveOverrides, wroteRecIniBefore,
+                            beforeUninstall, nullptr, e, std::move(logCb), earlyPreUninstallDest);
+                    },
+                    finErr)) {
+                if (!finErr.empty()) {
+                    MessageBoxW(hDlg, finErr.c_str(),
+                                LoadLocString(IDS_APP_TITLE, L"OTVDM Setup").c_str(),
+                                MB_OK | MB_ICONWARNING);
                 }
             }
             UpdateStepsLabel(hDlg, st->app);

@@ -1066,6 +1066,141 @@ static bool RunPostInstallElevated(const AppInstallPlan& app,
     return true;
 }
 
+bool CopyPreUninstallScriptToAppDir(const AppInstallPlan& app,
+                                    const std::wstring& targetAppDir,
+                                    const std::wstring& planBaseDir,
+                                    std::wstring& preUninstallDestOut,
+                                    std::wstring& errorOut,
+                                    EngineLogCallback onLog) {
+    preUninstallDestOut.clear();
+    if (app.preUninstallScript.empty()) return true;
+    auto log = [&](const std::wstring& s) { if (onLog) onLog(s); };
+
+    std::wstring rawPre = Utf8ToWide(app.preUninstallScript);
+    std::wstring resolvedPre = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPre);
+    if (resolvedPre.empty()) resolvedPre = rawPre;
+    std::error_code ec;
+    if (!fs::exists(resolvedPre, ec) || !fs::is_regular_file(resolvedPre, ec)) {
+        errorOut = L"Pre-uninstall script not found: " + rawPre;
+        return false;
+    }
+    std::wstring ext = fs::path(resolvedPre).extension().wstring();
+    for (wchar_t& ch : ext) ch = static_cast<wchar_t>(towlower(ch));
+    if (ext != otvdm_const::kExtBat && ext != otvdm_const::kExtCmd && ext != otvdm_const::kExtPs1) {
+        errorOut = L"Unsupported pre-uninstall script type (" + ext + L"). Expected .bat, .cmd, or .ps1.";
+        return false;
+    }
+    if (targetAppDir.empty()) {
+        log(L"Warning: Could not determine application folder; pre-uninstall script was not copied.");
+        return true;
+    }
+    const wchar_t* oldExts[] = {otvdm_const::kExtBat, otvdm_const::kExtCmd, otvdm_const::kExtPs1};
+    for (const wchar_t* oe : oldExts) {
+        ec.clear();
+        fs::remove(fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + oe), ec);
+    }
+    fs::path dst = fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + ext);
+    if (!CopyFileW(resolvedPre.c_str(), dst.c_str(), FALSE)) {
+        errorOut = L"Failed to copy pre-uninstall script to " + dst.wstring() +
+                   L" (Win32 error " + std::to_wstring(GetLastError()) + L").";
+        return false;
+    }
+    preUninstallDestOut = dst.wstring();
+    log(L"Copied pre-uninstall script to: " + preUninstallDestOut);
+    return true;
+}
+
+bool FinalizeAppInstallation(const AppInstallPlan& app,
+                             const std::wstring& appName,
+                             const std::wstring& otvdmDir,
+                             const std::wstring& hostExe,
+                             const std::wstring& targetAppDir,
+                             const std::wstring& workDir,
+                             const std::wstring& planBaseDir,
+                             const std::wstring& isoCopyDirForWrap,
+                             const std::vector<IniSectionOverrides>& effectiveOverrides,
+                             bool wroteIniBeforeLaunch,
+                             const UninstallSnapshot& beforeUninstall,
+                             const std::atomic<bool>* cancelFlag,
+                             std::wstring& errorOut,
+                             EngineLogCallback onLog,
+                             const std::wstring& existingPreUninstallDest) {
+    auto log = [&](const std::wstring& s) { if (onLog) onLog(s); };
+
+    std::wstring preUninstallDest = existingPreUninstallDest;
+    std::error_code ecPre;
+    bool alreadyCopied = !preUninstallDest.empty() &&
+                         fs::exists(preUninstallDest, ecPre) &&
+                         fs::is_regular_file(preUninstallDest, ecPre);
+    if (!app.preUninstallScript.empty() && !alreadyCopied) {
+        if (!CopyPreUninstallScriptToAppDir(app, targetAppDir, planBaseDir, preUninstallDest, errorOut, onLog)) {
+            return false;
+        }
+    }
+
+    std::vector<std::wstring> wrappedNames;
+    if (WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, &wrappedNames,
+                                        isoCopyDirForWrap,
+                                        preUninstallDest,
+                                        app.preUninstallScriptShowConsole) > 0) {
+        for (const auto& wn : wrappedNames) {
+            log(L"Enabled UAC elevation for Windows Uninstall entry: " + wn);
+        }
+    }
+
+    if (!effectiveOverrides.empty() && !app.is32BitWith16BitInstaller && !wroteIniBeforeLaunch) {
+        if (!targetAppDir.empty()) {
+            std::wstring writtenIni;
+            if (!WritePerAppOtvdmIni(otvdmDir, targetAppDir, effectiveOverrides, writtenIni, errorOut)) {
+                return false;
+            }
+            if (!writtenIni.empty()) {
+                log(L"Wrote per-application otvdm.ini to: " + writtenIni);
+            }
+        }
+    }
+
+    if (!targetAppDir.empty()) {
+        int fixedLnks = Fix16BitShortcutIcons(targetAppDir);
+        if (fixedLnks > 0) {
+            log(L"Updated " + std::to_wstring(fixedLnks) + L" shortcut icon(s) from 16-bit NE resources.");
+        }
+    }
+
+    if (!app.postInstallScript.empty()) {
+        std::wstring rawPost = Utf8ToWide(app.postInstallScript);
+        std::wstring resolvedPost = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPost);
+        if (resolvedPost.empty()) resolvedPost = rawPost;
+        std::error_code ec;
+        if (!fs::exists(resolvedPost, ec) || !fs::is_regular_file(resolvedPost, ec)) {
+            errorOut = L"Post-install script not found: " + rawPost;
+            return false;
+        }
+        ScriptEnvContext envCtx;
+        envCtx.otvdmDir = otvdmDir;
+        envCtx.appName = appName;
+        envCtx.appDir = targetAppDir;
+        envCtx.sourceDir = workDir;
+        envCtx.planDir = planBaseDir;
+        std::wstring scriptWorkDir = !targetAppDir.empty() ? targetAppDir : workDir;
+        log(L"Running post-install script elevated: " + resolvedPost);
+        DWORD scriptExit = 0;
+        if (!RunElevatedScript(resolvedPost, scriptWorkDir, app.postInstallScriptShowConsole,
+                               envCtx, cancelFlag, scriptExit, errorOut, onLog)) {
+            return false;
+        }
+        if (scriptExit != 0) {
+            log(L"Warning: Post-install script exited with code " + std::to_wstring(scriptExit) + L" (continuing).");
+        }
+    }
+
+    if (!RunPostInstallElevated(app, targetAppDir, hostExe, cancelFlag, errorOut, onLog)) {
+        return false;
+    }
+
+    return true;
+}
+
 static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
                                          size_t appIndex,
                                          const std::wstring& planBaseDir,
@@ -1276,6 +1411,17 @@ static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
             }
         }
 
+        std::wstring preUninstallDest;
+        {
+            std::error_code ecDir;
+            if (!app.preUninstallScript.empty() && !targetAppDir.empty() &&
+                fs::exists(targetAppDir, ecDir) && fs::is_directory(targetAppDir, ecDir)) {
+                if (!CopyPreUninstallScriptToAppDir(app, targetAppDir, planBaseDir, preUninstallDest, errorOut, onLog)) {
+                    return false;
+                }
+            }
+        }
+
         std::wstring launchArgs;
         if (scopedIni.active()) {
             launchArgs += scopedIni.cliArg() + L" ";
@@ -1292,8 +1438,25 @@ static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
 
         if (!app.steps.empty()) {
             UiReplayer replayer;
-            if (!replayer.Replay(job, app.steps, errorOut, onLog)) {
+            if (!replayer.Replay(job, app.steps, errorOut, onLog, cancelFlag)) {
                 job.TerminateAll();
+                if (targetAppDir.empty()) {
+                    auto newDirs = FindNewAppDirectories(watchRoots, beforeSnap, true);
+                    if (!newDirs.empty()) targetAppDir = newDirs.front();
+                }
+                std::error_code ecDir;
+                if (!app.preUninstallScript.empty() && !targetAppDir.empty() &&
+                    fs::exists(targetAppDir, ecDir) && fs::is_directory(targetAppDir, ecDir)) {
+                    std::error_code ecPre;
+                    if (preUninstallDest.empty() || !fs::exists(preUninstallDest, ecPre)) {
+                        std::wstring ignoreErr;
+                        CopyPreUninstallScriptToAppDir(app, targetAppDir, planBaseDir, preUninstallDest, ignoreErr, onLog);
+                    }
+                }
+                WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, nullptr,
+                                                isIsoCopy ? isoCopyDir : L"",
+                                                preUninstallDest,
+                                                app.preUninstallScriptShowConsole);
                 return false;
             }
         }
@@ -1325,99 +1488,10 @@ static bool ExecuteSingleAppInstallDepth(const OtvdmPlan& plan,
             if (!newDirs.empty()) targetAppDir = newDirs.front();
         }
 
-        std::wstring preUninstallDest;
-        if (!app.preUninstallScript.empty()) {
-            std::wstring rawPre = Utf8ToWide(app.preUninstallScript);
-            std::wstring resolvedPre = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPre);
-            if (resolvedPre.empty()) resolvedPre = rawPre;
-            std::error_code ec;
-            if (!fs::exists(resolvedPre, ec) || !fs::is_regular_file(resolvedPre, ec)) {
-                errorOut = L"Pre-uninstall script not found: " + rawPre;
-                return false;
-            }
-            std::wstring ext = fs::path(resolvedPre).extension().wstring();
-            for (wchar_t& ch : ext) ch = static_cast<wchar_t>(towlower(ch));
-            if (ext != otvdm_const::kExtBat && ext != otvdm_const::kExtCmd && ext != otvdm_const::kExtPs1) {
-                errorOut = L"Unsupported pre-uninstall script type (" + ext + L"). Expected .bat, .cmd, or .ps1.";
-                return false;
-            }
-            if (!targetAppDir.empty()) {
-                const wchar_t* oldExts[] = {otvdm_const::kExtBat, otvdm_const::kExtCmd, otvdm_const::kExtPs1};
-                for (const wchar_t* oe : oldExts) {
-                    ec.clear();
-                    fs::remove(fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + oe), ec);
-                }
-                fs::path dst = fs::path(targetAppDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + ext);
-                if (CopyFileW(resolvedPre.c_str(), dst.c_str(), FALSE)) {
-                    preUninstallDest = dst.wstring();
-                    log(L"Copied pre-uninstall script to: " + preUninstallDest);
-                } else {
-                    errorOut = L"Failed to copy pre-uninstall script to " + dst.wstring() +
-                               L" (Win32 error " + std::to_wstring(GetLastError()) + L").";
-                    return false;
-                }
-            } else {
-                log(L"Warning: Could not determine application folder; pre-uninstall script was not copied.");
-            }
-        }
-
-        std::vector<std::wstring> wrappedNames;
-        if (WrapNewUninstallStringsElevated(beforeUninstall, otvdmDir, &wrappedNames,
-                                            isIsoCopy ? isoCopyDir : L"",
-                                            preUninstallDest,
-                                            app.preUninstallScriptShowConsole) > 0) {
-            for (const auto& wn : wrappedNames) {
-                log(L"Enabled UAC elevation for Windows Uninstall entry: " + wn);
-            }
-        }
-
-        if (!effectiveOverrides.empty() && !app.is32BitWith16BitInstaller && !wroteIniBeforeLaunch) {
-            if (!targetAppDir.empty()) {
-                std::wstring writtenIni;
-                if (!WritePerAppOtvdmIni(otvdmDir, targetAppDir, effectiveOverrides, writtenIni, errorOut)) {
-                    return false;
-                }
-                if (!writtenIni.empty()) {
-                    log(L"Wrote per-application otvdm.ini to: " + writtenIni);
-                }
-            }
-        }
-
-        if (!targetAppDir.empty()) {
-            int fixedLnks = Fix16BitShortcutIcons(targetAppDir);
-            if (fixedLnks > 0) {
-                log(L"Updated " + std::to_wstring(fixedLnks) + L" shortcut icon(s) from 16-bit NE resources.");
-            }
-        }
-
-        if (!app.postInstallScript.empty()) {
-            std::wstring rawPost = Utf8ToWide(app.postInstallScript);
-            std::wstring resolvedPost = ResolvePathRelativeToOtvdmDir(planBaseDir, rawPost);
-            if (resolvedPost.empty()) resolvedPost = rawPost;
-            std::error_code ec;
-            if (!fs::exists(resolvedPost, ec) || !fs::is_regular_file(resolvedPost, ec)) {
-                errorOut = L"Post-install script not found: " + rawPost;
-                return false;
-            }
-            ScriptEnvContext envCtx;
-            envCtx.otvdmDir = otvdmDir;
-            envCtx.appName = appName;
-            envCtx.appDir = targetAppDir;
-            envCtx.sourceDir = workDir;
-            envCtx.planDir = planBaseDir;
-            std::wstring scriptWorkDir = !targetAppDir.empty() ? targetAppDir : workDir;
-            log(L"Running post-install script elevated: " + resolvedPost);
-            DWORD scriptExit = 0;
-            if (!RunElevatedScript(resolvedPost, scriptWorkDir, app.postInstallScriptShowConsole,
-                                   envCtx, cancelFlag, scriptExit, errorOut, onLog)) {
-                return false;
-            }
-            if (scriptExit != 0) {
-                log(L"Warning: Post-install script exited with code " + std::to_wstring(scriptExit) + L" (continuing).");
-            }
-        }
-
-        if (!RunPostInstallElevated(app, targetAppDir, hostExe, cancelFlag, errorOut, onLog)) {
+        if (!FinalizeAppInstallation(app, appName, otvdmDir, hostExe, targetAppDir, workDir,
+                                     planBaseDir, isIsoCopy ? isoCopyDir : L"",
+                                     effectiveOverrides, wroteIniBeforeLaunch,
+                                     beforeUninstall, cancelFlag, errorOut, onLog, preUninstallDest)) {
             return false;
         }
 

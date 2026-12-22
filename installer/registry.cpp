@@ -1210,7 +1210,7 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
         const std::set<std::wstring>* prev;
     };
     ViewPass passes[2] = {
-        {has64 ? KEY_WOW64_32KEY : 0, &before.keys32},
+        {has64 ? static_cast<REGSAM>(KEY_WOW64_32KEY) : static_cast<REGSAM>(0), &before.keys32},
         {KEY_WOW64_64KEY, &before.keys64}
     };
     int nPasses = has64 ? 2 : 1;

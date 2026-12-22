@@ -30,6 +30,22 @@ std::wstring StripAmpersands(const std::wstring& s) {
 }
 
 std::wstring GetWindowTextSafe(HWND hwnd) {
+    if (!hwnd || !IsWindow(hwnd)) return L"";
+    LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    if ((style & WS_CHILD) != 0) {
+        DWORD_PTR lenRes = 0;
+        if (SendMessageTimeoutW(hwnd, WM_GETTEXTLENGTH, 0, 0, SMTO_ABORTIFHUNG, 200, &lenRes)) {
+            if (lenRes == 0) return L"";
+            if (lenRes > 4096) lenRes = 4096;
+            std::wstring s(static_cast<size_t>(lenRes) + 1, L'\0');
+            DWORD_PTR copied = 0;
+            if (SendMessageTimeoutW(hwnd, WM_GETTEXT, static_cast<WPARAM>(lenRes + 1),
+                                    reinterpret_cast<LPARAM>(&s[0]), SMTO_ABORTIFHUNG, 200, &copied)) {
+                s.resize(wcsnlen(s.c_str(), static_cast<size_t>(lenRes)));
+                return s;
+            }
+        }
+    }
     int len = GetWindowTextLengthW(hwnd);
     if (len <= 0 || len > 4096) return L"";
     std::wstring s(static_cast<size_t>(len) + 1, L'\0');
@@ -42,6 +58,14 @@ std::wstring GetClassNameSafe(HWND hwnd) {
     wchar_t buf[256] = {};
     int len = GetClassNameW(hwnd, buf, 256);
     return (len > 0) ? std::wstring(buf, static_cast<size_t>(len)) : L"";
+}
+
+std::wstring NormalizeClassNameForMatch(std::wstring clsLower) {
+    if (clsLower.size() > 9 && clsLower.rfind(L"win16", 0) == 0 &&
+        iswxdigit(clsLower[5]) && iswxdigit(clsLower[6]) && iswxdigit(clsLower[7]) && iswxdigit(clsLower[8])) {
+        return L"win16*" + clsLower.substr(9);
+    }
+    return clsLower;
 }
 
 struct FindWindowCtx {
@@ -60,7 +84,7 @@ BOOL CALLBACK EnumTopWindowsProc(HWND hwnd, LPARAM lParam) {
     if (!ctx->job->ContainsPid(pid)) return TRUE;
 
     if (!ctx->classNameLower.empty()) {
-        if (ToLowerW(GetClassNameSafe(hwnd)) != ctx->classNameLower) return TRUE;
+        if (NormalizeClassNameForMatch(ToLowerW(GetClassNameSafe(hwnd))) != ctx->classNameLower) return TRUE;
     }
     if (!ctx->titleLower.empty()) {
         std::wstring wTitle = ToLowerW(GetWindowTextSafe(hwnd));
@@ -74,21 +98,31 @@ BOOL CALLBACK EnumTopWindowsProc(HWND hwnd, LPARAM lParam) {
 HWND WaitForMatchingWindow(const WatchedJob& job,
                            const std::string& titleUtf8,
                            const std::string& classUtf8,
-                           int timeoutMs) {
+                           int timeoutMs,
+                           HWND holdWhileVisibleHwnd = nullptr,
+                           const std::atomic<bool>* cancelFlag = nullptr) {
     FindWindowCtx ctx;
     ctx.job = &job;
     ctx.titleLower = ToLowerW(Utf8ToWide(titleUtf8));
-    ctx.classNameLower = ToLowerW(Utf8ToWide(classUtf8));
+    ctx.classNameLower = NormalizeClassNameForMatch(ToLowerW(Utf8ToWide(classUtf8)));
 
-    ULONGLONG start = GetTickCount64();
+    constexpr ULONGLONG kMaxHoldMs = 900000; // 15 minutes max while a progress window stays visible
+    ULONGLONG totalStart = GetTickCount64();
+    ULONGLONG start = totalStart;
     ULONGLONG limit = static_cast<ULONGLONG>(timeoutMs > 0 ? timeoutMs : 30000);
     while (true) {
+        if (cancelFlag && cancelFlag->load()) return nullptr;
         ctx.found = nullptr;
         EnumWindows(EnumTopWindowsProc, reinterpret_cast<LPARAM>(&ctx));
         if (ctx.found) return ctx.found;
 
         if (!job.IsRunning()) return nullptr;
-        if (GetTickCount64() - start >= limit) return nullptr;
+        ULONGLONG now = GetTickCount64();
+        if (holdWhileVisibleHwnd && IsWindow(holdWhileVisibleHwnd) && IsWindowVisible(holdWhileVisibleHwnd) &&
+            (now - totalStart < kMaxHoldMs)) {
+            start = now;
+        }
+        if (now - start >= limit) return nullptr;
         Sleep(100);
     }
 }
@@ -109,40 +143,55 @@ HWND FindTargetControl(HWND topHwnd, int controlId, int childIndex, const std::s
     ChildEnumCtx ctx;
     EnumChildWindows(topHwnd, EnumChildProc, reinterpret_cast<LPARAM>(&ctx));
 
-    std::wstring targetClass = ToLowerW(Utf8ToWide(classUtf8));
+    std::wstring targetClass = NormalizeClassNameForMatch(ToLowerW(Utf8ToWide(classUtf8)));
     std::wstring targetCap = ToLowerW(StripAmpersands(Utf8ToWide(captionUtf8)));
 
-    // 1. Match by controlId (+ className if given), preferring exact childIndex on duplicate IDs
+    auto classMatches = [&](HWND h) -> bool {
+        return targetClass.empty() || NormalizeClassNameForMatch(ToLowerW(GetClassNameSafe(h))) == targetClass;
+    };
+
+    // 1. Match by controlId (+ className if given), preferring visible & exact childIndex on duplicate IDs
     if (controlId != 0) {
         if (childIndex >= 0 && childIndex < static_cast<int>(ctx.children.size())) {
             HWND indexed = ctx.children[static_cast<size_t>(childIndex)];
-            if (GetDlgCtrlID(indexed) == controlId &&
-                (targetClass.empty() || ToLowerW(GetClassNameSafe(indexed)) == targetClass)) {
+            if (GetDlgCtrlID(indexed) == controlId && classMatches(indexed) && IsWindowVisible(indexed)) {
                 return indexed;
             }
         }
+        HWND hiddenMatch = nullptr;
         for (HWND child : ctx.children) {
-            if (GetDlgCtrlID(child) == controlId) {
-                if (targetClass.empty() || ToLowerW(GetClassNameSafe(child)) == targetClass) {
-                    return child;
-                }
+            if (GetDlgCtrlID(child) == controlId && classMatches(child)) {
+                if (IsWindowVisible(child)) return child;
+                if (!hiddenMatch) hiddenMatch = child;
             }
         }
+        if (childIndex >= 0 && childIndex < static_cast<int>(ctx.children.size())) {
+            HWND indexed = ctx.children[static_cast<size_t>(childIndex)];
+            if (GetDlgCtrlID(indexed) == controlId && classMatches(indexed)) {
+                return indexed;
+            }
+        }
+        if (hiddenMatch) return hiddenMatch;
     }
 
-    // 2. Match by caption (+ className if given)
+    // 2. Match by caption (+ className if given), preferring visible
     if (!targetCap.empty()) {
+        HWND hiddenMatch = nullptr;
         for (HWND child : ctx.children) {
-            if (!targetClass.empty() && ToLowerW(GetClassNameSafe(child)) != targetClass) continue;
+            if (!classMatches(child)) continue;
             std::wstring cap = ToLowerW(StripAmpersands(GetWindowTextSafe(child)));
-            if (cap == targetCap) return child;
+            if (cap == targetCap) {
+                if (IsWindowVisible(child)) return child;
+                if (!hiddenMatch) hiddenMatch = child;
+            }
         }
+        if (hiddenMatch) return hiddenMatch;
     }
 
     // 3. Match by deterministic childIndex (+ className if given) — resolution-independent numbered control
     if (childIndex >= 0 && childIndex < static_cast<int>(ctx.children.size())) {
         HWND indexed = ctx.children[static_cast<size_t>(childIndex)];
-        if (targetClass.empty() || ToLowerW(GetClassNameSafe(indexed)) == targetClass) {
+        if (classMatches(indexed)) {
             return indexed;
         }
     }
@@ -150,13 +199,38 @@ HWND FindTargetControl(HWND topHwnd, int controlId, int childIndex, const std::s
     // 4. Fallback: first visible control matching className
     if (!targetClass.empty()) {
         for (HWND child : ctx.children) {
-            if (IsWindowVisible(child) && ToLowerW(GetClassNameSafe(child)) == targetClass) {
+            if (IsWindowVisible(child) && classMatches(child)) {
                 return child;
             }
         }
     }
 
     return nullptr;
+}
+
+HWND WaitForTargetControl(const WatchedJob& job,
+                          HWND topHwnd,
+                          int controlId,
+                          int childIndex,
+                          const std::string& classUtf8,
+                          const std::string& captionUtf8,
+                          int timeoutMs = 10000,
+                          const std::atomic<bool>* cancelFlag = nullptr) {
+    if (!topHwnd || !IsWindow(topHwnd)) return nullptr;
+    ULONGLONG start = GetTickCount64();
+    ULONGLONG limit = static_cast<ULONGLONG>(timeoutMs > 0 ? timeoutMs : 10000);
+    HWND lastAny = nullptr;
+    while (true) {
+        if (cancelFlag && cancelFlag->load()) return nullptr;
+        HWND ctrl = FindTargetControl(topHwnd, controlId, childIndex, classUtf8, captionUtf8);
+        if (ctrl) {
+            if (IsWindowVisible(ctrl) && IsWindowEnabled(ctrl)) return ctrl;
+            lastAny = ctrl;
+        }
+        if (!job.IsRunning() || !IsWindow(topHwnd)) return lastAny;
+        if (GetTickCount64() - start >= limit) return lastAny;
+        Sleep(100);
+    }
 }
 
 void SendMouseClickAtScreenPoint(int x, int y, bool rightButton) {
@@ -236,7 +310,18 @@ void DispatchSendKeysString(const std::string& keysUtf8) {
 void FocusWindow(HWND hwnd) {
     if (!hwnd || !IsWindow(hwnd)) return;
     if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+    AllowSetForegroundWindow(ASFW_ANY);
+    DWORD curTid = GetCurrentThreadId();
+    HWND hFg = GetForegroundWindow();
+    DWORD fgTid = hFg ? GetWindowThreadProcessId(hFg, nullptr) : 0;
+    DWORD targetTid = GetWindowThreadProcessId(hwnd, nullptr);
+    bool attachedFg = (fgTid != 0 && fgTid != curTid) && AttachThreadInput(curTid, fgTid, TRUE);
+    bool attachedTarget = (targetTid != 0 && targetTid != curTid && targetTid != fgTid) &&
+                          AttachThreadInput(curTid, targetTid, TRUE);
     SetForegroundWindow(hwnd);
+    BringWindowToTop(hwnd);
+    if (attachedTarget) AttachThreadInput(curTid, targetTid, FALSE);
+    if (attachedFg) AttachThreadInput(curTid, fgTid, FALSE);
 }
 
 } // namespace
@@ -244,18 +329,29 @@ void FocusWindow(HWND hwnd) {
 bool UiReplayer::Replay(const WatchedJob& job,
                         const std::vector<RecordedStep>& steps,
                         std::wstring& errorOut,
-                        LogCallback onLog) {
+                        LogCallback onLog,
+                        const std::atomic<bool>* cancelFlag) {
+    auto isCancelled = [&]() { return cancelFlag && cancelFlag->load(); };
     HWND currentTop = nullptr;
 
     for (size_t idx = 0; idx < steps.size(); ++idx) {
+        if (isCancelled()) {
+            errorOut = L"Cancelled by user.";
+            return false;
+        }
         const RecordedStep& step = steps[idx];
 
         switch (step.type) {
         case RecordedStep::Type::WaitWindow: {
             if (onLog) onLog(L"Waiting for window: " + Utf8ToWide(step.title));
-            HWND hwnd = WaitForMatchingWindow(job, step.title, step.className, step.timeoutMs);
+            HWND holdHwnd = (idx > 0 && steps[idx - 1].type == RecordedStep::Type::WaitWindow)
+                                ? currentTop
+                                : nullptr;
+            HWND hwnd = WaitForMatchingWindow(job, step.title, step.className, step.timeoutMs, holdHwnd, cancelFlag);
             if (!hwnd) {
-                errorOut = L"Timed out waiting for window: " + Utf8ToWide(step.title);
+                errorOut = isCancelled()
+                               ? L"Cancelled by user."
+                               : (L"Timed out waiting for window: " + Utf8ToWide(step.title));
                 return false;
             }
             currentTop = hwnd;
@@ -265,23 +361,37 @@ bool UiReplayer::Replay(const WatchedJob& job,
         }
 
         case RecordedStep::Type::SetText: {
-            HWND ctrl = FindTargetControl(currentTop, step.controlId, step.childIndex, step.className, "");
+            HWND ctrl = WaitForTargetControl(job, currentTop, step.controlId, step.childIndex, step.className, "", 10000, cancelFlag);
             if (!ctrl) {
-                errorOut = L"Could not find Edit control (id=" + std::to_wstring(step.controlId) + L")";
+                errorOut = isCancelled()
+                               ? L"Cancelled by user."
+                               : (L"Could not find Edit control (id=" + std::to_wstring(step.controlId) + L")");
                 return false;
             }
             std::wstring wText = Utf8ToWide(step.text);
+            if (onLog) {
+                onLog(L"Setting text (id=" + std::to_wstring(step.controlId) + L"): " +
+                      (step.isMasked ? L"****" : wText));
+            }
             FocusWindow(currentTop);
-            SendMessageW(ctrl, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(wText.c_str()));
+            DWORD_PTR setRes = 0;
+            SendMessageTimeoutW(ctrl, WM_SETTEXT, 0, reinterpret_cast<LPARAM>(wText.c_str()),
+                                SMTO_ABORTIFHUNG, 1000, &setRes);
             HWND parent = GetParent(ctrl);
             if (parent) {
-                SendMessageW(parent, WM_COMMAND,
+                PostMessageW(parent, WM_COMMAND,
                              MAKEWPARAM(GetDlgCtrlID(ctrl), EN_CHANGE),
                              reinterpret_cast<LPARAM>(ctrl));
             }
             if (GetWindowTextSafe(ctrl) != wText) {
-                SetFocus(ctrl);
-                SendMessageW(ctrl, EM_SETSEL, 0, -1);
+                RECT rc = {};
+                if (GetWindowRect(ctrl, &rc) && rc.right > rc.left && rc.bottom > rc.top) {
+                    SendMouseClickAtScreenPoint((rc.left + rc.right) / 2, (rc.top + rc.bottom) / 2, false);
+                    Sleep(50);
+                }
+                DWORD_PTR selRes = 0;
+                SendMessageTimeoutW(ctrl, EM_SETSEL, 0, static_cast<LPARAM>(-1),
+                                    SMTO_ABORTIFHUNG, 500, &selRes);
                 SendUnicodeString(wText);
             }
             Sleep(50);
@@ -289,43 +399,58 @@ bool UiReplayer::Replay(const WatchedJob& job,
         }
 
         case RecordedStep::Type::SetCheck: {
-            HWND ctrl = FindTargetControl(currentTop, step.controlId, step.childIndex, step.className, step.caption);
+            HWND ctrl = WaitForTargetControl(job, currentTop, step.controlId, step.childIndex, step.className, step.caption, 10000, cancelFlag);
             if (!ctrl) {
-                errorOut = L"Could not find CheckBox/Radio control: " + Utf8ToWide(step.caption);
+                errorOut = isCancelled()
+                               ? L"Cancelled by user."
+                               : (L"Could not find CheckBox/Radio control: " + Utf8ToWide(step.caption));
                 return false;
             }
+            if (onLog) {
+                onLog(L"Setting check: " + Utf8ToWide(step.caption) +
+                      (step.checked ? L" = checked" : L" = unchecked"));
+            }
             FocusWindow(currentTop);
-            LRESULT cur = SendMessageW(ctrl, BM_GETCHECK, 0, 0);
+            DWORD_PTR cur = 0;
+            SendMessageTimeoutW(ctrl, BM_GETCHECK, 0, 0, SMTO_ABORTIFHUNG, 500, &cur);
             bool isChecked = (cur == BST_CHECKED);
             if (isChecked != step.checked) {
-                SendMessageW(ctrl, BM_CLICK, 0, 0);
+                PostMessageW(ctrl, BM_CLICK, 0, 0);
             }
             Sleep(50);
             break;
         }
 
         case RecordedStep::Type::SelectItem: {
-            HWND ctrl = FindTargetControl(currentTop, step.controlId, step.childIndex, step.className, "");
+            HWND ctrl = WaitForTargetControl(job, currentTop, step.controlId, step.childIndex, step.className, "", 10000, cancelFlag);
             if (!ctrl) {
-                errorOut = L"Could not find ComboBox/ListBox control (id=" + std::to_wstring(step.controlId) + L")";
+                errorOut = isCancelled()
+                               ? L"Cancelled by user."
+                               : (L"Could not find ComboBox/ListBox control (id=" + std::to_wstring(step.controlId) + L")");
                 return false;
             }
+            if (onLog) onLog(L"Selecting item: " + Utf8ToWide(step.itemText));
             FocusWindow(currentTop);
             bool isCombo = (_wcsicmp(GetClassNameSafe(ctrl).c_str(), L"ComboBox") == 0);
             std::wstring wItem = Utf8ToWide(step.itemText);
-            LRESULT sel = CB_ERR;
+            DWORD_PTR sel = static_cast<DWORD_PTR>(CB_ERR);
             if (!wItem.empty()) {
-                sel = SendMessageW(ctrl, isCombo ? CB_FINDSTRINGEXACT : LB_FINDSTRINGEXACT,
-                                   static_cast<WPARAM>(-1), reinterpret_cast<LPARAM>(wItem.c_str()));
+                if (!SendMessageTimeoutW(ctrl, isCombo ? CB_FINDSTRINGEXACT : LB_FINDSTRINGEXACT,
+                                         static_cast<WPARAM>(-1), reinterpret_cast<LPARAM>(wItem.c_str()),
+                                         SMTO_ABORTIFHUNG, 500, &sel)) {
+                    sel = static_cast<DWORD_PTR>(CB_ERR);
+                }
             }
-            if (sel == CB_ERR && step.index >= 0) {
-                sel = step.index;
+            if (sel == static_cast<DWORD_PTR>(CB_ERR) && step.index >= 0) {
+                sel = static_cast<DWORD_PTR>(step.index);
             }
-            if (sel != CB_ERR) {
-                SendMessageW(ctrl, isCombo ? CB_SETCURSEL : LB_SETCURSEL, static_cast<WPARAM>(sel), 0);
+            if (sel != static_cast<DWORD_PTR>(CB_ERR)) {
+                DWORD_PTR setSelRes = 0;
+                SendMessageTimeoutW(ctrl, isCombo ? CB_SETCURSEL : LB_SETCURSEL,
+                                    static_cast<WPARAM>(sel), 0, SMTO_ABORTIFHUNG, 500, &setSelRes);
                 HWND parent = GetParent(ctrl);
                 if (parent) {
-                    SendMessageW(parent, WM_COMMAND,
+                    PostMessageW(parent, WM_COMMAND,
                                  MAKEWPARAM(GetDlgCtrlID(ctrl), isCombo ? CBN_SELCHANGE : LBN_SELCHANGE),
                                  reinterpret_cast<LPARAM>(ctrl));
                 }
@@ -335,18 +460,23 @@ bool UiReplayer::Replay(const WatchedJob& job,
         }
 
         case RecordedStep::Type::ClickButton: {
-            HWND ctrl = FindTargetControl(currentTop, step.controlId, step.childIndex, step.className, step.caption);
+            int waitMs = (step.controlId == 0 && step.childIndex < 0) ? 3000 : 10000;
+            HWND ctrl = WaitForTargetControl(job, currentTop, step.controlId, step.childIndex, step.className, step.caption, waitMs, cancelFlag);
+            if (isCancelled()) {
+                errorOut = L"Cancelled by user.";
+                return false;
+            }
             if (ctrl) {
                 if (onLog) onLog(L"Clicking control: " + Utf8ToWide(step.caption));
                 FocusWindow(currentTop);
                 if (step.button != "right" && _wcsicmp(GetClassNameSafe(ctrl).c_str(), L"Button") == 0) {
-                    SendMessageW(ctrl, BM_CLICK, 0, 0);
+                    PostMessageW(ctrl, BM_CLICK, 0, 0);
                 } else {
                     RECT rc = {};
                     GetWindowRect(ctrl, &rc);
                     SendMouseClickAtScreenPoint((rc.left + rc.right) / 2, (rc.top + rc.bottom) / 2, step.button == "right");
                 }
-                Sleep(120);
+                Sleep(250);
                 break;
             }
 
@@ -409,6 +539,7 @@ bool UiReplayer::Replay(const WatchedJob& job,
                 errorOut = L"No active window for ClickRelative";
                 return false;
             }
+            if (onLog) onLog(L"Clicking relative position...");
             FocusWindow(currentTop);
             RECT rc = {};
             GetWindowRect(currentTop, &rc);
@@ -420,6 +551,7 @@ bool UiReplayer::Replay(const WatchedJob& job,
         }
 
         case RecordedStep::Type::SendKeys: {
+            if (onLog) onLog(L"Sending keys: " + Utf8ToWide(step.keys));
             if (currentTop && IsWindow(currentTop)) {
                 FocusWindow(currentTop);
             }
