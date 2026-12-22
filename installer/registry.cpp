@@ -9,6 +9,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <map>
 
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "shell32.lib")
@@ -1199,7 +1200,9 @@ UninstallSnapshot CaptureUninstallSnapshot() {
 int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                                     const std::wstring& otvdmDir,
                                     std::vector<std::wstring>* wrappedNamesOut,
-                                    const std::wstring& isoCopyDir) {
+                                    const std::wstring& isoCopyDir,
+                                    const std::wstring& preUninstallScript,
+                                    bool preUninstallShowConsole) {
     int wrapped = 0;
     const bool has64 = IsWow64Or64BitOS();
     struct ViewPass {
@@ -1269,10 +1272,19 @@ int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                 if (!isoCopyDir.empty() && IsSafeAppInstallDir(isoCopyDir, otvdmDir)) {
                     WriteRegString(hKey, L"OtvdmIsoCopyDir", isoCopyDir);
                 }
+                if (!preUninstallScript.empty()) {
+                    WriteRegString(hKey, otvdm_const::kRegValPreUninstallScript, preUninstallScript);
+                    WriteRegDword(hKey, otvdm_const::kRegValPreUninstallShowConsole, preUninstallShowConsole ? 1 : 0);
+                }
                 if (WriteRegString(hKey, L"UninstallString", nativeUninst)) {
                     modified = true;
                 }
             } else {
+                if (!preUninstallScript.empty()) {
+                    WriteRegString(hKey, otvdm_const::kRegValPreUninstallScript, preUninstallScript);
+                    WriteRegDword(hKey, otvdm_const::kRegValPreUninstallShowConsole, preUninstallShowConsole ? 1 : 0);
+                    modified = true;
+                }
                 std::wstring wrappedCmd = BuildElevatedUninstallCommand(uninst, cleanupDir);
                 if (!uninst.empty() && wrappedCmd != uninst) {
                     if (WriteRegString(hKey, L"UninstallString", wrappedCmd)) {
@@ -1332,6 +1344,9 @@ int RunWrappedAppUninstall(const std::wstring& spec) {
     std::wstring origCmd = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", viewFlag);
     std::wstring cleanupDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmCleanupDir", viewFlag);
     std::wstring isoCopyDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmIsoCopyDir", viewFlag);
+    std::wstring regPreUninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), otvdm_const::kRegValPreUninstallScript, viewFlag);
+    bool preUninstShowConsole = (ReadRegDwordKey(HKEY_LOCAL_MACHINE, fullKey.c_str(), otvdm_const::kRegValPreUninstallShowConsole, viewFlag, 0) != 0);
+    std::wstring dispName = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"DisplayName", viewFlag);
     if (origCmd.empty()) {
         return 1;
     }
@@ -1348,6 +1363,23 @@ int RunWrappedAppUninstall(const std::wstring& spec) {
         if (sl != std::wstring::npos && sl > 0) workDir = exe.substr(0, sl);
     }
 
+    wchar_t selfPath[MAX_PATH] = {};
+    std::wstring selfDir;
+    if (GetModuleFileNameW(nullptr, selfPath, MAX_PATH) > 0) {
+        selfDir = std::filesystem::path(selfPath).parent_path().wstring();
+    }
+
+    std::wstring preScript = FindPreUninstallScript(regPreUninst, workDir);
+    if (!preScript.empty()) {
+        ScriptEnvContext envCtx;
+        envCtx.otvdmDir = selfDir;
+        envCtx.appName = dispName.empty() ? subkey : dispName;
+        envCtx.appDir = workDir;
+        DWORD scriptExit = 0;
+        std::wstring scriptErr;
+        RunElevatedScript(preScript, workDir, preUninstShowConsole, envCtx, nullptr, scriptExit, scriptErr);
+    }
+
     STARTUPINFOW si = {};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi = {};
@@ -1361,11 +1393,6 @@ int RunWrappedAppUninstall(const std::wstring& spec) {
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
 
-    wchar_t selfPath[MAX_PATH] = {};
-    std::wstring selfDir;
-    if (GetModuleFileNameW(nullptr, selfPath, MAX_PATH) > 0) {
-        selfDir = std::filesystem::path(selfPath).parent_path().wstring();
-    }
     if (!cleanupDir.empty() && IsSafeAppInstallDir(cleanupDir, selfDir)) {
         std::error_code ec;
         std::filesystem::remove_all(std::filesystem::path(cleanupDir), ec);
@@ -1422,6 +1449,9 @@ std::vector<InstalledAppEntry> DiscoverUninstallableApps(const std::wstring& otv
                 if (IsSafeAppInstallDir(parent, otvdmDir)) entry.installDir = parent;
             }
             entry.isoCopyDir = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmIsoCopyDir", flags[p]);
+            std::wstring regPreUninst = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), otvdm_const::kRegValPreUninstallScript, flags[p]);
+            entry.preUninstallShowConsole = (ReadRegDwordKey(HKEY_LOCAL_MACHINE, fullKey.c_str(), otvdm_const::kRegValPreUninstallShowConsole, flags[p], 0) != 0);
+            entry.preUninstallScript = FindPreUninstallScript(regPreUninst, entry.installDir);
             entry.uninstallCmd = cmdToInspect;
             entry.regSubkey = spec;
             entry.isOtvdmManaged = isManaged;
@@ -1454,6 +1484,28 @@ bool PerformAppUninstall(const InstalledAppEntry& entry,
         std::wstring fullKey = std::wstring(otvdm_const::kRegUninstallParent) + L"\\" + subkey;
         std::wstring orig = ReadRegString(HKEY_LOCAL_MACHINE, fullKey.c_str(), L"OtvdmOrigUninstall", viewFlag);
         if (!orig.empty()) cmdToRun = orig;
+    }
+
+    std::wstring preScriptNote;
+    std::wstring preScript = FindPreUninstallScript(entry.preUninstallScript, entry.installDir);
+    if (!preScript.empty()) {
+        std::wstring scriptWorkDir = entry.installDir;
+        if (scriptWorkDir.empty()) {
+            scriptWorkDir = std::filesystem::path(preScript).parent_path().wstring();
+        }
+        ScriptEnvContext envCtx;
+        envCtx.otvdmDir = otvdmDir;
+        envCtx.appName = entry.displayName;
+        envCtx.appDir = entry.installDir;
+        DWORD scriptExit = 0;
+        std::wstring scriptErr;
+        if (!RunElevatedScript(preScript, scriptWorkDir, entry.preUninstallShowConsole, envCtx, nullptr, scriptExit, scriptErr)) {
+            preScriptNote = L" [Warning: pre-uninstall script failed to run: " + scriptErr + L"]";
+        } else if (scriptExit != 0) {
+            preScriptNote = L" [Warning: pre-uninstall script exited with code " + std::to_wstring(scriptExit) + L"]";
+        } else {
+            preScriptNote = L" [Pre-uninstall script ran]";
+        }
     }
 
     bool ranUninstaller = false;
@@ -1590,5 +1642,242 @@ bool PerformAppUninstall(const InstalledAppEntry& entry,
                                      L"%1 - removed.",
                                      {entry.displayName});
     }
+    if (!preScriptNote.empty()) {
+        summaryOut += preScriptNote;
+    }
+    return true;
+}
+
+std::wstring FindPreUninstallScript(const std::wstring& regScriptPath, const std::wstring& appDir) {
+    std::error_code ec;
+    if (!regScriptPath.empty() && std::filesystem::exists(regScriptPath, ec) &&
+        std::filesystem::is_regular_file(regScriptPath, ec)) {
+        return regScriptPath;
+    }
+    if (!appDir.empty()) {
+        const wchar_t* exts[] = {otvdm_const::kExtPs1, otvdm_const::kExtCmd, otvdm_const::kExtBat};
+        for (const wchar_t* ext : exts) {
+            ec.clear();
+            std::filesystem::path cand = std::filesystem::path(appDir) / (std::wstring(otvdm_const::kPreUninstallBaseName) + ext);
+            if (std::filesystem::exists(cand, ec) && std::filesystem::is_regular_file(cand, ec)) {
+                return cand.wstring();
+            }
+        }
+    }
+    return L"";
+}
+
+bool RunElevatedScript(const std::wstring& scriptPath,
+                       const std::wstring& workingDir,
+                       bool showConsole,
+                       const ScriptEnvContext& envCtx,
+                       const std::atomic<bool>* cancelFlag,
+                       DWORD& exitCodeOut,
+                       std::wstring& errorOut,
+                       std::function<void(const std::wstring&)> onLog) {
+    exitCodeOut = 0;
+    errorOut.clear();
+    auto isCancelled = [&]() { return cancelFlag && cancelFlag->load(); };
+
+    std::error_code ec;
+    if (scriptPath.empty() || !std::filesystem::exists(scriptPath, ec) ||
+        !std::filesystem::is_regular_file(scriptPath, ec)) {
+        errorOut = L"Script not found: " + scriptPath;
+        return false;
+    }
+
+    std::wstring ext = ToLowerWide(std::filesystem::path(scriptPath).extension().wstring());
+    std::wstring cmdLine;
+    if (ext == otvdm_const::kExtBat || ext == otvdm_const::kExtCmd) {
+        cmdLine = L"cmd.exe /c \"\"" + scriptPath + L"\"\"";
+    } else if (ext == otvdm_const::kExtPs1) {
+        cmdLine = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + scriptPath + L"\"";
+    } else {
+        errorOut = L"Unsupported script type (" + ext + L"). Expected .bat, .cmd, or .ps1.";
+        return false;
+    }
+
+    // Build merged Unicode environment block with OTVDM_* variables
+    struct CaseInsensitiveLess {
+        bool operator()(const std::wstring& a, const std::wstring& b) const {
+            return _wcsicmp(a.c_str(), b.c_str()) < 0;
+        }
+    };
+    std::map<std::wstring, std::wstring, CaseInsensitiveLess> envMap;
+    if (LPWCH rawEnv = GetEnvironmentStringsW()) {
+        const wchar_t* p = rawEnv;
+        while (*p) {
+            std::wstring entry(p);
+            p += entry.size() + 1;
+            size_t eq = entry.find(L'=', 1);
+            if (eq != std::wstring::npos) {
+                envMap[entry.substr(0, eq)] = entry.substr(eq + 1);
+            }
+        }
+        FreeEnvironmentStringsW(rawEnv);
+    }
+    auto setIfNonEmpty = [&](const wchar_t* k, const std::wstring& v) {
+        if (!v.empty()) envMap[k] = v;
+    };
+    setIfNonEmpty(otvdm_const::kEnvOtvdmDir, envCtx.otvdmDir);
+    setIfNonEmpty(otvdm_const::kEnvOtvdmAppName, envCtx.appName);
+    setIfNonEmpty(otvdm_const::kEnvOtvdmAppDir, envCtx.appDir);
+    setIfNonEmpty(otvdm_const::kEnvOtvdmSourceDir, envCtx.sourceDir);
+    setIfNonEmpty(otvdm_const::kEnvOtvdmPlanDir, envCtx.planDir);
+
+    std::wstring envBlock;
+    for (const auto& kv : envMap) {
+        envBlock += kv.first;
+        envBlock += L'=';
+        envBlock += kv.second;
+        envBlock.push_back(L'\0');
+    }
+    envBlock.push_back(L'\0');
+
+    std::wstring workDirArg;
+    ec.clear();
+    if (!workingDir.empty() && std::filesystem::exists(workingDir, ec) &&
+        std::filesystem::is_directory(workingDir, ec)) {
+        workDirArg = workingDir;
+    }
+
+    std::vector<wchar_t> cmdBuf(cmdLine.begin(), cmdLine.end());
+    cmdBuf.push_back(L'\0');
+
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    HANDLE hReadPipe = nullptr;
+    HANDLE hWritePipe = nullptr;
+    HANDLE hNulIn = INVALID_HANDLE_VALUE;
+    DWORD createFlags = CREATE_UNICODE_ENVIRONMENT;
+
+    if (showConsole) {
+        createFlags |= CREATE_NEW_CONSOLE;
+        si.dwFlags = STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_SHOWNORMAL;
+    } else {
+        createFlags |= CREATE_NO_WINDOW;
+        SECURITY_ATTRIBUTES sa = {};
+        sa.nLength = sizeof(sa);
+        sa.bInheritHandle = TRUE;
+        if (!CreatePipe(&hReadPipe, &hWritePipe, &sa, 0)) {
+            errorOut = L"Failed to create pipe for script output: " + FormatWin32Error(GetLastError());
+            return false;
+        }
+        SetHandleInformation(hReadPipe, HANDLE_FLAG_INHERIT, 0);
+        hNulIn = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdInput = (hNulIn != INVALID_HANDLE_VALUE) ? hNulIn : nullptr;
+        si.hStdOutput = hWritePipe;
+        si.hStdError = hWritePipe;
+    }
+
+    BOOL started = CreateProcessW(
+        nullptr,
+        cmdBuf.data(),
+        nullptr,
+        nullptr,
+        showConsole ? FALSE : TRUE,
+        createFlags,
+        envBlock.data(),
+        workDirArg.empty() ? nullptr : workDirArg.c_str(),
+        &si,
+        &pi);
+
+    if (!showConsole) {
+        if (hWritePipe) { CloseHandle(hWritePipe); hWritePipe = nullptr; }
+        if (hNulIn != INVALID_HANDLE_VALUE) { CloseHandle(hNulIn); hNulIn = INVALID_HANDLE_VALUE; }
+    }
+
+    if (!started) {
+        DWORD err = GetLastError();
+        if (hReadPipe) CloseHandle(hReadPipe);
+        errorOut = L"Failed to launch script: " + FormatWin32Error(err);
+        return false;
+    }
+
+    if (showConsole) {
+        while (WaitForSingleObject(pi.hProcess, static_cast<DWORD>(otvdm_const::kPostInstallPollMs)) == WAIT_TIMEOUT) {
+            if (isCancelled()) {
+                TerminateProcess(pi.hProcess, 1);
+                CloseHandle(pi.hThread);
+                CloseHandle(pi.hProcess);
+                errorOut = L"Cancelled by user.";
+                return false;
+            }
+        }
+    } else {
+        std::string pending;
+        auto emitBytes = [&](const char* data, DWORD len, bool flushAll) {
+            if (len > 0) pending.append(data, len);
+            size_t pos = 0;
+            while (true) {
+                size_t nl = pending.find('\n', pos);
+                if (nl == std::string::npos) break;
+                std::string line = pending.substr(pos, nl - pos);
+                if (!line.empty() && line.back() == '\r') line.pop_back();
+                if (onLog && !line.empty()) {
+                    UINT cp = GetOEMCP();
+                    int wlen = MultiByteToWideChar(cp, 0, line.c_str(), static_cast<int>(line.size()), nullptr, 0);
+                    if (wlen > 0) {
+                        std::wstring wline(wlen, L'\0');
+                        MultiByteToWideChar(cp, 0, line.c_str(), static_cast<int>(line.size()), &wline[0], wlen);
+                        onLog(L"  [script] " + wline);
+                    }
+                }
+                pos = nl + 1;
+            }
+            if (pos > 0) pending.erase(0, pos);
+            if (flushAll && !pending.empty()) {
+                std::string line = pending;
+                if (!line.empty() && line.back() == '\r') line.pop_back();
+                pending.clear();
+                if (onLog && !line.empty()) {
+                    UINT cp = GetOEMCP();
+                    int wlen = MultiByteToWideChar(cp, 0, line.c_str(), static_cast<int>(line.size()), nullptr, 0);
+                    if (wlen > 0) {
+                        std::wstring wline(wlen, L'\0');
+                        MultiByteToWideChar(cp, 0, line.c_str(), static_cast<int>(line.size()), &wline[0], wlen);
+                        onLog(L"  [script] " + wline);
+                    }
+                }
+            }
+        };
+
+        auto drainPipe = [&]() {
+            DWORD avail = 0;
+            while (hReadPipe && PeekNamedPipe(hReadPipe, nullptr, 0, nullptr, &avail, nullptr) && avail > 0) {
+                char buf[1024];
+                DWORD toRead = (avail < sizeof(buf)) ? avail : static_cast<DWORD>(sizeof(buf));
+                DWORD readBytes = 0;
+                if (!ReadFile(hReadPipe, buf, toRead, &readBytes, nullptr) || readBytes == 0) break;
+                emitBytes(buf, readBytes, false);
+            }
+        };
+
+        bool cancelled = false;
+        while (WaitForSingleObject(pi.hProcess, static_cast<DWORD>(otvdm_const::kPostInstallPollMs)) == WAIT_TIMEOUT) {
+            drainPipe();
+            if (isCancelled()) {
+                TerminateProcess(pi.hProcess, 1);
+                cancelled = true;
+                break;
+            }
+        }
+        drainPipe();
+        emitBytes(nullptr, 0, true);
+        if (hReadPipe) CloseHandle(hReadPipe);
+        if (cancelled) {
+            CloseHandle(pi.hThread);
+            CloseHandle(pi.hProcess);
+            errorOut = L"Cancelled by user.";
+            return false;
+        }
+    }
+
+    GetExitCodeProcess(pi.hProcess, &exitCodeOut);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
     return true;
 }

@@ -13,12 +13,16 @@ inline constexpr wchar_t kAutorunInf[]        = L"AUTORUN.INF";
 inline constexpr wchar_t kSetupFallbackExe[]  = L"SETUP.EXE";
 inline constexpr wchar_t kInstallFallbackExe[]= L"INSTALL.EXE";
 inline constexpr wchar_t kSubSetupExe[]       = L"setup\\SETUP.EXE";
+inline constexpr wchar_t kPreUninstallBaseName[] = L"otvdm-pre-uninstall";
 inline constexpr wchar_t kExeWinHlp[]         = L"otvdmhlp.exe";
 inline constexpr wchar_t kExeLegacyWinHlp32[] = L"winhlp32.exe";
 
 // File Extensions & Dialog Filters
 inline constexpr wchar_t kExtOtvdm[]          = L".otvdm";
 inline constexpr wchar_t kExtHlp[]            = L".hlp";
+inline constexpr wchar_t kExtBat[]            = L".bat";
+inline constexpr wchar_t kExtCmd[]            = L".cmd";
+inline constexpr wchar_t kExtPs1[]            = L".ps1";
 inline constexpr wchar_t kExtZip[]            = L".zip";
 inline constexpr wchar_t kExtExe[]            = L".exe";
 inline constexpr wchar_t kDefaultPlanName[]   = L"otvdm-setup.otvdm";
@@ -28,6 +32,7 @@ inline constexpr wchar_t kPlanFilter[]        = L"OTVDM Playback (*.otvdm)\0*.ot
 inline constexpr wchar_t kIniFilter[]         = L"INI Files (*.ini)\0*.ini\0All Files (*.*)\0*.*\0";
 inline constexpr wchar_t kIsoFilter[]         = L"ISO Images (*.iso)\0*.iso\0All Files (*.*)\0*.*\0";
 inline constexpr wchar_t kExeFilter[]         = L"Executables (*.exe)\0*.exe\0All Files (*.*)\0*.*\0";
+inline constexpr wchar_t kScriptFilter[]      = L"Scripts (*.bat;*.cmd;*.ps1)\0*.bat;*.cmd;*.ps1\0Batch Files (*.bat;*.cmd)\0*.bat;*.cmd\0PowerShell Scripts (*.ps1)\0*.ps1\0All Files (*.*)\0*.*\0";
 inline constexpr wchar_t kTest16WindowTitle[] = L"OTVDM Proof of Life";
 
 // Directories & Prefixes
@@ -69,6 +74,15 @@ inline constexpr wchar_t kRegValHlpPrevExisted[]  = L"HlpPrevKeyExisted";
 inline constexpr wchar_t kRegValHlpPrevProgId[]   = L"HlpPrevProgId";
 inline constexpr wchar_t kRegValHlpPrevUserExisted[] = L"HlpPrevUserExisted";
 inline constexpr wchar_t kRegValHlpPrevUserProgId[]  = L"HlpPrevUserProgId";
+inline constexpr wchar_t kRegValPreUninstallScript[]      = L"OtvdmPreUninstallScript";
+inline constexpr wchar_t kRegValPreUninstallShowConsole[] = L"OtvdmPreUninstallShowConsole";
+
+// Script Environment Variables
+inline constexpr wchar_t kEnvOtvdmDir[]       = L"OTVDM_DIR";
+inline constexpr wchar_t kEnvOtvdmAppName[]   = L"OTVDM_APP_NAME";
+inline constexpr wchar_t kEnvOtvdmAppDir[]    = L"OTVDM_APP_DIR";
+inline constexpr wchar_t kEnvOtvdmSourceDir[] = L"OTVDM_SOURCE_DIR";
+inline constexpr wchar_t kEnvOtvdmPlanDir[]   = L"OTVDM_PLAN_DIR";
 
 // INI Sections
 inline constexpr char kIniSectionOtvdm[]      = "otvdm";
@@ -83,6 +97,10 @@ inline constexpr char kSourceExe[]            = "exe";
 inline constexpr char kSourceIso[]            = "iso";
 inline constexpr char kSourceOtvdm[]          = "otvdm";
 inline constexpr int  kMaxNestedOtvdmDepth    = 16;
+inline constexpr int  kPostInstallWindowTimeoutMs = 15000;
+inline constexpr int  kPostInstallSettleMs        = 1500;
+inline constexpr int  kPostInstallCloseTimeoutMs  = 5000;
+inline constexpr int  kPostInstallPollMs          = 150;
 inline constexpr char kIsoModeMount[]         = "mount";
 inline constexpr char kIsoModeCopy[]          = "copy";
 inline constexpr wchar_t kIsoModeCopyW[]      = L"copy";

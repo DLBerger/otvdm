@@ -159,7 +159,7 @@ BEGIN
 END
 
 // Add / Edit Application Modal
-IDD_APP_EDIT DIALOGEX 0, 0, 396, 274
+IDD_APP_EDIT DIALOGEX 0, 0, 396, 296
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Configure 16-bit Application"
 FONT 9, "Segoe UI", 400, 0, 0x1
@@ -194,15 +194,50 @@ BEGIN
 
     AUTOCHECKBOX    "32-bit application with 16-bit installer", IDC_CHK_32BIT_APP, 10, 180, 290, 12
 
-    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 202, 108, 16
-    PUSHBUTTON      "Clear App otvdm.ini", IDC_BTN_CLEAR_APP_INI, 122, 202, 82, 16
-    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 208, 202, 96, 16
-    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 308, 202, 78, 16
-    LTEXT           "Recorded steps: 0", IDC_STATIC_STEPS_INFO, 10, 224, 376, 12
+    PUSHBUTTON      "Post-install script, Post-install elevated run, and Pre-uninstall script...", IDC_BTN_APP_SCRIPTS, 38, 198, 320, 16
 
-    PUSHBUTTON      "Save to .otvdm file...", IDC_BTN_APP_SAVE_OTVDM, 10, 248, 128, 16
-    DEFPUSHBUTTON   "Save", IDOK, 270, 248, 56, 16
-    PUSHBUTTON      "Cancel", IDCANCEL, 330, 248, 56, 16
+    PUSHBUTTON      "Edit App otvdm.ini...", IDC_BTN_APP_INI, 10, 224, 108, 16
+    PUSHBUTTON      "Clear App otvdm.ini", IDC_BTN_CLEAR_APP_INI, 122, 224, 82, 16
+    PUSHBUTTON      "Launch && Record...", IDC_BTN_APP_RECORD, 208, 224, 96, 16
+    PUSHBUTTON      "Clear Steps", IDC_BTN_CLEAR_STEPS, 308, 224, 78, 16
+    LTEXT           "Recorded steps: 0", IDC_STATIC_STEPS_INFO, 10, 246, 376, 12
+
+    PUSHBUTTON      "Save to .otvdm file...", IDC_BTN_APP_SAVE_OTVDM, 10, 270, 128, 16
+    DEFPUSHBUTTON   "Save", IDOK, 270, 270, 56, 16
+    PUSHBUTTON      "Cancel", IDCANCEL, 330, 270, 56, 16
+END
+
+// Scripts & Post-Install Elevated Run Sub-Dialog
+IDD_APP_SCRIPTS DIALOGEX 0, 0, 410, 352
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Scripts & Post-Install Actions"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "Post-Install Script (.bat, .cmd, .ps1)", IDC_LBL_POST_SCRIPT_GRP, 10, 8, 390, 52
+    LTEXT           "Script:", IDC_LBL_POST_SCRIPT, 18, 25, 44, 10
+    EDITTEXT        IDC_EDIT_POST_SCRIPT, 66, 23, 266, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BTN_BROWSE_POST_SCRIPT, 336, 22, 56, 15
+    AUTOCHECKBOX    "Show console window (uncheck to capture output to Setup log)", IDC_CHK_POST_SCRIPT_CONSOLE, 66, 42, 320, 12
+
+    GROUPBOX        "Post-Install Elevated Program (Optional)", IDC_LBL_POST_GRP, 10, 66, 390, 56
+    LTEXT           "Program:", IDC_LBL_POST_EXE, 18, 83, 44, 10
+    EDITTEXT        IDC_EDIT_POST_EXE, 66, 81, 266, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BTN_BROWSE_POST, 336, 80, 56, 15
+    LTEXT           "Args:", IDC_LBL_POST_ARGS, 18, 103, 44, 10
+    EDITTEXT        IDC_EDIT_POST_ARGS, 66, 101, 150, 14, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "Auto-close after startup", IDC_CHK_POST_AUTOCLOSE, 224, 102, 168, 12
+
+    GROUPBOX        "Pre-Uninstall Script (.bat, .cmd, .ps1)", IDC_LBL_PRE_UNINST_GRP, 10, 128, 390, 52
+    LTEXT           "Script:", IDC_LBL_PRE_UNINST_SCRIPT, 18, 145, 44, 10
+    EDITTEXT        IDC_EDIT_PRE_UNINST_SCRIPT, 66, 143, 266, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BTN_BROWSE_PRE_UNINST, 336, 142, 56, 15
+    AUTOCHECKBOX    "Show console window during uninstall", IDC_CHK_PRE_UNINST_CONSOLE, 66, 162, 320, 12
+
+    GROUPBOX        "How Scripts Run", IDC_LBL_SCRIPTS_HELP_GRP, 10, 186, 390, 134
+    EDITTEXT        IDC_EDIT_SCRIPTS_HELP, 18, 199, 374, 113, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP
+
+    DEFPUSHBUTTON   "OK", IDOK, 284, 328, 56, 16
+    PUSHBUTTON      "Cancel", IDCANCEL, 344, 328, 56, 16
 END
 
 // Live Recording Status Modal

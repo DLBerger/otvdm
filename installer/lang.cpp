@@ -76,10 +76,10 @@ void InitializeInstallerLanguage(const std::wstring& langTagOverride) {
 }
 
 std::wstring LoadLocString(UINT id, const wchar_t* fallback) {
-    wchar_t buf[512] = {};
-    int len = LoadStringW(GetModuleHandleW(nullptr), id, buf, 512);
-    if (len > 0) {
-        return std::wstring(buf, static_cast<size_t>(len));
+    const wchar_t* ptr = nullptr;
+    int len = LoadStringW(GetModuleHandleW(nullptr), id, reinterpret_cast<LPWSTR>(&ptr), 0);
+    if (len > 0 && ptr) {
+        return std::wstring(ptr, static_cast<size_t>(len));
     }
     return fallback ? std::wstring(fallback) : L"";
 }

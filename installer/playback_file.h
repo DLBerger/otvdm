@@ -51,6 +51,13 @@ struct AppInstallPlan {
     std::string exeArgs;
     std::string targetDir;
     bool is32BitWith16BitInstaller = false;
+    std::string postInstallExe;       // Optional program to run once elevated after install (absolute or relative to targetDir)
+    std::string postInstallArgs;      // Optional command-line arguments (e.g. /RegServer)
+    bool postInstallAutoClose = false;// Auto-close window after startup initialization
+    std::string postInstallScript;    // Optional .bat/.cmd/.ps1 script to run elevated after install
+    bool postInstallScriptShowConsole = false;
+    std::string preUninstallScript;   // Optional .bat/.cmd/.ps1 script copied to appDir as otvdm-pre-uninstall.<ext>
+    bool preUninstallScriptShowConsole = false;
     std::vector<IniSectionOverrides> perAppIniOverrides;
     std::vector<RecordedStep> steps;
     bool useRelativePath = false;   // Transient UI flag when adding .otvdm before root is saved

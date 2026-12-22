@@ -1,8 +1,37 @@
 #pragma once
 
+#include <windows.h>
+
+#include <atomic>
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
+
+struct ScriptEnvContext {
+    std::wstring otvdmDir;
+    std::wstring appName;
+    std::wstring appDir;
+    std::wstring sourceDir;
+    std::wstring planDir;
+};
+
+// Runs a .bat, .cmd, or .ps1 script elevated (inheriting current process token),
+// optionally showing a console window or capturing stdout/stderr into |onLog|.
+// Returns true if the script launched and exited (check |exitCodeOut|); false on
+// missing file, unsupported extension, launch error, or cancellation.
+bool RunElevatedScript(const std::wstring& scriptPath,
+                       const std::wstring& workingDir,
+                       bool showConsole,
+                       const ScriptEnvContext& envCtx,
+                       const std::atomic<bool>* cancelFlag,
+                       DWORD& exitCodeOut,
+                       std::wstring& errorOut,
+                       std::function<void(const std::wstring&)> onLog = nullptr);
+
+// Resolves a pre-uninstall script from registry path or fallback standard names
+// (otvdm-pre-uninstall.{ps1,cmd,bat}) inside |appDir|.
+std::wstring FindPreUninstallScript(const std::wstring& regScriptPath, const std::wstring& appDir);
 
 struct UninstallSnapshot {
     std::set<std::wstring> keys32;
@@ -46,7 +75,9 @@ UninstallSnapshot CaptureUninstallSnapshot();
 int WrapNewUninstallStringsElevated(const UninstallSnapshot& before,
                                     const std::wstring& otvdmDir = L"",
                                     std::vector<std::wstring>* wrappedNamesOut = nullptr,
-                                    const std::wstring& isoCopyDir = L"");
+                                    const std::wstring& isoCopyDir = L"",
+                                    const std::wstring& preUninstallScript = L"",
+                                    bool preUninstallShowConsole = false);
 
 // Helpers exposed for unit testing command splitting and elevation wrapping.
 void SplitUninstallCommand(const std::wstring& cmd, std::wstring& outExe, std::wstring& outArgs);
@@ -73,6 +104,8 @@ struct InstalledAppEntry {
     bool isOtvdmManaged = false;
     bool is16BitUninstaller = false;
     bool requiresConfirm = false;
+    std::wstring preUninstallScript;
+    bool preUninstallShowConsole = false;
 };
 
 // Scans HKLM\...\Uninstall (32-bit and 64-bit views) for OTVDM-managed entries

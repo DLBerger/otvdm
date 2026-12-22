@@ -128,6 +128,13 @@ int main() {
     app32.name = "Encyclopedia Judaica";
     app32.exePath = "SETUP.EXE";
     app32.is32BitWith16BitInstaller = true;
+    app32.postInstallExe = "EJ.EXE";
+    app32.postInstallArgs = "/RegServer";
+    app32.postInstallAutoClose = true;
+    app32.postInstallScript = "scripts\\install_ej.ps1";
+    app32.postInstallScriptShowConsole = true;
+    app32.preUninstallScript = "scripts\\uninstall_ej.bat";
+    app32.preUninstallScriptShowConsole = true;
     OtvdmPlan plan32;
     plan32.otvdm.action = otvdm_const::kActionInstall;
     plan32.applications.push_back(app32);
@@ -136,6 +143,13 @@ int main() {
     TEST_CHECK(parsed32.otvdm.action == otvdm_const::kActionInstall);
     TEST_CHECK(parsed32.applications.size() == 1);
     TEST_CHECK(parsed32.applications[0].is32BitWith16BitInstaller == true);
+    TEST_CHECK(parsed32.applications[0].postInstallExe == "EJ.EXE");
+    TEST_CHECK(parsed32.applications[0].postInstallArgs == "/RegServer");
+    TEST_CHECK(parsed32.applications[0].postInstallAutoClose == true);
+    TEST_CHECK(parsed32.applications[0].postInstallScript == "scripts\\install_ej.ps1");
+    TEST_CHECK(parsed32.applications[0].postInstallScriptShowConsole == true);
+    TEST_CHECK(parsed32.applications[0].preUninstallScript == "scripts\\uninstall_ej.bat");
+    TEST_CHECK(parsed32.applications[0].preUninstallScriptShowConsole == true);
 
     // UninstallString command splitting and UAC elevation wrapping
     std::wstring uExe, uArgs;
