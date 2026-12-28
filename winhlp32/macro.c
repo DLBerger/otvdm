@@ -797,7 +797,28 @@ static void CALLBACK MACRO_NoShow(void)
 
 void CALLBACK MACRO_PopupContext(LPCSTR str, LONG u)
 {
-    WINE_FIXME("(%s, %u)\n", debugstr_a(str), u);
+    WINHELP_WINDOW* win = MACRO_CurrentWindow();
+    HLPFILE_WINDOWINFO* wi;
+    HLPFILE *hlpfile;
+    POINT origin = { 0, 0 };
+
+    WINE_TRACE("(%s, %lu)\n", debugstr_a(str), u);
+
+    if (!win) return;
+
+    if ((!str || !str[0]) && win->page)
+        hlpfile = win->page->file;
+    else if (!(hlpfile = WINHELP_LookupHelpFile(str)))
+    {
+        WINE_ERR("Failed to load .hlp file for %s\n", debugstr_a(str));
+        return;
+    }
+
+    GetCursorPos(&origin);
+    if (win->hMainWnd)
+        ScreenToClient(win->hMainWnd, &origin);
+    wi = WINHELP_GetPopupWindowInfo(hlpfile, win, MAKELPARAM(origin.x, origin.y));
+    WINHELP_OpenHelpWindow(HLPFILE_PageByMap, hlpfile, u, wi, SW_NORMAL);
 }
 
 static void CALLBACK MACRO_PopupHash(LPCSTR str, LONG u)
